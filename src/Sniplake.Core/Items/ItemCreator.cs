@@ -147,7 +147,14 @@ public static class ItemCreator
             return await KindTemplateResolver.ResolveAsync(target.Templates, kind, target.TemplateKey(folder), cancellationToken);
         }
 
-        var all = (await target.Templates.ListAsync(cancellationToken)).Templates;
+        return await FindNamedTemplateAsync(target.Templates, requested, cancellationToken);
+    }
+
+    /// <summary>A template by name or file name. Templates live in the workspace, so no project is needed.</summary>
+    public static async Task<DocumentTemplate> FindNamedTemplateAsync(
+        ITemplateService templates, string requested, CancellationToken cancellationToken = default)
+    {
+        var all = (await templates.ListAsync(cancellationToken)).Templates;
         var wanted = requested.Trim();
         return all.FirstOrDefault(t => t.Name.Equals(wanted, StringComparison.CurrentCultureIgnoreCase))
                ?? all.FirstOrDefault(t => t.FileName.Equals(wanted, StringComparison.OrdinalIgnoreCase))

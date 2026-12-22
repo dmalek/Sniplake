@@ -126,6 +126,21 @@ public class DocumentKindToolsTests
     }
 
     [Fact]
+    public async Task Get_template_without_a_folder_works_with_no_project_in_focus()
+    {
+        using var env = NewEnvironment();
+        var create = new CreateDocumentTools(env.Context);
+
+        var def = Parse(await create.GetTemplate());
+        Assert.Contains("{{content}}", def.GetProperty("content").GetString());
+
+        var named = Parse(await create.GetTemplate(template: "Default"));
+        Assert.False(named.GetProperty("structured").GetBoolean());
+
+        await Assert.ThrowsAsync<ModelContextProtocol.McpException>(() => create.GetTemplate(folder: "Planovi"));
+    }
+
+    [Fact]
     public void Only_a_body_of_just_content_is_simple()
     {
         static bool Structured(string body) => new DocumentTemplate { FileName = "t.md", Name = "t", Content = body }.IsStructured();

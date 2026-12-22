@@ -174,7 +174,7 @@ public sealed class CreateDocumentTools
 
     [McpServerTool(Name = "get_template", ReadOnly = true)]
     [Description("Reads a template: its text and structured (true when it is more than just {{content}}). "
-                 + "Omit template to get the one create_document would use (same folder, kind). "
+                 + "Omit template to get the one create_document would use (same folder, kind). Without a folder this works with no project in focus (the template of the kind, or the default one). "
                  + "If structured, write the whole document following it and save with create_document complete=true; otherwise send only the text.")]
     public async Task<string> GetTemplate(
         [Description("Template name or file name (list_templates). Omit for the one create_document would use.")] string? template = null,
@@ -183,34 +183,49 @@ public sealed class CreateDocumentTools
         CancellationToken cancellationToken = default)
     {
         var session = await _context.OpenAsync(cancellationToken);
+
+        // Templates are workspace files, so without a folder nothing needs a project: a named template is read as it is,
+        // and otherwise (no project in focus) the template of the kind, or the default one, is returned.
+        var hasName = !string.IsNullOrWhiteSpace(template);
+        if (string.IsNullOrWhiteSpace(folder) && (hasName && string.IsNullOrWhiteSpace(kind) || !hasName && session.TryGetProject() is null))
+        {
+            var templates = session.Require().Templates;
+            var workspaceKind = await DocumentKindInput.ParseAsync(session, kind, cancellationToken);
+            try
+            {
+                var workspaceTemplate = hasName
+                    ? await ItemCreator.FindNamedTemplateAsync(templates, template!, cancellationToken)
+                    : await KindTemplateResolver.ResolveAsync(templates, workspaceKind, string.Empty, cancellationToken);
+                return TemplateJson(workspaceTemplate);
+            }
+            catch (ItemRejectedException ex)
+            {
+                throw new McpException(ex.Message);
+            }
+        }
+
         var services = session.RequireProject();
         var wantedKind = await DocumentKindInput.ParseAsync(session, kind, cancellationToken);
 
-        string folderPath;
-        if (!string.IsNullOrWhiteSpace(template) && string.IsNullOrWhiteSpace(folder) && wantedKind is null)
+        folder = ScopeDefaultFolder(services, folder);
+        if (wantedKind is { } requestedKind)
         {
-            folderPath = string.Empty; // a named template does not depend on the folder
-        }
-        else
-        {
-            folder = ScopeDefaultFolder(services, folder);
-            if (wantedKind is { } requestedKind)
-            {
-                DocumentKindInput.RequireEnabled(await services.ReadProjectInfoAsync(cancellationToken), requestedKind);
-            }
-            folderPath = await ResolveProjectFolderAsync(services, folder, cancellationToken);
+            DocumentKindInput.RequireEnabled(await services.ReadProjectInfoAsync(cancellationToken), requestedKind);
         }
 
+        var folderPath = await ResolveProjectFolderAsync(services, folder, cancellationToken);
         var found = await LoadTemplateAsync(services, template, folderPath, cancellationToken, wantedKind);
-        return ToolOutput.Json(new
-        {
-            name = found.Name,
-            file = found.FileName,
-            structured = found.IsStructured(),
-            content = found.Content,
-            placeholders = TemplateTools.PlaceholdersUsed(found),
-        });
+        return TemplateJson(found);
     }
+
+    private static string TemplateJson(DocumentTemplate found) => ToolOutput.Json(new
+    {
+        name = found.Name,
+        file = found.FileName,
+        structured = found.IsStructured(),
+        content = found.Content,
+        placeholders = TemplateTools.PlaceholdersUsed(found),
+    });
 
     private static async Task<DocumentTemplate> LoadTemplateAsync(
         DocumentServices services, string? requested, string folder, CancellationToken cancellationToken, DocumentKind? kind = null)
