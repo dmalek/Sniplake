@@ -1,0 +1,91 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="using:Sniplake.ViewModels.SidePanel"
+             xmlns:conv="using:Sniplake.Converters"
+             x:Class="Sniplake.SidePanel.AiActivityCard"
+             x:DataType="s:AiActivityCardViewModel">
+  <!-- Laid out like the AI access card of the Windows app: flat sections divided by hairlines; the tints are transparent so they suit both themes. -->
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Bottom" Classes="secondary" FontSize="11.5" TextWrapping="Wrap" Margin="14,8,14,14" Text="{Binding FootText}" />
+    <Button DockPanel.Dock="Bottom" Command="{Binding ShowLogCommand}" Content="{Binding ShowLogLabel}" HorizontalAlignment="Stretch"
+            HorizontalContentAlignment="Center" Margin="14,8,14,0" />
+
+    <ScrollViewer>
+      <StackPanel>
+        <Border Classes="section" IsVisible="{Binding IsOff}">
+          <TextBlock Classes="secondary" TextWrapping="Wrap" Text="{Binding OffText}" />
+        </Border>
+
+        <Border Classes="section">
+          <StackPanel>
+            <TextBlock Classes="sectionTitle" Text="{Binding ClientsTitle}" />
+            <TextBlock Classes="secondary" FontSize="11.5" Text="{Binding NoClientsText}" IsVisible="{Binding !HasClients}" />
+            <ItemsControl ItemsSource="{Binding Clients}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="s:AiClientRow">
+                  <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,4">
+                    <Ellipse Width="7" Height="7" VerticalAlignment="Center"
+                             Fill="{Binding Active, Converter={x:Static conv:AiBrushes.Dot}}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="12.5" Margin="8,0" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="2" Classes="secondary" FontSize="11.5" Text="{Binding State}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="section">
+          <StackPanel>
+            <TextBlock Classes="sectionTitle" Text="{Binding SeesTitle}" />
+            <Border CornerRadius="6" Padding="10,8" BorderThickness="1" BorderBrush="#40B59CF5" Background="#147B5CF0">
+              <StackPanel>
+                <TextBlock FontWeight="SemiBold" FontSize="12.5" Foreground="#7B5CE6" TextWrapping="Wrap" Text="{Binding FocusText}" />
+                <TextBlock Classes="secondary" FontSize="11.5" TextWrapping="Wrap" Margin="0,3,0,0"
+                           Text="{Binding FocusNote}" IsVisible="{Binding HasFocusNote}" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="section">
+          <StackPanel>
+            <TextBlock Classes="sectionTitle" Text="{Binding PermissionsTitle}" />
+            <ItemsControl ItemsSource="{Binding Permissions}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="s:AiPermissionRow">
+                  <StackPanel Orientation="Horizontal" Margin="0,3">
+                    <TextBlock Text="{Binding Mark}" FontWeight="Bold" Width="18"
+                               Foreground="{Binding Allowed, Converter={x:Static conv:AiBrushes.Mark}}" />
+                    <TextBlock Text="{Binding Text}" FontSize="12.5" TextWrapping="Wrap" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="section" BorderThickness="0">
+          <StackPanel>
+            <TextBlock Classes="sectionTitle" Text="{Binding RecentTitle}" />
+            <ItemsControl ItemsSource="{Binding Requests}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="s:AiRequestRow">
+                  <Grid ColumnDefinitions="46,*" Margin="0,6" ToolTip.Tip="{Binding Details}">
+                    <TextBlock Classes="secondary" FontSize="11.5" Margin="0,2,0,0" Text="{Binding Time}" />
+                    <StackPanel Grid.Column="1">
+                      <TextBlock FontSize="12" TextWrapping="Wrap" MaxHeight="34" TextTrimming="CharacterEllipsis" Text="{Binding Text}" />
+                      <TextBlock FontSize="11.5" TextWrapping="Wrap" MaxHeight="48" TextTrimming="CharacterEllipsis" Text="{Binding Result}"
+                                 Foreground="{Binding Failed, Converter={x:Static conv:AiBrushes.Result}}" />
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="secondary" FontSize="11.5" TextWrapping="Wrap" Text="{Binding NoRequestsText}" IsVisible="{Binding HasNoRequests}" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

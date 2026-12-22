@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:m="using:Sniplake.ViewModels.ImportLog"
+             xmlns:conv="using:Sniplake.Converters"
+             x:Class="Sniplake.ImportLog.ImportLogView"
+             x:DataType="m:ImportLogViewModel">
+  <!-- The import log, the same in the window of its own and in the page of the main window. -->
+  <Border Background="{DynamicResource PanelBrush}" Padding="12"> <!-- the padding is inside the panel, so it has no margin around it in the main window -->
+  <Grid RowDefinitions="Auto,Auto,Auto,*">
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto">
+      <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+      <Button Grid.Column="1" Margin="0,0,8,0" Command="{Binding MoveHostCommand}" AutomationProperties.Name="{Binding MoveHostLabel}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <TextBlock Classes="icon" Text="{Binding Source=open, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+          <TextBlock Text="{Binding MoveHostLabel}" />
+        </StackPanel>
+      </Button>
+      <Button Grid.Column="2" Command="{Binding ClearCommand}" AutomationProperties.Name="{Binding ClearLabel}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <TextBlock Classes="icon" Text="{Binding Source=delete, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+          <TextBlock Text="{Binding ClearLabel}" />
+        </StackPanel>
+      </Button>
+    </Grid>
+    <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Margin="0,6,0,10">
+      <TextBlock Classes="secondary" Text="{Binding Description}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+      <TextBlock Grid.Column="1" Classes="secondary" Text="{Binding FilterLabel}" VerticalAlignment="Center" Margin="0,0,8,0" />
+      <ComboBox Grid.Column="2" Width="160" ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter, Mode=TwoWay}"
+                AutomationProperties.Name="{Binding FilterLabel}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="m:ImportLogFilter">
+            <TextBlock Text="{Binding Label}" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+    </Grid>
+
+    <!-- The column headers; the widths match the lines below -->
+    <Grid Grid.Row="2" ColumnDefinitions="130,110,2*,70,2*,1.5*" Margin="8,0,8,4">
+      <TextBlock Grid.Column="0" Classes="sectionTitle" Text="{Binding TimeHeader}" />
+      <TextBlock Grid.Column="1" Classes="sectionTitle" Text="{Binding InitiatorHeader}" />
+      <TextBlock Grid.Column="2" Classes="sectionTitle" Text="{Binding SourceHeader}" />
+      <TextBlock Grid.Column="3" Classes="sectionTitle" Text="{Binding SizeHeader}" />
+      <TextBlock Grid.Column="4" Classes="sectionTitle" Text="{Binding ItemHeader}" />
+      <TextBlock Grid.Column="5" Classes="sectionTitle" Text="{Binding ResultHeader}" />
+    </Grid>
+
+    <ListBox Grid.Row="3" Background="{DynamicResource PageBrush}" CornerRadius="{DynamicResource ControlCornerRadius}"
+             ItemsSource="{Binding Rows}" AutomationProperties.Name="{Binding Title}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="m:ImportLogRow">
+          <Grid ColumnDefinitions="130,110,2*,70,2*,1.5*" ToolTip.Tip="{Binding Details}" Margin="0,2">
+            <TextBlock Grid.Column="0" Classes="secondary" Text="{Binding Time}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="1" Text="{Binding Initiator}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+            <TextBlock Grid.Column="2" Text="{Binding Source}" TextTrimming="PrefixCharacterEllipsis" Margin="0,0,8,0" />
+            <TextBlock Grid.Column="3" Text="{Binding Size}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+            <TextBlock Grid.Column="4" Text="{Binding Item}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+            <TextBlock Grid.Column="5" Text="{Binding Result}" TextTrimming="CharacterEllipsis"
+                       Foreground="{Binding Failed, Converter={x:Static conv:AiBrushes.Result}}" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <TextBlock Grid.Row="3" Classes="secondary" Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}"
+               HorizontalAlignment="Center" VerticalAlignment="Center" />
+  </Grid>
+  </Border>
+</UserControl>

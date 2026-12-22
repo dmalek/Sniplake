@@ -1,0 +1,20 @@
+<Window CanMinimize="False" xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dv="using:Sniplake.ViewModels.Dialogs"
+        x:Class="Sniplake.Dialogs.UserProfileWindow"
+        x:DataType="dv:UserProfileViewModel"
+        Title="{Binding Title}"
+        Width="440" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <StackPanel Margin="16" Spacing="4">
+    <TextBlock Text="{Binding NameLabel}" />
+    <TextBox x:Name="NameBox" Text="{Binding Name, Mode=TwoWay}" Margin="0,0,0,8" />
+    <TextBlock Text="{Binding EmailLabel}" />
+    <TextBox x:Name="EmailBox" Text="{Binding Email, Mode=TwoWay}" />
+    <TextBlock Text="{Binding EmailInvalidText}" IsVisible="{Binding HasEmailError}" Foreground="{DynamicResource CautionBrush}" TextWrapping="Wrap" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button Content="{Binding OkLabel}" Classes="accent" Width="96" HorizontalContentAlignment="Center" IsDefault="True" Click="Ok_Click" />
+      <Button Content="{Binding CancelLabel}" Width="96" HorizontalContentAlignment="Center" IsCancel="True" Click="Cancel_Click" />
+    </StackPanel>
+  </StackPanel>
+</Window>

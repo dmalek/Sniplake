@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="How Sniplake works: projects, document types, document statuses, AI agents and keeping your workspace tidy.">
+  <meta name="theme-color" content="#ffffff">
+  <title>How it works — Sniplake</title>
+  <link rel="icon" href="../images/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="../images/logo.svg">
+  <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../css/site.css">
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="../index.html" aria-label="Sniplake home">
+        <img class="brand-logo" src="../images/logo.svg" width="34" height="34" alt="">
+        Sniplake
+      </a>
+      <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true" tabindex="-1">
+      <label for="nav-toggle" class="nav-burger" aria-label="Menu"><span></span></label>
+      <nav class="navlinks" aria-label="Main navigation">
+        <a href="../index.html">Home</a>
+        <a href="index.html">How it works</a>
+        <a href="../faq/index.html">FAQ</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../download/index.html">Download</a>
+        <a class="nav-cta" href="mailto:hello@sniplake.com">Get in touch</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+<section class="page-head">
+    <div class="wrap">
+        <div class="section-kicker">How it works</div>
+        <h1 class="page-title">Documents, types and statuses</h1>
+        <p class="section-intro">Sniplake has a small number of ideas: a project holds documents, every document has a type, and every document has a status. This page explains how they fit together, and how AI agents work with them.</p>
+    </div>
+</section>
+
+<section class="page-body page-wide">
+  <div class="wrap">
+    <nav class="faq-toc" aria-label="On this page">
+      <a href="#projects">Projects and types</a>
+      <a href="#statuses">Statuses</a>
+      <a href="#example">From idea to plan</a>
+      <a href="#agents">AI agents</a>
+      <a href="#actions">Actions</a>
+      <a href="#templates">Templates</a>
+      <a href="#tidy">Keeping it tidy</a>
+      <a href="#files">Your files</a>
+    </nav>
+
+    <section class="hiw-section" id="projects">
+      <h2>Projects and document types</h2>
+      <p>Work is organized in <strong>projects</strong>. Every document in a project has a <strong>type</strong>. You choose which types a project uses, and you can move them around whenever you like.</p>
+      <div class="type-grid">
+        <div class="type-card"><h3>Notes</h3><p>Collecting information, ideas and notes. No fixed structure.</p></div>
+        <div class="type-card"><h3>Analysis</h3><p>Analysis of the problem, requirements and business rules: question, findings, options, conclusion.</p></div>
+        <div class="type-card"><h3>Specification</h3><p>Defining what the system should do: purpose, requirements, constraints, acceptance criteria.</p></div>
+        <div class="type-card"><h3>Plans</h3><p>How it will be implemented: goal, steps as a task list, open questions.</p></div>
+        <div class="type-card"><h3>Decisions</h3><p>Decisions made along the way, and the reasons for deviating from the plan.</p></div>
+        <div class="type-card"><h3>Summaries</h3><p>Results, final review and lessons learned.</p></div>
+      </div>
+      <figure class="hiw-figure">
+        <img src="../images/sniplake-project.png" width="2182" height="1046" alt="Sniplake with the DemoShop project: the project tree, the documents grouped by type with their statuses, and an open document" loading="lazy">
+        <figcaption>The project view: the project tree, documents grouped by type with their statuses, and the open document.</figcaption>
+      </figure>
+      <p><strong>Shape it to your own process.</strong> You decide which document types each project uses, so a project can have only the types that match how you actually work.</p>
+      <p class="hiw-note">There is no fixed process. Types do not have to be used in order, documents are not linked to each other unless you want that, and you can reorganize at any time.</p>
+    </section>
+
+    <section class="hiw-section" id="statuses">
+      <h2>Document statuses</h2>
+      <p>Status is the heart of Sniplake. AI can produce many documents in a single session, and soon it is unclear which are current, which are finished and which can go. Every document therefore has a status that says <strong>what state its text is in</strong>.</p>
+      <div class="status-grid">
+        <div class="status-card"><span class="pill pill-draft">Draft</span><p>An idea or a sketch. The text is not being developed yet. New documents start here.</p></div>
+        <div class="status-card"><span class="pill pill-editing">Editing</span><p>The text is being written or revised.</p></div>
+        <div class="status-card"><span class="pill pill-done">Done</span><p>The text is complete. You do not expect further changes.</p></div>
+        <div class="status-card"><span class="pill pill-out">Out</span><p>You handed the document off, for example for review, development or documentation. You can note what it is for, where it went and whether you expect it back.</p></div>
+        <div class="status-card"><span class="pill pill-obsolete">Obsolete</span><p>Outdated. Newer documents were made from it, or it no longer matters. Do not rely on it.</p></div>
+      </div>
+      <div class="hiw-callout">
+        <strong>Status describes the document, not the work.</strong>
+        <p>A plan whose steps are being carried out, or whose checkboxes are ticked, does not change status. <em>Done</em> means the text of the document is finished, not that the project or the task is.</p>
+      </div>
+      <ul class="hiw-list">
+        <li><strong>You are in charge of statuses.</strong> You change them in Sniplake, in any direction, at any time. There is no required sequence.</li>
+        <li><strong>Choose the statuses your project uses.</strong> Each project can switch Draft, Out and Obsolete on or off, so the statuses match your own business process. Editing and Done are always available. Switch off what you do not need, and it disappears from the project's lists and board.</li>
+        <li><strong>Closed documents stay out of the way.</strong> Obsolete documents, and Out documents that are not expected back, are left out of normal searches and shown faded in lists. An Out document that is expected back stays visible.</li>
+        <li><strong>Stale documents are flagged.</strong> A document that has not changed for 30 days is marked, so forgotten work stands out.</li>
+      </ul>
+    </section>
+
+    <section class="hiw-section" id="example">
+      <h2>From idea to plan: an example</h2>
+      <p>Say you want to design a new feature. A typical path looks like this, but none of it is mandatory.</p>
+      <ol class="hiw-steps">
+        <li><span class="pill pill-draft">Draft</span><div><strong>Capture the idea</strong> in a note.</div></li>
+        <li><span class="pill pill-editing">Editing</span><div><strong>Work through it with an AI agent</strong>, producing one or several analyses. Mark each analysis Done when its text is complete.</div></li>
+        <li><span class="pill pill-done">Done</span><div><strong>Write the specification</strong> from the analyses you picked, and finish it.</div></li>
+        <li><span class="pill pill-out">Out</span><div><strong>Hand off the result</strong> to development or documentation, and note where it went.</div></li>
+        <li><span class="pill pill-obsolete">Obsolete</span><div><strong>Clean up</strong> the analyses you no longer need.</div></li>
+      </ol>
+      <p class="hiw-note">The outcome you are after is the finished feature, not a summary document. Documents are working material that helps you get there, so they are meant to be cleaned up once they have done their job.</p>
+    </section>
+
+    <section class="hiw-section" id="agents">
+      <h2>Working with AI agents</h2>
+      <p>Sniplake does not include an AI chat. Instead, the AI tools you already use connect to your workspace through a local <strong>MCP server</strong> and work with your documents. Setup takes a few minutes and is described on the <a href="../download/index.html#connect">Download page</a>.</p>
+      <div class="can-grid">
+        <div class="can-card can-yes">
+          <h3>An agent can</h3>
+          <ul>
+            <li>Read the documents it has been given access to</li>
+            <li>Search by words, tags, type and status</li>
+            <li>Create new documents in the project, from templates</li>
+            <li>Edit the text of documents marked for AI, while they are Draft or Editing</li>
+            <li>Make a copy instead of overwriting</li>
+          </ul>
+        </div>
+        <div class="can-card can-no">
+          <h3>An agent cannot</h3>
+          <ul>
+            <li>Change a document's status. Only you do that (the one exception: editing a Draft turns it into Editing)</li>
+            <li>Edit documents that are Done, Out or Obsolete</li>
+            <li>Rename documents or change their details</li>
+            <li>Delete anything</li>
+          </ul>
+        </div>
+      </div>
+      <div class="hiw-split">
+        <div>
+        <h3 class="hiw-sub">You set the limits</h3>
+        <ul class="hiw-list">
+          <li><strong>On or off.</strong> MCP can be switched off completely, or limited to reading, per workspace.</li>
+          <li><strong>Focus.</strong> You can narrow what an agent sees to one project, one folder or one document. Everything outside that focus is not visible to it. Only you can change the focus, in Sniplake.</li>
+          <li><strong>Several agents.</strong> You can use different agents for different jobs. They all work in the same workspace under the same rules.</li>
+          <li><strong>A record of calls.</strong> Sniplake keeps a log of what agents did, without copying the content of your documents.</li>
+        </ul>
+        </div>
+        <figure class="hiw-side">
+          <img src="../images/sniplake-scope.png" width="597" height="637" alt="Sniplake project tree with the focus narrowed to the Search folder, marked with an AI badge" loading="lazy">
+          <figcaption>The focus narrowed to a single folder, marked with an AI badge.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="hiw-section" id="actions">
+      <h2>Actions: ready-made prompts</h2>
+      <p>An <strong>action</strong> is a ready-made prompt that tells an AI agent what to do with a document, for example analyze it, review it or write a plan from it. Right-click a document, choose <strong>Actions</strong> and pick one. Sniplake builds a prompt that names the document and the action, and you copy it into your AI chat. The agent then does the work through the MCP server, under the same rules as always.</p>
+      <ul class="hiw-list">
+        <li><strong>Actions are Markdown files.</strong> They live in the <code>actions/</code> folder of your workspace, and every file there shows up in the menu, grouped by its folder. No tag is needed. Sniplake ships a starter set, and you can edit it or add your own.</li>
+        <li><strong>Several documents at once.</strong> Select more than one document and the prompt names them all.</li>
+        <li><strong>Nothing runs by itself.</strong> Sniplake only prepares the prompt. You decide when and where to paste it.</li>
+      </ul>
+    </section>
+
+    <section class="hiw-section" id="templates">
+      <h2>Templates</h2>
+      <p><strong>Templates</strong> give a new document a useful starting structure. Each document type has a template, taken from a shared catalog. You can keep several templates for one type, choose which one a folder uses, and add placeholders that you fill in when the document is created. A template is only a starting point and does not impose a process.</p>
+    </section>
+
+    <section class="hiw-section" id="tidy">
+      <h2>Keeping the workspace tidy</h2>
+      <p>Sniplake is a place for work in progress, not an archive. When documents have done their job, you hand them off, keep the useful ones and clear the rest.</p>
+      <ul class="hiw-list">
+        <li><strong>Search</strong> finds documents by content, name, tags, type and status, so you do not need to remember where something is.</li>
+        <li><strong>Version history</strong> lets you review earlier versions of a document and see what changed, including changes made by an agent.</li>
+        <li><strong>Cleanup is manual.</strong> A maintenance dialog lists candidates such as Obsolete documents, Out documents not expected back and old Done documents. Nothing is removed on its own, and you choose what goes.</li>
+        <li><strong>Deleting is yours.</strong> Removed documents go to a recycle bin first, so a mistake can be undone.</li>
+      </ul>
+    </section>
+
+    <section class="hiw-section" id="files">
+      <h2>Your files</h2>
+      <p>Documents are plain Markdown (<code>.md</code>) files stored locally on your computer, inside your workspace. You decide where the workspace lives, and you can open the files with any other tool that understands Markdown. If you ever stop using Sniplake, your documents stay yours.</p>
+    </section>
+
+    <section class="hiw-section hiw-conclusion">
+      <h2>Questions?</h2>
+      <p>The <a href="../faq/index.html">FAQ</a> answers the common ones, from how Sniplake differs from other tools to what happens to your data.</p>
+    </section>
+  </div>
+</section>
+
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <div class="footer-brand">Sniplake</div>
+      <div>Turn AI conversations into finished work.</div>
+      <div><a class="footer-link" href="../changelog/index.html">Changelog</a></div>
+      <div>© 2026 Sniplake</div>
+    </div>
+  </footer>
+  <script src="../js/nav.js"></script>
+</body>
+</html>

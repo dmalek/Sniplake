@@ -1,0 +1,223 @@
+using System.ComponentModel;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Threading;
+using Sniplake.Core.Localization;
+using Sniplake.Core.Markdown;
+using Sniplake.Dialogs;
+using Sniplake.Preview;
+using Sniplake.ViewModels.Editor;
+using Sniplake.ViewModels.SidePanel;
+
+namespace Sniplake.Editor;
+
+/// <summary>
+/// The one Markdown editor of the app, for documents, templates and actions: the text box with the block preview under it and the
+/// full preview in its place. It works on any <see cref="MarkdownEditingViewModel"/>. The text box is the one that changes
+/// <c>Text</c>; the ViewModel puts newly opened text into it through <c>LoadedText</c>.
+/// </summary>
+public partial class MarkdownEditorView : UserControl
+{
+    private const double PeekDefaultHeight = 220;
+
+    private MarkdownEditingViewModel? _viewModel;
+
+    public MarkdownEditorView()
+    {
+        InitializeComponent();
+        Editor.TextChanged += (_, _) =>
+        {
+            if (_viewModel is not null)
+            {
+                _viewModel.Text = Editor.Text ?? string.Empty;
+                UpdatePeek();
+            }
+        };
+        FullPreview.BlockClicked += (_, versionId) => _viewModel?.RequestVersion(versionId);
+        FullPreview.BlockActionRequested += (_, e) => _ = HandleBlockActionAsync(e);
+        Editor.TextArea.Caret.PositionChanged += (_, _) => UpdatePeek();
+        Editor.TextArea.SelectionChanged += (_, _) => UpdatePeek();
+        KeyDown += (_, e) => HandleKey(e);
+        DataContextChanged += (_, _) => Attach();
+    }
+
+    /// <summary>Gives the focus to the text box.</summary>
+    public void FocusEditor() => Editor.Focus();
+
+    /// <summary>
+    /// Ctrl+S saves, Ctrl+E switches between editing and the full preview, F5 opens the block preview and Escape closes it.
+    /// The page that holds the editor also calls this for the keys pressed on its own buttons.
+    /// </summary>
+    public void HandleKey(KeyEventArgs e)
+    {
+        if (e.Handled || _viewModel is null)
+        {
+            return;
+        }
+
+        if (e.Key == Key.S && e.KeyModifiers.HasFlag(KeyModifiers.Control) && _viewModel.SaveCommand.CanExecute(null))
+        {
+            _viewModel.SaveCommand.Execute(null);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.E && e.KeyModifiers == KeyModifiers.Control)
+        {
+            _viewModel.TogglePreviewCommand.Execute(null);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.F5 && e.KeyModifiers == KeyModifiers.None)
+        {
+            _viewModel.TogglePeekCommand.Execute(null);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape && _viewModel.IsPeekOpen)
+        {
+            _viewModel.IsPeekOpen = false;
+            e.Handled = true;
+        }
+    }
+
+    // An icon of the block-editing preview was clicked: edit or delete the block, or choose what to add after it.
+    private async Task HandleBlockActionAsync(BlockActionEventArgs action)
+    {
+        if (_viewModel is null || TopLevel.GetTopLevel(this) is not Window owner)
+        {
+            return;
+        }
+
+        switch (action.Action)
+        {
+            case 'e' when _viewModel.GetBlockText(action.Index) is { } text:
+            {
+                var edited = await new BlockEditWindow(Loc.T("blockEdit.editTitle"), text).ShowDialog<string?>(owner);
+                if (edited is not null)
+                {
+                    _viewModel.EditBlock(action.Index, edited);
+                }
+
+                break;
+            }
+
+            case 'd':
+                if (await new DialogService(() => owner).ConfirmAsync(Loc.T("blockEdit.deleteTitle"), Loc.T("blockEdit.deleteBody")))
+                {
+                    _viewModel.DeleteBlock(action.Index);
+                }
+
+                break;
+
+            case 'a':
+                await AddBlockAsync(owner, action.Index, action.At);
+                break;
+        }
+    }
+
+    private async Task AddBlockAsync(Window owner, int afterIndex, Avalonia.Point? at)
+    {
+        var chosen = new TaskCompletionSource<MarkdownBlockKind?>();
+        var menu = new ContextMenu();
+        foreach (var kind in MarkdownBlockTemplates.All)
+        {
+            var item = new MenuItem { Header = Loc.T(MarkdownBlockTemplates.LabelKey(kind)) };
+            var picked = kind;
+            item.Click += (_, _) => chosen.TrySetResult(picked);
+            menu.Items.Add(item);
+        }
+
+        menu.Closed += (_, _) => Dispatcher.UIThread.Post(() => chosen.TrySetResult(null), DispatcherPriority.Background);
+        if (at is { } point)
+        {
+            // The menu opens at the pointer: the page is a native control, so the place comes from the page's own click.
+            menu.Placement = Avalonia.Controls.PlacementMode.BottomEdgeAlignedLeft;
+            menu.PlacementRect = new Avalonia.Rect(point, new Avalonia.Size(1, 1));
+        }
+
+        menu.Open(FullPreview);
+
+        if (await chosen.Task is not { } choice || _viewModel is null)
+        {
+            return;
+        }
+
+        var text = await new BlockEditWindow(Loc.T("blockEdit.newTitle"), MarkdownBlockTemplates.For(choice)).ShowDialog<string?>(owner);
+        if (!string.IsNullOrWhiteSpace(text))
+        {
+            _viewModel.InsertBlock(afterIndex, text);
+        }
+    }
+
+    private void Attach()
+    {
+        if (_viewModel is not null)
+        {
+            _viewModel.PropertyChanged -= OnViewModelChanged;
+            _viewModel.GoToLineRequested -= OnGoToLine;
+        }
+
+        _viewModel = DataContext as MarkdownEditingViewModel;
+        if (_viewModel is not null)
+        {
+            _viewModel.PropertyChanged += OnViewModelChanged;
+            _viewModel.GoToLineRequested += OnGoToLine;
+            Editor.Text = _viewModel.LoadedText;
+        }
+    }
+
+    private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MarkdownEditingViewModel.LoadedText) && _viewModel is not null)
+        {
+            Editor.Text = _viewModel.LoadedText;
+        }
+        else if (e.PropertyName == nameof(MarkdownEditingViewModel.IsPeekOpen) && _viewModel is not null)
+        {
+            // The block preview takes room under the editor only while it is open.
+            Body.RowDefinitions[2].Height = _viewModel.IsPeekOpen ? new GridLength(PeekDefaultHeight) : new GridLength(0);
+            UpdatePeek();
+            Editor.Focus();
+        }
+        else if (e.PropertyName == nameof(MarkdownEditingViewModel.ShowEditor) && _viewModel?.ShowEditor == true)
+        {
+            Editor.Focus(); // back from the full preview
+        }
+    }
+
+    private void UpdatePeek()
+    {
+        if (_viewModel is { IsPeekOpen: true })
+        {
+            _viewModel.UpdatePeek(Editor.SelectionLength > 0 ? Editor.SelectionStart : Editor.CaretOffset, Editor.SelectionLength);
+        }
+    }
+
+    private void OnGoToLine(object? sender, int line)
+    {
+        if (_viewModel is { ShowPreview: true })
+        {
+            // The full preview shows the text instead of the editor: it scrolls to the same heading.
+            var headings = OutlineParser.Parse(_viewModel.Text);
+            var index = headings.ToList().FindIndex(heading => heading.Line == line);
+            if (index < 0)
+            {
+                index = headings.Count(heading => heading.Line <= line) - 1;
+            }
+
+            if (index >= 0)
+            {
+                FullPreview.ScrollToHeading(index);
+            }
+
+            return;
+        }
+
+        if (Editor.Document is not { } document || line < 1 || line > document.LineCount)
+        {
+            return;
+        }
+
+        Editor.CaretOffset = document.GetLineByNumber(line).Offset;
+        Editor.ScrollToLine(line);
+        Editor.Focus();
+    }
+}

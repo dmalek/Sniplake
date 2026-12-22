@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="using:Sniplake.ViewModels.SidePanel"
+             xmlns:conv="using:Sniplake.Converters"
+             x:Class="Sniplake.SidePanel.HistoryCard"
+             x:DataType="s:HistoryCardViewModel">
+  <Grid>
+    <ListBox ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" Background="Transparent" BorderThickness="0">
+      <ListBox.ItemTemplate>
+        <DataTemplate DataType="s:HistoryRow">
+          <Grid ColumnDefinitions="*,Auto" Margin="6,4" Background="Transparent">
+            <Grid.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="{Binding OpenLabel}" Command="{Binding OpenCommand}" CommandParameter="{Binding}" />
+                <MenuItem Header="{Binding RestoreLabel}" Command="{Binding RestoreCommand}" CommandParameter="{Binding}" />
+              </ContextMenu>
+            </Grid.ContextMenu>
+            <StackPanel Grid.Column="0">
+              <TextBlock Text="{Binding When}" FontWeight="SemiBold" FontSize="12.5" />
+              <TextBlock Text="{Binding Author}" Classes="secondary" FontSize="11.5" />
+            </StackPanel>
+            <!-- The version rendered and read only, in a window of its own -->
+            <Button Grid.Column="1" Classes="tool" Padding="6" VerticalAlignment="Center"
+                    Command="{Binding OpenCommand}" CommandParameter="{Binding}"
+                    ToolTip.Tip="{Binding OpenLabel}" AutomationProperties.Name="{Binding OpenLabel}">
+              <TextBlock Classes="icon" FontSize="14" Text="{Binding Source=open, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+            </Button>
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+
+
+    <TextBlock Text="{Binding EmptyText}"
+               IsVisible="{Binding EmptyText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+               TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" Margin="16" Classes="secondary" />
+  </Grid>
+</UserControl>

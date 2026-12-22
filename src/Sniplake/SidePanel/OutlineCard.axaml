@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="using:Sniplake.ViewModels.SidePanel"
+             x:Class="Sniplake.SidePanel.OutlineCard"
+             x:DataType="s:OutlineCardViewModel">
+  <Grid>
+    <ScrollViewer>
+      <ItemsControl ItemsSource="{Binding Headings}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="s:OutlineItem">
+            <Button Background="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="14,5"
+                    Command="{Binding $parent[UserControl].((s:OutlineCardViewModel)DataContext).GoToCommand}"
+                    CommandParameter="{Binding}">
+              <!-- The width of the spacer is the indent of the heading's level (a Margin cannot be bound to a number) -->
+              <DockPanel>
+                <Border DockPanel.Dock="Left" Width="{Binding Indent}" />
+                <TextBlock Text="{Binding Text}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+    <TextBlock Text="{Binding EmptyText}" IsVisible="{Binding EmptyText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+               TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" Margin="16" Classes="secondary" />
+  </Grid>
+</UserControl>

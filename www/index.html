@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sniplake is a free desktop app that turns the useful content from AI conversations into finished work: develop ideas and drafts with AI agents, lock the results and build on them, with MCP access you control.">
+  <meta name="theme-color" content="#ffffff">
+  <title>Sniplake — Turn AI conversations into finished work.</title>
+  <link rel="icon" href="images/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="images/logo.svg">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="Sniplake home">
+        <img class="brand-logo" src="images/logo.svg" width="34" height="34" alt="">
+        Sniplake
+      </a>
+      <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true" tabindex="-1">
+      <label for="nav-toggle" class="nav-burger" aria-label="Menu"><span></span></label>
+      <nav class="navlinks" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="how-it-works/index.html">How it works</a>
+        <a href="faq/index.html">FAQ</a>
+        <a href="docs/index.html">Docs</a>
+        <a href="download/index.html">Download</a>
+        <a class="nav-cta" href="mailto:hello@sniplake.com">Get in touch</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>For people who build with AI agents</div>
+      <h1>From AI output to <span>finished work.</span></h1>
+      <p class="hero-copy">Keep AI-generated work organized while it evolves into something worth keeping.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="download/index.html">Download</a>
+        <a class="btn btn-secondary" href="how-it-works/index.html">See how it works</a>
+      </div>
+      <p class="hero-note">Free desktop app &middot; Built-in MCP server &middot; Local Markdown files</p>
+
+      <div class="visual" aria-label="Illustrative preview of the Sniplake document workspace">
+        <div class="gallery" data-gallery>
+          <div class="gallery-track" tabindex="0" aria-label="Sniplake screenshots">
+            <figure class="gallery-slide">
+              <img src="images/sniplake-project.png" width="2182" height="1046" alt="Sniplake with the DemoShop project: the project tree on the left, the documents grouped by type (Notes, Plans, Decisions) with their statuses in the middle, and the open document Full-text search implementation on the right">
+              <figcaption>Documents grouped by type, each with its status</figcaption>
+            </figure>
+            <figure class="gallery-slide">
+              <img src="images/sniplake-scope-2.png" width="860" height="680" alt="Right-click menu on the Search folder of the DemoShop project in Sniplake, with the option Limit AI access to this folder" loading="lazy">
+              <figcaption>Focus the AI on one project, or on a single folder or document inside it</figcaption>
+            </figure>
+            <figure class="gallery-slide">
+              <img src="images/sniplake-statuses.png" width="2182" height="1046" alt="Sniplake with the Full-text search implementation document open, its status Editing and type Plans in the toolbar, and the Search folder marked with an AI badge in the project tree" loading="lazy">
+              <figcaption>Every document has a status, from Draft to Done</figcaption>
+            </figure>
+            <!-- Add more slides: copy the <figure> above, change src, alt and figcaption -->
+          </div>
+          <button class="gallery-btn prev" type="button" aria-label="Previous screenshot" hidden>&#8249;</button>
+          <button class="gallery-btn next" type="button" aria-label="Next screenshot" hidden>&#8250;</button>
+          <div class="gallery-dots" hidden></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="problem" id="why">
+      <div class="wrap">
+        <div class="section-kicker">The challenge</div>
+        <h2>AI makes it easy to create.<br>Hard to keep control.</h2>
+        <p class="section-intro">AI conversations produce more than answers. They produce ideas, analyses, plans and drafts worth developing further. But these results often get buried in chat history, scattered across conversations or lost among multiple versions and iterations. Finding what matters, knowing what is current and turning scattered outputs into finished work becomes increasingly difficult.</p>
+      </div>
+    </section>
+
+    <section id="solution">
+      <div class="wrap">
+        <div class="section-kicker">Give your AI work a place to develop.</div>
+        <h2>AI writes. You decide.<br><span class="accent">Sniplake</span> keeps you in control.</h2>
+        <div class="how-grid">
+
+        <!-- 1. Today -->
+        <div class="how-card">
+          <span class="how-step">Today</span>
+          <svg viewBox="0 0 220 170" role="img" aria-label="Chat bubbles piling up and hiding a document">
+            <rect x="150" y="88" width="44" height="58" rx="5" fill="var(--green-soft)" stroke="var(--green)" stroke-width="1.5"/>
+            <rect x="22" y="14" width="120" height="34" rx="16" fill="var(--surface)" stroke="var(--how-line)"/>
+            <rect x="70" y="56" width="120" height="34" rx="16" fill="var(--surface)" stroke="var(--how-line)"/>
+            <rect x="26" y="98" width="120" height="34" rx="16" fill="var(--surface)" stroke="var(--how-line)"/>
+            <rect x="66" y="138" width="110" height="28" rx="14" fill="var(--surface)" stroke="var(--how-line)"/>
+            <g stroke="var(--how-line)" stroke-width="3" stroke-linecap="round">
+              <line x1="40" y1="31" x2="118" y2="31"/>
+              <line x1="88" y1="73" x2="168" y2="73"/>
+              <line x1="44" y1="115" x2="122" y2="115"/>
+              <line x1="82" y1="152" x2="156" y2="152"/>
+            </g>
+            <text x="178" y="40" font-size="30" font-weight="700" fill="var(--how-you)" text-anchor="middle">?</text>
+          </svg>
+          <h3>Lost in chats</h3>
+          <p>Good analyses and plans end up buried in chat history, spread across tools and versions.</p>
+        </div>
+
+        <!-- 2. With Sniplake -->
+        <div class="how-card how-card--main">
+          <span class="how-step">With Sniplake</span>
+          <svg viewBox="0 0 220 170" role="img" aria-label="You and AI working on one document while other documents stay locked">
+            <!-- You -->
+            <svg x="28" y="6" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--how-you)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 7C16 9.20914 14.2091 11 12 11C9.79086 11 8 9.20914 8 7C8 4.79086 9.79086 3 12 3C14.2091 3 16 4.79086 16 7Z"/>
+              <path d="M12 14C8.13401 14 5 17.134 5 21H19C19 17.134 15.866 14 12 14Z"/>
+            </svg>
+            <!-- AI chip -->
+            <svg x="144" y="6" width="48" height="48" viewBox="64 64 384 384">
+              <path d="M320,64 L320,320 L64,320 L64,64 L320,64 Z M171.749388,128 L146.817842,128 L99.4840387,256 L121.976629,256 L130.913039,230.977 L187.575039,230.977 L196.319607,256 L220.167172,256 L171.749388,128 Z M260.093778,128 L237.691519,128 L237.691519,256 L260.093778,256 L260.093778,128 Z M159.094727,149.47526 L181.409039,213.333 L137.135039,213.333 L159.094727,149.47526 Z M341.333333,256 L384,256 L384,298.666667 L341.333333,298.666667 L341.333333,256 Z M85.3333333,341.333333 L128,341.333333 L128,384 L85.3333333,384 L85.3333333,341.333333 Z M170.666667,341.333333 L213.333333,341.333333 L213.333333,384 L170.666667,384 L170.666667,341.333333 Z M85.3333333,0 L128,0 L128,42.6666667 L85.3333333,42.6666667 L85.3333333,0 Z M256,341.333333 L298.666667,341.333333 L298.666667,384 L256,384 L256,341.333333 Z M170.666667,0 L213.333333,0 L213.333333,42.6666667 L170.666667,42.6666667 L170.666667,0 Z M256,0 L298.666667,0 L298.666667,42.6666667 L256,42.6666667 L256,0 Z M341.333333,170.666667 L384,170.666667 L384,213.333333 L341.333333,213.333333 L341.333333,170.666667 Z M0,256 L42.6666667,256 L42.6666667,298.666667 L0,298.666667 L0,256 Z M341.333333,85.3333333 L384,85.3333333 L384,128 L341.333333,128 L341.333333,85.3333333 Z M0,170.666667 L42.6666667,170.666667 L42.6666667,213.333333 L0,213.333333 L0,170.666667 Z M0,85.3333333 L42.6666667,85.3333333 L42.6666667,128 L0,128 L0,85.3333333 Z" fill="var(--how-ai)" fill-rule="evenodd"/>
+            </svg>
+            <!-- links to focus doc -->
+            <line x1="62" y1="56" x2="96" y2="84" stroke="var(--how-you)" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="160" y1="56" x2="124" y2="84" stroke="var(--how-ai)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"/>
+            <!-- locked docs -->
+            <g opacity=".7">
+              <rect x="22" y="96" width="44" height="58" rx="5" fill="var(--surface)" stroke="var(--how-line)" stroke-width="1.5"/>
+              <rect x="154" y="96" width="44" height="58" rx="5" fill="var(--surface)" stroke="var(--how-line)" stroke-width="1.5"/>
+              <g fill="none" stroke="var(--muted)" stroke-width="2">
+                <rect x="35" y="124" width="18" height="14" rx="2"/>
+                <path d="M38 124v-5a6 6 0 0 1 12 0v5"/>
+                <rect x="167" y="124" width="18" height="14" rx="2"/>
+                <path d="M170 124v-5a6 6 0 0 1 12 0v5"/>
+              </g>
+            </g>
+            <!-- focus doc -->
+            <rect x="82" y="86" width="56" height="72" rx="6" fill="var(--green-soft)" stroke="var(--green)" stroke-width="2.5"/>
+            <g stroke="var(--green)" stroke-width="3" stroke-linecap="round">
+              <line x1="92" y1="102" x2="128" y2="102"/>
+              <line x1="92" y1="114" x2="122" y2="114"/>
+              <line x1="92" y1="126" x2="128" y2="126"/>
+              <line x1="92" y1="138" x2="114" y2="138"/>
+            </g>
+            <line x1="12" y1="164" x2="208" y2="164" stroke="var(--how-line)" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <h3>You edit, AI continues</h3>
+          <p>Your AI work becomes real documents. AI picks up where you left off and sees only what you choose.</p>
+        </div>
+
+        <!-- 3. Done -->
+        <div class="how-card">
+          <span class="how-step">When it's done</span>
+          <svg viewBox="0 0 220 170" role="img" aria-label="Finished document sent to wiki and tasks">
+            <rect x="24" y="46" width="60" height="80" rx="6" fill="var(--green-soft)" stroke="var(--green)" stroke-width="2.5"/>
+            <g stroke="var(--green)" stroke-width="3" stroke-linecap="round">
+              <line x1="35" y1="64" x2="72" y2="64"/>
+              <line x1="35" y1="76" x2="66" y2="76"/>
+            </g>
+            <path d="M40 102l9 9 17-18" fill="none" stroke="var(--green)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <g fill="none" stroke="var(--how-line)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M92 74 L126 50"/><path d="M116 48 L127 49 L124 60"/>
+              <path d="M92 100 L126 122"/><path d="M114 124 L127 123 L123 112"/>
+            </g>
+            <rect x="134" y="28" width="72" height="36" rx="8" fill="#fff" stroke="var(--line)" stroke-width="2"/>
+            <text x="170" y="51" font-size="15" font-weight="600" fill="var(--ink)" text-anchor="middle">Wiki</text>
+            <rect x="134" y="106" width="72" height="36" rx="8" fill="#fff" stroke="var(--line)" stroke-width="2"/>
+            <text x="170" y="129" font-size="15" font-weight="600" fill="var(--ink)" text-anchor="middle">Tasks</text>
+          </svg>
+          <h3>Hand it off</h3>
+          <p>Finished work goes where your team reads it: wiki, tasks, the codebase. Drafts stay behind.</p>
+        </div>
+
+        </div>
+        <p class="section-intro" style="margin-top:39px">Sniplake doesn't replace your AI chat or IDE, and it doesn't require you to change the way you work. It's a tool that helps you organize documents generated during your AI sessions, develop them further with AI agents, and turn them into finished work.</p>
+      </div>
+    </section>
+
+    <section class="workflow" id="workflow">
+      <div class="wrap">
+        <div class="section-kicker">How it works</div>
+        <h2>Many ideas in.<br>One locked result to build on.</h2>
+        <div class="steps">
+          <div class="step"><div class="step-num">01</div><h3>Collect ideas and analyses</h3><p>Notes, ideas and analyses pile up in one project, written by you or by AI, several at a time.</p></div>
+          <div class="step"><div class="step-num">02</div><h3>Merge them into one document</h3><p>Combine the best of them into a single specification. AI helps, you decide what stays.</p></div>
+          <div class="step"><div class="step-num">03</div><h3>Lock the specification</h3><p>Mark it Done. Agents can no longer change it, so it is a fixed starting point.</p></div>
+          <div class="step"><div class="step-num">04</div><h3>Build on it</h3><p>Plans, decisions and summaries grow from it, and each is refined and locked in turn.</p></div>
+        </div>
+        <div class="doc-flow" aria-label="Several ideas and analyses are merged into one specification, which is locked as Done and then leads to plans and decisions">
+          <div class="df-col">
+            <span class="df-label">Ideas and analyses</span>
+            <div class="df-doc"><span>Offline checkout</span><span class="pill pill-draft">Draft</span></div>
+            <div class="df-doc"><span>Payment providers</span><span class="pill pill-editing">Editing</span></div>
+            <div class="df-doc"><span>Stock sync</span><span class="pill pill-editing">Editing</span></div>
+            <div class="df-doc"><span>Customer feedback</span><span class="pill pill-draft">Draft</span></div>
+          </div>
+          <div class="df-arrow"><span>merge</span></div>
+          <div class="df-col df-key">
+            <span class="df-label">Specification</span>
+            <div class="df-doc"><span>Checkout specification</span><span class="pill pill-done">Done</span></div>
+            <span class="df-lock">Locked: agents can no longer change it</span>
+          </div>
+          <div class="df-arrow"><span>build on</span></div>
+          <div class="df-col">
+            <span class="df-label">Plans and decisions</span>
+            <div class="df-doc"><span>Backend plan</span><span class="pill pill-out">Out</span></div>
+            <div class="df-doc"><span>Frontend plan</span><span class="pill pill-done">Done</span></div>
+            <div class="df-doc"><span>Provider decision</span><span class="pill pill-editing">Editing</span></div>
+          </div>
+        </div>
+        <div class="chat-examples">
+          <h3 class="chat-title">What you say to your AI</h3>
+          <div class="chat-row"><div class="chat-bubble">&ldquo;Focus on project DemoShop.&rdquo;</div><p class="chat-result">From that moment the AI sees only that project.</p></div>
+          <div class="chat-row"><div class="chat-bubble">&ldquo;Save what we discussed to Sniplake as an analysis.&rdquo;</div><p class="chat-result">A new draft document is created in the project.</p></div>
+          <div class="chat-row"><div class="chat-bubble">&ldquo;Read my analyses and merge them into one specification.&rdquo;</div><p class="chat-result">The AI writes a single specification from your documents. You edit it.</p></div>
+          <p class="chat-lock">You review and edit the specification, then mark it <span class="pill pill-done">Done</span>. From then on, agents can no longer change it.</p>
+          <div class="chat-row chat-row--key"><div class="chat-bubble">&ldquo;Read the specification and write an implementation plan.&rdquo;</div><p class="chat-result">The AI writes an implementation plan based on your specification.</p></div>
+          <p class="chat-note">Works with Claude, ChatGPT, Cursor and other AI tools that support MCP. One-time setup.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="ai">
+      <div class="wrap">
+        <div class="section-kicker">Controlled AI access</div>
+        <h2>Your documents.<br>Your rules.</h2>
+        <p class="section-intro">Sniplake has no AI of its own: agents connect through MCP and only see what you allow.</p>
+        <div class="features">
+          <article class="feature">
+            <h3>Works with the AI tools you already use</h3>
+            <p>Connect any MCP-compatible client. Agents search, read and write documents in your workspace.</p>
+          </article>
+          <article class="feature">
+            <h3>Agents work only where you allow</h3>
+            <p>Switch MCP off, limit it to reading, or narrow it to one project, folder, document or topic.</p>
+          </article>
+          <article class="feature">
+            <h3>Finished work stays protected</h3>
+            <p>Agents can change Draft and Editing documents. Done, Out and Obsolete are closed to them.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+      
+    <section class="who problem" id="who">
+      <div class="wrap">
+        <div class="section-kicker">Who it's for</div>
+        <h2>If one of these sounds familiar, <span class="accent">Sniplake</span> is built for you.</h2>
+        <div class="features">
+          <article class="feature">
+            <h3>&ldquo;My AI conversations get lost.&rdquo;</h3>
+            <p>You need a place where valuable outputs live, not chat history you have to dig through.</p>
+          </article>
+          <article class="feature">
+            <h3>&ldquo;I don't know what is current.&rdquo;</h3>
+            <p>You need statuses and version history that show which document is the one to use.</p>
+          </article>
+          <article class="feature">
+            <h3>&ldquo;An agent changed something I had already approved.&rdquo;</h3>
+            <p>You need a hard lock: once a document is Done, agents can no longer change it.</p>
+          </article>
+          <article class="feature">
+            <h3>&ldquo;I have a pile of drafts and need one clean result.&rdquo;</h3>
+            <p>You need to merge and refine: many drafts in, one finished document out.</p>
+          </article>
+          <article class="feature">
+            <h3>&ldquo;I want AI to see only what I give it.&rdquo;</h3>
+            <p>You need controlled MCP access: off, read-only, or limited to one project, folder or document.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap closing">
+      <h2>Try Sniplake.</h2>
+      <p>A free desktop app. Your documents are plain Markdown files on your computer.<br>Connect an MCP-compatible AI client when you want agents to work with them.</p>
+      <div class="hero-actions" style="margin-top:0">
+        <a class="btn btn-primary" href="download/index.html">Download</a>
+        <a class="btn btn-secondary" href="mailto:hello@sniplake.com">Get in touch</a>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <div class="footer-brand">Sniplake</div>
+      <div>Turn AI conversations into finished work.</div>
+      <div><a class="footer-link" href="changelog/index.html">Changelog</a></div>
+      <div>© 2026 Sniplake</div>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('[data-gallery]').forEach(function (g) {
+      var track = g.querySelector('.gallery-track'), slides = track.children.length && track.querySelectorAll('.gallery-slide');
+      if (slides.length < 2) return;
+      var prev = g.querySelector('.prev'), next = g.querySelector('.next'), dots = g.querySelector('.gallery-dots');
+      [prev, next, dots].forEach(function (e) { e.hidden = false; });
+      slides.forEach(function (_, i) {
+        var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Screenshot ' + (i + 1));
+        b.onclick = function () { slides[i].scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' }); };
+        dots.appendChild(b);
+      });
+      function index() { return Math.round(track.scrollLeft / track.clientWidth); }
+      function update() { var i = index(); track.style.height = slides[i].offsetHeight + 'px'; dots.querySelectorAll('button').forEach(function (b, j) { b.classList.toggle('on', i === j); }); prev.disabled = i === 0; next.disabled = i === slides.length - 1; }
+      prev.onclick = function () { track.scrollBy({ left: -track.clientWidth, behavior: 'smooth' }); };
+      next.onclick = function () { track.scrollBy({ left: track.clientWidth, behavior: 'smooth' }); };
+      track.addEventListener('scroll', function () { requestAnimationFrame(update); });
+      track.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') next.click(); if (e.key === 'ArrowLeft') prev.click(); });
+      slides.forEach(function (sl) { var im = sl.querySelector('img'); if (im && !im.complete) im.addEventListener('load', update); });
+      window.addEventListener('resize', update);
+      update();
+    });
+  </script>
+  <script src="js/nav.js"></script>
+</body>
+</html>

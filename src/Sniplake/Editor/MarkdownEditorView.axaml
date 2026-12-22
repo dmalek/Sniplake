@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ae="using:AvaloniaEdit"
+             xmlns:prev="using:Sniplake.Preview"
+             xmlns:e="using:Sniplake.ViewModels.Editor"
+             x:Class="Sniplake.Editor.MarkdownEditorView"
+             x:DataType="e:MarkdownEditingViewModel">
+  <!-- The editor on top and the block preview under it (F5); the full preview (Ctrl+E) takes the place of both. -->
+  <Grid RowDefinitions="*,Auto,0" x:Name="Body">
+    <ae:TextEditor x:Name="Editor" Grid.Row="0" Margin="8,0,0,0" Background="Transparent" Foreground="{DynamicResource TextPrimaryBrush}" WordWrap="True" ShowLineNumbers="False"
+                   IsVisible="{Binding ShowEditor}" FontFamily="Cascadia Mono,Consolas,Menlo,monospace" FontSize="14"
+                   HorizontalScrollBarVisibility="Disabled" />
+    <GridSplitter Grid.Row="1" Classes="paneRows" ResizeDirection="Rows" IsVisible="{Binding ShowPeek}" />
+    <prev:MarkdownPreview Grid.Row="2" Markdown="{Binding PeekMarkdown}" IsVisible="{Binding ShowPeek}" />
+    <!-- The full preview; with the authors shown, the legend (or the reason there is none) stands above the text -->
+    <Grid Grid.Row="0" Grid.RowSpan="3" RowDefinitions="Auto,*" IsVisible="{Binding ShowPreview}">
+      <DockPanel Grid.Row="0" IsVisible="{Binding ShowAuthorshipLegend}" Margin="8,4,8,4">
+      <!-- Deleted blocks come back struck through, at the place they were: a switch in the style of the authors, in the same row -->
+      <Button DockPanel.Dock="Right" Classes="tool" Padding="8,4" VerticalAlignment="Top" Command="{Binding ToggleDeletedCommand}"
+              IsVisible="{Binding HasDeletedBlocks}">
+        <StackPanel Orientation="Horizontal" Spacing="6" Opacity="{Binding DeletedOpacity}">
+          <Border Width="4" Height="16" CornerRadius="2" Background="#d64545" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding DeletedLabel}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+      <ItemsControl ItemsSource="{Binding AuthorshipLegend}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel Orientation="Horizontal" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="e:AuthorLegendItem">
+            <Button Classes="tool" Padding="8,4" Margin="0,0,6,0" Opacity="1"
+                    Command="{Binding $parent[ItemsControl].((e:MarkdownEditingViewModel)DataContext).ToggleAuthorCommand}" CommandParameter="{Binding}">
+              <StackPanel Orientation="Horizontal" Spacing="6" Opacity="{Binding Opacity}">
+                <Border Width="4" Height="16" CornerRadius="2" Background="{Binding Color}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Share}" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      </DockPanel>
+      <TextBlock Grid.Row="0" Text="{Binding AuthorshipNote}" IsVisible="{Binding ShowAuthorshipNote}" Opacity="0.7" Margin="12,6" TextWrapping="Wrap" />
+      <prev:MarkdownPreview x:Name="FullPreview" Grid.Row="1" Markdown="{Binding Text}" Marks="{Binding BlockMarks}" Ghosts="{Binding ShownGhosts}"
+                            HiddenAuthors="{Binding HiddenAuthors}" BlockEdit="{Binding BlockEditLabels}" />
+    </Grid>
+  </Grid>
+</UserControl>

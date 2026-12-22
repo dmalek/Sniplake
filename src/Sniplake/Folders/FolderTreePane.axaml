@@ -1,0 +1,116 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:f="using:Sniplake.ViewModels.Folders"
+             xmlns:conv="using:Sniplake.Converters"
+             xmlns:mi="using:Sniplake.Controls"
+             x:Class="Sniplake.Folders.FolderTreePane"
+             x:DataType="f:FolderTreePaneViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.caption">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Opacity" Value="0.6" />
+      <Setter Property="Margin" Value="4,6,0,0" />
+    </Style>
+    <Style Selector="TreeViewItem" x:DataType="f:FolderNode">
+      <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+    </Style>
+    <!-- What the AI is locked to (the project, the narrowed folder) is bold in the accent colour; the way to it is coloured -->
+    <Style Selector="TextBlock.focus">
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <!-- Colour in the icons, from the palette of the theme: projects in the accent, folders amber, the virtual nodes like the statuses -->
+    <Style Selector="TextBlock.folderIcon.accent"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}" /></Style>
+    <Style Selector="TextBlock.folderIcon.folder"><Setter Property="Foreground" Value="#E0A030" /></Style>
+    <Style Selector="TextBlock.folderIcon.done"><Setter Property="Foreground" Value="{DynamicResource StatusDoneBrush}" /></Style>
+    <Style Selector="TextBlock.folderIcon.out"><Setter Property="Foreground" Value="{DynamicResource StatusOutBrush}" /></Style>
+    <Style Selector="TextBlock.folderIcon.obsolete"><Setter Property="Foreground" Value="{DynamicResource StatusObsoleteBrush}" /></Style>
+    <!-- A switched-off project is faded, so it stands out from the projects that are on -->
+    <Style Selector="StackPanel.off > TextBlock.folderIcon"><Setter Property="Opacity" Value="0.35" /></Style>
+    <Style Selector="StackPanel.off > TextBlock"><Setter Property="FontStyle" Value="Italic" /></Style>
+    <Style Selector="TextBlock.scopePath">
+      <Setter Property="Foreground" Value="#7B5CF0" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.DataTemplates>
+    <TreeDataTemplate DataType="f:FolderNode" ItemsSource="{Binding Children}">
+      <StackPanel Orientation="Horizontal" Spacing="8" Classes.off="{Binding IsDisabled}">
+        <TextBlock Classes="icon folderIcon" Classes.accent="{Binding IconColor, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=accent}"
+                   Classes.folder="{Binding IconColor, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=folder}"
+                   Classes.done="{Binding IconColor, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=done}"
+                   Classes.out="{Binding IconColor, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=out}"
+                   Classes.obsolete="{Binding IconColor, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=obsolete}"
+                   Text="{Binding Icon, Converter={x:Static conv:IconGlyphConverter.Instance}}" Width="18" />
+        <TextBlock Text="{Binding DisplayTitle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Classes.focus="{Binding ShowFocusMark}" Classes.scopePath="{Binding IsMcpScopePath}" />
+        <TextBlock Classes="secondary" Text="{Binding CountText}" VerticalAlignment="Center" />
+        <!-- The folder the AI focus is narrowed to -->
+        <Border IsVisible="{Binding IsMcpScope}" Background="#7B5CF0" CornerRadius="9" Padding="8,1" VerticalAlignment="Center"
+                ToolTip.Tip="{Binding $parent[UserControl].((f:FolderTreePaneViewModel)DataContext).ScopeTip}">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <TextBlock Classes="icon" FontSize="10" Foreground="White" Text="{Binding Source=sparkle, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+            <TextBlock Text="{Binding $parent[UserControl].((f:FolderTreePaneViewModel)DataContext).AiScopeLabel}" FontSize="10.5" FontWeight="Bold" Foreground="White" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </TreeDataTemplate>
+  </UserControl.DataTemplates>
+
+  <Grid Classes="pane" RowDefinitions="Auto,*">
+    <!-- The toolbar above the tree: read the tree again (after the files were changed outside Sniplake) -->
+    <StackPanel Grid.Row="0" Orientation="Horizontal" Height="44" Margin="10,0,0,0">
+      <Button Classes="tool" Command="{Binding RefreshCommand}" ToolTip.Tip="{Binding RefreshLabel}" AutomationProperties.Name="{Binding RefreshLabel}">
+        <TextBlock Classes="icon" Text="{Binding Source=arrow-sync, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+      </Button>
+      <Button Classes="tool" Command="{Binding CollapseAllCommand}" ToolTip.Tip="{Binding CollapseAllLabel}" AutomationProperties.Name="{Binding CollapseAllLabel}">
+        <TextBlock Classes="icon" Text="{Binding Source=collapse-all, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+      </Button>
+    </StackPanel>
+
+    <!-- The menu and the keys are on the container, so they work in both trees: the focused project's and the other projects' -->
+    <ScrollViewer Grid.Row="1" Margin="4,4,0,4" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <ScrollViewer.KeyBindings>
+        <KeyBinding Gesture="Ctrl+N" Command="{Binding Commands.NewDocumentCommand}" />
+        <KeyBinding Gesture="F2" Command="{Binding Commands.RenameFolderCommand}" />
+        <KeyBinding Gesture="Delete" Command="{Binding Commands.DeleteFolderCommand}" />
+      </ScrollViewer.KeyBindings>
+      <!-- The same order as in the Windows app: new, rename, move, delete; what does not apply to the kind of node is hidden -->
+      <ScrollViewer.ContextMenu>
+        <ContextMenu>
+          <!-- The AI (MCP) focus, like in the Windows app: first, before the editing of the folder -->
+          <MenuItem Header="{Binding SetFocusLabel}" Command="{Binding Commands.SetFocusCommand}" IsVisible="{Binding SelectedNode.ShowSetFocus}" mi:MenuIcon.Name="target" />
+          <MenuItem Header="{Binding RemoveFocusLabel}" Command="{Binding Commands.RemoveFocusCommand}" IsVisible="{Binding SelectedNode.ShowRemoveFocus}" mi:MenuIcon.Name="dismiss" />
+          <MenuItem Header="{Binding SetScopeLabel}" Command="{Binding Commands.NarrowFocusCommand}" IsVisible="{Binding SelectedNode.ShowSetScope}" mi:MenuIcon.Name="target" />
+          <MenuItem Header="{Binding RemoveScopeLabel}" Command="{Binding Commands.WidenFocusCommand}" IsVisible="{Binding SelectedNode.ShowRemoveScope}" mi:MenuIcon.Name="dismiss" />
+          <Separator IsVisible="{Binding SelectedNode.ShowFocusItems}" />
+          <MenuItem Header="{Binding NewDocumentLabel}" Command="{Binding Commands.NewDocumentCommand}" InputGesture="Ctrl+N" IsVisible="{Binding SelectedNode.CanCreateDocumentIn}" mi:MenuIcon.Name="note" />
+          <MenuItem Header="{Binding Commands.EmptyBinLabel}" Command="{Binding Commands.EmptyBinCommand}" IsVisible="{Binding SelectedNode.IsBin}" mi:MenuIcon.Name="delete" />
+          <MenuItem Header="{Binding NewFolderLabel}" Command="{Binding Commands.NewFolderCommand}" IsVisible="{Binding SelectedNode.CanCreateFolderIn}" mi:MenuIcon.Name="folder-add" />
+          <Separator IsVisible="{Binding SelectedNode.ShowEditItems}" />
+          <MenuItem Header="{Binding RenameLabel}" Command="{Binding Commands.RenameFolderCommand}" InputGesture="F2" IsVisible="{Binding SelectedNode.CanRename}" mi:MenuIcon.Name="rename" />
+          <MenuItem Header="{Binding MoveLabel}" Command="{Binding Commands.MoveFolderCommand}" IsVisible="{Binding SelectedNode.CanMove}" mi:MenuIcon.Name="move" />
+          <MenuItem Header="{Binding DeleteLabel}" Command="{Binding Commands.DeleteFolderCommand}" InputGesture="Delete" IsVisible="{Binding SelectedNode.CanDelete}" mi:MenuIcon.Name="delete" />
+          <Separator IsVisible="{Binding SelectedNode.IsProject}" />
+          <MenuItem Header="{Binding ProjectPropertiesLabel}" Command="{Binding Commands.ProjectPropertiesCommand}" IsVisible="{Binding SelectedNode.IsProject}" mi:MenuIcon.Name="settings" />
+          <MenuItem Header="{Binding ProjectMaintenanceLabel}" Command="{Binding Commands.ProjectMaintenanceCommand}" IsVisible="{Binding SelectedNode.ShowDisable}" mi:MenuIcon.Name="delete" />
+          <MenuItem Header="{Binding DisableProjectLabel}" Command="{Binding Commands.ToggleProjectEnabledCommand}" IsVisible="{Binding SelectedNode.ShowDisable}" IsEnabled="{Binding SelectedNode.CanDisable}" mi:MenuIcon.Name="archive" />
+          <MenuItem Header="{Binding EnableProjectLabel}" Command="{Binding Commands.ToggleProjectEnabledCommand}" IsVisible="{Binding SelectedNode.ShowEnable}" mi:MenuIcon.Name="checkmark" />
+          <MenuItem Header="{Binding RemoveFromWorkspaceLabel}" Command="{Binding Commands.RemoveFromWorkspaceCommand}" IsVisible="{Binding SelectedNode.ShowRemoveFromWorkspace}" mi:MenuIcon.Name="dismiss" />
+        </ContextMenu>
+      </ScrollViewer.ContextMenu>
+
+      <StackPanel>
+        <!-- The project the AI is locked to: its own tree in a card above the other projects, like in the Windows app -->
+        <TextBlock Classes="caption" Text="{Binding FocusedProjectLabel}" IsVisible="{Binding HasFocusRoot}" Margin="8,6,0,4" />
+        <Border IsVisible="{Binding HasFocusRoot}" BorderThickness="1" BorderBrush="{DynamicResource AccentBrush}" CornerRadius="10"
+                Padding="2,4" Margin="2,0,4,10">
+          <TreeView x:Name="FocusTree" ItemsSource="{Binding FocusRoots}" Background="Transparent"
+                    ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+        </Border>
+        <TreeView x:Name="MainTree" ItemsSource="{Binding Roots}" Background="Transparent"
+                  ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

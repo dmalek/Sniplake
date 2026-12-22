@@ -1,0 +1,10 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:prev="using:Sniplake.Preview"
+        x:Class="Sniplake.Editor.VersionWindow"
+        Title="Sniplake" Icon="/Assets/sniplake.ico"
+        Width="800" Height="700" MinWidth="420" MinHeight="300"
+        WindowStartupLocation="CenterScreen">
+  <!-- One saved version of a document, rendered and read only -->
+  <prev:MarkdownPreview x:Name="Preview" />
+</Window>

@@ -1,0 +1,135 @@
+<Window CanMinimize="False" xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pv="using:Sniplake.ViewModels.Projects"
+        xmlns:conv="using:Sniplake.Converters"
+        x:Class="Sniplake.Dialogs.KindPropertiesWindow"
+        x:DataType="pv:KindPropertiesViewModel"
+        Title="{Binding Title}"
+        Width="560" Height="720" MinWidth="460" MinHeight="520"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <!-- The same as the Windows app: the name with a preview, the description, the icon and the colour. -->
+  <Window.Styles>
+    <Style Selector="TextBlock.sectionTitle">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,20,0,6" />
+    </Style>
+    <!-- An icon to choose: flat, the chosen one on the accent tint -->
+    <Style Selector="Button.choice">
+      <Setter Property="Width" Value="44" />
+      <Setter Property="Height" Value="44" />
+      <Setter Property="Margin" Value="0,0,6,6" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    </Style>
+    <Style Selector="Button.choice:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+    </Style>
+    <Style Selector="Button.choice.selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
+    </Style>
+    <!-- A colour to choose: a round swatch with a ring around the chosen one -->
+    <Style Selector="Button.swatch">
+      <Setter Property="Width" Value="32" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="Margin" Value="0,0,6,6" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="16" />
+    </Style>
+    <Style Selector="Button.swatch Ellipse#Ring">
+      <Setter Property="Stroke" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.swatch.selected Ellipse#Ring">
+      <Setter Property="Stroke" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+  </Window.Styles>
+
+  <Grid RowDefinitions="*,Auto">
+    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="24,16,24,16">
+
+        <!-- The name (read only) with a preview of the icon and colour -->
+        <StackPanel Orientation="Horizontal">
+          <Border Width="44" Height="44" CornerRadius="10" Margin="0,0,14,0"
+                  Background="{Binding Color, Converter={x:Static conv:HexColorConverter.Instance}, ConverterParameter=tile}">
+            <TextBlock Classes="icon" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Text="{Binding Icon, Converter={x:Static conv:IconGlyphConverter.Instance}}"
+                       Foreground="{Binding Color, Converter={x:Static conv:HexColorConverter.Instance}}" />
+          </Border>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+            <TextBlock Classes="secondary" Text="{Binding NameHint}" TextWrapping="Wrap" />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- Description -->
+        <TextBlock Classes="sectionTitle" Text="{Binding PurposeLabel}" />
+        <TextBox AcceptsReturn="True" TextWrapping="Wrap" MinHeight="96" MaxHeight="200" MaxLength="300"
+                 Text="{Binding Purpose, Mode=TwoWay}" Watermark="{Binding PurposePlaceholder}"
+                 AutomationProperties.Name="{Binding PurposeLabel}" />
+        <TextBlock Classes="secondary" Text="{Binding PurposeHint}" TextWrapping="Wrap" Margin="0,4,0,0" />
+
+        <!-- Icon -->
+        <TextBlock Classes="sectionTitle" Text="{Binding IconLabel}" />
+        <ItemsControl ItemsSource="{Binding Icons}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="pv:KindIconChoice">
+              <Button Classes="choice" Classes.selected="{Binding IsSelected}"
+                      Command="{Binding $parent[Window].((pv:KindPropertiesViewModel)DataContext).SelectIconCommand}"
+                      CommandParameter="{Binding}" AutomationProperties.Name="{Binding Key}">
+                <TextBlock Classes="icon" FontSize="20" Text="{Binding Key, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Colour -->
+        <TextBlock Classes="sectionTitle" Text="{Binding ColorLabel}" />
+        <ItemsControl ItemsSource="{Binding Swatches}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="pv:KindSwatchChoice">
+              <Button Classes="swatch" Classes.selected="{Binding IsSelected}"
+                      Command="{Binding $parent[Window].((pv:KindPropertiesViewModel)DataContext).SelectColorCommand}"
+                      CommandParameter="{Binding}" ToolTip.Tip="{Binding Hex}" AutomationProperties.Name="{Binding Hex}">
+                <Ellipse Name="Ring" Width="28" Height="28" StrokeThickness="2"
+                         Fill="{Binding Hex, Converter={x:Static conv:HexColorConverter.Instance}}" />
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Spacing="10">
+          <Ellipse Width="28" Height="28" StrokeThickness="1" Stroke="{DynamicResource BorderBrush}"
+                   Fill="{Binding Color, Converter={x:Static conv:HexColorConverter.Instance}}" />
+          <TextBox x:Name="HexBox" Width="120" MaxLength="7" Text="{Binding HexText, Mode=TwoWay}"
+                   AutomationProperties.Name="{Binding ColorLabel}" />
+        </StackPanel>
+        <TextBlock Classes="secondary" Text="{Binding ColorHint}" TextWrapping="Wrap" Margin="0,4,0,0" />
+
+        <Button Content="{Binding ResetLabel}" Command="{Binding ResetCommand}" Margin="0,24,0,0" />
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Footer -->
+    <Border Grid.Row="1" Padding="24,12" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource BorderBrush}">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button Content="{Binding OkLabel}" Classes="accent" Width="96" HorizontalContentAlignment="Center" IsDefault="True"
+                IsEnabled="{Binding CanAccept}" Click="Ok_Click" />
+        <Button Content="{Binding CancelLabel}" Width="96" HorizontalContentAlignment="Center" IsCancel="True" Click="Cancel_Click" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

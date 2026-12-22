@@ -1,0 +1,141 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Sniplake.ViewModels"
+        xmlns:lay="using:Sniplake.ViewModels.Layout"
+        xmlns:c="using:Sniplake.Controls"
+        xmlns:conv="using:Sniplake.Converters"
+        x:Class="Sniplake.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Sniplake" Icon="/Assets/sniplake.ico"
+        Width="1100" Height="700" MinWidth="800" MinHeight="500">
+  <!-- The form only lays the panes out; which panes there are and where is defined in MainLayout (ViewModels). -->
+  <DockPanel>
+    <!-- The status bar: the state of the workspace on the left; on the right the AI mark, the workspace and the AI focus (a menu to change it). -->
+    <Border DockPanel.Dock="Bottom" Classes="bar" BorderThickness="0,1,0,0">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Classes="secondary" Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" DataContext="{Binding StatusBar}" x:DataType="lay:StatusBarViewModel">
+          <!-- AI access is on for the workspace -->
+          <TextBlock Classes="icon" FontSize="14" IsVisible="{Binding AiEnabled}" ToolTip.Tip="{Binding AiTip}"
+                     Text="{Binding Source=sparkle, Converter={x:Static conv:IconGlyphConverter.Instance}}" Foreground="{DynamicResource AccentBrush}" />
+
+          <TextBlock Classes="secondary" Text="{Binding WorkspaceName}" MaxWidth="200" TextTrimming="CharacterEllipsis"
+                     VerticalAlignment="Center" ToolTip.Tip="{Binding WorkspaceTip}" />
+
+          <!-- The AI focus: the project (and what it is narrowed to) the assistants are limited to -->
+          <Button x:Name="FocusButton" Padding="8,1" CornerRadius="6" BorderThickness="1" Background="Transparent"
+                  BorderBrush="{DynamicResource AccentBrush}" VerticalAlignment="Center" ToolTip.Tip="{Binding FocusTip}"
+                  AutomationProperties.Name="{Binding FocusTip}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="icon" FontSize="12" Foreground="{DynamicResource AccentBrush}"
+                         Text="{Binding Source=target, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+              <TextBlock Classes="secondary" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Text="{Binding FocusText}"
+                         MaxWidth="180" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              <StackPanel Orientation="Horizontal" IsVisible="{Binding HasScope}" Spacing="4">
+                <TextBlock Classes="secondary" Text="›" />
+                <TextBlock Classes="secondary" FontWeight="SemiBold" Foreground="#7B5CE6" Text="{Binding ScopeText}"
+                           MaxWidth="240" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </StackPanel>
+            <Button.Flyout>
+              <Flyout Placement="TopEdgeAlignedRight">
+                <StackPanel MinWidth="220" Button.Click="OnFocusMenuClick">
+                  <TextBlock Classes="sectionTitle" Text="{Binding FocusMenuTitle}" Margin="8,4,8,6" />
+                  <ItemsControl ItemsSource="{Binding FocusMenu}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="lay:FocusMenuEntry">
+                        <Button Classes="nav" Command="{Binding Command}" Margin="0,1" Padding="8,5">
+                          <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- The menu bar: File, View with the panels on the right (ticked while shown), Tools and Help -->
+    <Border DockPanel.Dock="Top" Classes="bar" BorderThickness="0,0,0,1" Padding="6,2">
+    <Menu>
+      <MenuItem Header="{Binding FileMenuTitle}">
+        <MenuItem Header="{Binding NewProjectLabel}" Command="{Binding NewProjectCommand}">
+          <MenuItem.Icon>
+            <TextBlock Classes="icon" FontSize="14" Text="{Binding Source=folder, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+          </MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{Binding ExistingProjectLabel}" Command="{Binding ExistingProjectCommand}">
+          <MenuItem.Icon>
+            <TextBlock Classes="icon" FontSize="14" Text="{Binding Source=folder, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+          </MenuItem.Icon>
+        </MenuItem>
+        <Separator />
+        <MenuItem Header="{Binding WorkspacesLabel}" Command="{Binding OpenWorkspacesCommand}">
+          <MenuItem.Icon>
+            <TextBlock Classes="icon" FontSize="14" Text="{Binding Source=workspaces, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+          </MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{Binding NewWorkspaceLabel}" Command="{Binding NewWorkspaceCommand}">
+          <MenuItem.Icon>
+            <TextBlock Classes="icon" FontSize="14" Text="{Binding Source=workspaces, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+          </MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{Binding WorkspaceSettingsLabel}" Command="{Binding OpenWorkspaceSettingsCommand}">
+          <MenuItem.Icon>
+            <TextBlock Classes="icon" FontSize="14" Text="{Binding Source=folder, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+          </MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{Binding SettingsLabel}" Command="{Binding OpenSettingsCommand}">
+          <MenuItem.Icon>
+            <TextBlock Classes="icon" FontSize="14" Text="{Binding Source=settings, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+          </MenuItem.Icon>
+        </MenuItem>
+        <Separator />
+        <MenuItem Header="{Binding ExitLabel}" Click="OnExitClick">
+          <MenuItem.Icon>
+            <TextBlock Classes="icon" FontSize="14" Text="{Binding Source=arrow-exit, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+          </MenuItem.Icon>
+        </MenuItem>
+      </MenuItem>
+      <c:ViewMenuItem Header="{Binding ViewMenuTitle}" ItemsSource="{Binding ViewMenu}">
+        <c:ViewMenuItem.Styles>
+          <Style Selector="MenuItem MenuItem" x:DataType="lay:ViewMenuEntry">
+            <Setter Property="Header" Value="{Binding Title}" />
+            <Setter Property="Command" Value="{Binding Command}" />
+            <Setter Property="CommandParameter" Value="{Binding CommandParameter}" />
+            <Setter Property="Icon">
+              <Template>
+                <TextBlock Classes="icon" FontSize="14" x:DataType="lay:ViewMenuEntry"
+                           Text="{Binding Icon, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+              </Template>
+            </Setter>
+            <Setter Property="ToggleType" Value="CheckBox" />
+            <Setter Property="IsChecked" Value="{Binding IsChecked, Mode=OneWay}" />
+          </Style>
+        </c:ViewMenuItem.Styles>
+      </c:ViewMenuItem>
+      <MenuItem Header="{Binding ToolsMenuTitle}">
+        <MenuItem Header="{Binding AiLogLabel}" Command="{Binding OpenAiLogCommand}">
+          <MenuItem.Icon>
+            <TextBlock Classes="icon" FontSize="14" Text="{Binding Source=history, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+          </MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{Binding ImportLogLabel}" Command="{Binding OpenImportLogCommand}">
+          <MenuItem.Icon>
+            <TextBlock Classes="icon" FontSize="14" Text="{Binding Source=open, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+          </MenuItem.Icon>
+        </MenuItem>
+      </MenuItem>
+      <MenuItem Header="{Binding HelpMenuTitle}">
+        <MenuItem Header="{Binding AboutLabel}" Click="OnAboutClick" />
+      </MenuItem>
+    </Menu>
+    </Border>
+
+    <c:PaneHost x:Name="PaneArea" Panes="{Binding Panes}" />
+  </DockPanel>
+</Window>

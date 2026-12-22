@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="How AI agents connect to Sniplake through MCP: permissions, project focus, document statuses and tools.">
+  <meta name="theme-color" content="#ffffff">
+  <title>Docs: MCP guide — Sniplake</title>
+  <link rel="icon" href="../images/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="../images/logo.svg">
+  <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../css/site.css">
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="../index.html" aria-label="Sniplake home">
+        <img class="brand-logo" src="../images/logo.svg" width="34" height="34" alt="">
+        Sniplake
+      </a>
+      <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true" tabindex="-1">
+      <label for="nav-toggle" class="nav-burger" aria-label="Menu"><span></span></label>
+      <nav class="navlinks" aria-label="Main navigation">
+        <a href="../index.html">Home</a>
+        <a href="../how-it-works/index.html">How it works</a>
+        <a href="../faq/index.html">FAQ</a>
+        <a href="index.html">Docs</a>
+        <a href="../download/index.html">Download</a>
+        <a class="nav-cta" href="mailto:hello@sniplake.com">Get in touch</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+<section class="page-head">
+  <div class="wrap">
+    <div class="section-kicker">Docs</div>
+    <h1 class="page-title">Connecting AI agents: MCP guide</h1>
+    <p class="section-intro">What an AI agent can see and change in Sniplake, how document statuses limit it, and what each MCP tool does.</p>
+  </div>
+</section>
+<section class="page-body">
+  <div class="wrap">
+    <nav class="faq-toc" aria-label="Docs sections">
+      <a href="#connect">Connecting an agent</a>
+      <a href="#permissions">Permissions in settings</a>
+      <a href="#focus">Project focus</a>
+      <a href="#statuses">What agents can do by status</a>
+      <a href="#tools">MCP tools</a>
+      <a href="#never">What an agent can never do</a>
+      <a href="#examples">Example conversations</a>
+    </nav>
+
+    <section class="faq-section" id="connect">
+      <h2>Connecting an agent</h2>
+      <p>Sniplake ships with <code>sniplake-mcp.exe</code>, a local MCP server that talks to your agent over standard input and output. Nothing is sent over the network. Any MCP-capable client can use it: Claude Code, Claude Desktop, VS Code and others.</p>
+      <ol>
+        <li>In the Sniplake workspace settings, switch MCP on for that workspace. The server only works for the active workspace that has MCP enabled.</li>
+        <li>In Settings, open the <em>MCP server</em> card and choose <strong>Copy configuration</strong>.</li>
+        <li>Paste the configuration into your agent's MCP settings and restart the agent.</li>
+      </ol>
+      <p>The <em>AI access</em> card in the side panel shows which agent connected, what it can see, its permissions and its latest requests.</p>
+    </section>
+
+    <section class="faq-section" id="permissions">
+      <h2>Permissions in settings</h2>
+      <p>You decide per workspace what the agent is allowed to do:</p>
+      <table class="docs-table">
+        <thead><tr><th>Setting</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td>MCP enabled</td><td>Without it the agent can only ask <code>get_workspace</code> what is switched off.</td></tr>
+          <tr><td>Allow create</td><td>Permits <code>create_document</code> and <code>create_folder</code>.</td></tr>
+          <tr><td>Allow importing files</td><td>Permits <code>import_document</code>: the agent may read Markdown files from anywhere on your computer and save them as new documents. The files are only read, never changed. Every import is listed in the import log.</td></tr>
+          <tr><td>Allow edit</td><td>Permits <code>update_document</code>.</td></tr>
+          <tr><td>Tag new documents</td><td>Documents created by an agent get an access tag from your settings. The agent cannot add or invent this tag itself. <code>update_document</code> only changes documents that have the tag, so with this setting off the agent cannot edit the documents it created.</td></tr>
+        </tbody>
+      </table>
+      <p>Every tool call is written to a request log (without document text) that you can open from the settings.</p>
+    </section>
+
+    <section class="faq-section" id="focus">
+      <h2>Project focus</h2>
+      <p>Focus is <strong>optional</strong>. It limits which project documents the agent works with, and you choose how tight the limit is:</p>
+      <ul>
+        <li><strong>No locked focus (default).</strong> The agent picks a project itself with <code>focus_project</code> and can switch between projects as the work requires. Its choice is forgotten when the connection closes.</li>
+        <li><strong>Locked to a project.</strong> You right-click a project in Sniplake and set the focus. The agent works only in that project, and <code>focus_project</code> is refused.</li>
+        <li><strong>Narrowed further.</strong> Within a locked project you can narrow the focus to one <strong>folder</strong> (with its subfolders) or one <strong>document</strong>.</li>
+      </ul>
+      <p>Only you can lock, narrow or remove focus, and only in Sniplake. Inside a narrowed focus:</p>
+      <ul>
+        <li>Everything outside it is unavailable and is not listed. If the agent does not find something, it may exist elsewhere, so it should tell you instead of creating a duplicate.</li>
+        <li>Reading and editing are limited to the focus. New documents and folders can still be created anywhere in the focused project, for example reading the analyses and writing a specification in the specification folder. When a new document lands outside the focus, the response says so (<code>focusDocument</code>), because the agent cannot read it back through the focus and should tell you where it is.</li>
+      </ul>
+    </section>
+
+    <section class="faq-section" id="statuses">
+      <h2>What agents can do by status</h2>
+      <p>Every project document has a status that describes its <em>text</em>, not the work it describes. Only you set statuses, in Sniplake. The agent can read them, never change them. A project may switch off Draft, Out and Obsolete; Editing and Done are always used.</p>
+      <table class="docs-table">
+        <thead><tr><th>Status</th><th>Meaning</th><th>Appears in search</th><th>Agent can edit</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Draft</strong></td><td>An idea or a sketch; the text is not being developed yet.</td><td>Yes</td><td>Yes. Editing the text turns it into Editing.</td></tr>
+          <tr><td><strong>Editing</strong></td><td>The text is being written or revised.</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td><strong>Done</strong></td><td>The text is complete and valid.</td><td>Yes</td><td>No. Ask the user to set it back to Editing.</td></tr>
+          <tr><td><strong>Out</strong></td><td>Handed off by you, for example for review, development or documentation. The hand-off records its purpose, destination and whether a return is expected.</td><td>Only when it is expected back. Otherwise only when asked for with the status filter.</td><td>No</td></tr>
+          <tr><td><strong>Obsolete</strong></td><td>Outdated; the truth is now in another document, so nothing should rely on it.</td><td>Only when asked for with the status filter</td><td>No</td></tr>
+        </tbody>
+      </table>
+      <p>A new document created by an agent always starts with the first status the project uses: Draft, or Editing if the project does not use Draft. An Out document that is expected back is still the source of truth; one that is not expected back, like an Obsolete one, should not be relied on.</p>
+      <p>Statuses describe text only. A plan whose steps are being carried out, or whose checkboxes are ticked, does not change status. In the MCP tools the statuses are written <code>draft</code>, <code>editing</code>, <code>done</code>, <code>out</code> and <code>obsolete</code> (for example in the <code>status</code> filter of <code>search_documents</code>).</p>
+    </section>
+
+    <section class="faq-section" id="tools">
+      <h2>MCP tools</h2>
+      <p>The tools work on the documents of the focused project. Choose the project with <code>focus_project</code> (or lock it in Sniplake) before reading or writing documents.</p>
+
+      <h3>Overview</h3>
+      <table class="docs-table">
+        <thead><tr><th>Tool</th><th>What it does</th><th>Needs permission</th></tr></thead>
+        <tbody>
+          <tr><td><code>get_workspace</code></td><td>Shows the active workspace, the projects, the current focus (including kinds, statuses and narrowed scope) and what the server is allowed to do. Works even when the server is switched off.</td><td>No</td></tr>
+          <tr><td><code>focus_project</code></td><td>Chooses the project the documents belong to; the agent can call it again to move to another project. Can create a project only with permission and after asking you. Refused when you locked the focus.</td><td>No (creating a project: allow create)</td></tr>
+          <tr><td><code>search_documents</code></td><td>Searches the documents of the focused project.</td><td>No</td></tr>
+          <tr><td><code>get_document</code></td><td>Reads one document by the path returned from search, with its version.</td><td>No</td></tr>
+          <tr><td><code>list_folders</code></td><td>Lists folders with document counts and default templates.</td><td>No</td></tr>
+          <tr><td><code>list_all_tags</code></td><td>Lists the tags in use, so the agent reuses them.</td><td>No</td></tr>
+          <tr><td><code>list_templates</code>, <code>get_template</code></td><td>Lists templates, or reads one with its placeholders and structure.</td><td>No</td></tr>
+          <tr><td><code>list_actions</code>, <code>get_action</code></td><td>Lists your actions (ready-made prompts from the <code>actions/</code> folder), or reads one with its instructions. Read only: the agent can never add or change an action.</td><td>No</td></tr>
+          <tr><td><code>render_document</code></td><td>Fills <code>{{placeholders}}</code> and returns the finished text.</td><td>No</td></tr>
+          <tr><td><code>create_document</code></td><td>Saves a new document.</td><td>Allow create</td></tr>
+          <tr><td><code>import_document</code></td><td>Saves up to 20 Markdown files from this computer as documents, for documents too large to send as text.</td><td>Allow importing files</td></tr>
+          <tr><td><code>create_folder</code></td><td>Creates a folder, with missing parents.</td><td>Allow create</td></tr>
+          <tr><td><code>update_document</code></td><td>Changes an existing document. It must have the access tag and be Draft or Editing.</td><td>Allow edit</td></tr>
+        </tbody>
+      </table>
+
+      <h3>search_documents</h3>
+      <p>Takes optional <code>query</code>, <code>folder</code>, <code>tags</code>, <code>limit</code> (default 20, at most 100), <code>from</code> and <code>to</code> dates, <code>date_field</code> and <code>sort</code>. Project documents can also be filtered by <code>status</code> and <code>kind</code>.</p>
+      <ul>
+        <li><strong>Kinds:</strong> the document kinds the project uses (e.g. note, analysis, specification, plan, decision, summary). A kind is stored in the document (the <code>_kind</code> field; a document without it has no kind, and a folder never gives one); <code>get_workspace</code> lists the kinds of the focused project in <code>focus.kinds</code> (key, label, purpose), and <code>kind</code> accepts the key or the label.</li>
+      </ul>
+
+      <h3>create_document</h3>
+      <p>Takes <code>title</code> and <code>content</code>. <code>folder</code> must be a folder inside the project, never the project root; <code>kind</code> is written into the document and its template is used when you name none. <code>template</code> fills the template; <code>tags</code> add content tags. Variables written as <code>{{name}}</code> stay as written until <code>render_document</code>.</p>
+      <p>Kind templates already contain a heading skeleton, so the agent should not repeat those headings in the content. With <code>complete=true</code> the content is the whole body written from the template (read it with <code>get_template</code>) instead of being put in the template's content place.</p>
+
+      <h3>update_document</h3>
+      <p>Takes <code>path</code> and the <code>version</code> from <code>get_document</code>. The change is one of <code>content</code> (replace the whole body), <code>append</code> (add at the end) or <code>replace</code> (<code>old</code>, <code>new</code>, optional <code>all</code>). <code>tags</code> can be added alongside. Before replacing text, Sniplake keeps a backup copy (the latest 10 per document). Done, Out and Obsolete documents are refused.</p>
+
+      <h3>import_document</h3>
+      <p>The agent writes the file itself, then passes its absolute path. It only works when <em>Allow importing files</em> is on for the workspace; <code>get_workspace</code> shows whether it is. Each file can have its own title and tags. Which extensions and sizes are allowed is shown by <code>get_workspace</code>. Use <code>complete=true</code> for finished documents.</p>
+    </section>
+
+    <section class="faq-section" id="never">
+      <h2>What an agent can never do</h2>
+      <ul>
+        <li>Delete anything. Deleting is always in your hands, with a warning and undo.</li>
+        <li>Add or change actions.</li>
+        <li>Change a document status or hand-off, or change or remove your project focus.</li>
+        <li>Edit Done, Out or Obsolete documents.</li>
+        <li>Learn where your workspace is on disk. Responses and errors never contain the folder path or the settings file path.</li>
+      </ul>
+      <p>The server only reads your settings; it cannot change them. You can follow what an agent changed in the document history and the request log.</p>
+    </section>
+
+    <section class="faq-section" id="examples">
+      <h2>Example conversations</h2>
+      <div class="faq">
+        <details class="faq-item">
+          <summary>From analysis to specification</summary>
+          <p>You lock the focus on your project and ask: "Read the analyses about login and write a specification." The agent calls <code>get_workspace</code>, finds the analyses with <code>search_documents</code> (<code>kind=analysis</code>), reads them with <code>get_document</code> and saves the result with <code>create_document</code> (<code>kind=specification</code>). The new document starts as Draft, and you review it and set its status.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Revising a document in progress</summary>
+          <p>The agent reads the document with <code>get_document</code>, then calls <code>update_document</code> with the returned <code>version</code> and an <code>append</code> or <code>replace</code> change. If the document was Draft it becomes Editing. If it is Done, the agent tells you to set it back to Editing first.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Filling in a template</summary>
+          <p>"Fill in my report document for the Orders table." The agent finds it with <code>search_documents</code> and calls <code>render_document</code> with the value for the table placeholder.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Running a prompt from Sniplake</summary>
+          <p>Right-click a document and choose <em>Actions</em>. Sniplake builds a ready prompt that names the documents and the project. Paste it into your agent, which then uses the tools above.</p>
+        </details>
+      </div>
+    </section>
+  </div>
+</section>
+</main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <div class="footer-brand">Sniplake</div>
+      <div>Turn AI conversations into finished work.</div>
+      <div><a class="footer-link" href="../changelog/index.html">Changelog</a></div>
+      <div>© 2026 Sniplake</div>
+    </div>
+  </footer>
+  <script src="../js/nav.js"></script>
+</body>
+</html>

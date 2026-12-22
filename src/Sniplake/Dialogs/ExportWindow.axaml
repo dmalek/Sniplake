@@ -1,0 +1,27 @@
+<Window CanMinimize="False" xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dv="using:Sniplake.ViewModels.Dialogs"
+        x:Class="Sniplake.Dialogs.ExportWindow"
+        x:DataType="dv:ExportViewModel"
+        Title="{Binding Title}"
+        Width="440" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <StackPanel Margin="16" Spacing="8">
+    <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat, Mode=TwoWay}"
+              ToolTip.Tip="{Binding FormatLabel}" AutomationProperties.Name="{Binding FormatLabel}">
+      <ComboBox.ItemTemplate>
+        <DataTemplate x:DataType="dv:ExportFormatChoice">
+          <TextBlock Text="{Binding Name}" />
+        </DataTemplate>
+      </ComboBox.ItemTemplate>
+    </ComboBox>
+    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+      <TextBox IsReadOnly="True" Text="{Binding Folder}" Margin="0,0,8,0" ToolTip.Tip="{Binding FolderLabel}" AutomationProperties.Name="{Binding FolderLabel}" />
+      <Button Grid.Column="1" Content="{Binding BrowseLabel}" Click="Browse_Click" />
+    </Grid>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="{Binding OkLabel}" Classes="accent" Width="96" HorizontalContentAlignment="Center" IsDefault="True" Click="Ok_Click" />
+      <Button Content="{Binding CancelLabel}" Width="96" HorizontalContentAlignment="Center" IsCancel="True" Click="Cancel_Click" />
+    </StackPanel>
+  </StackPanel>
+</Window>

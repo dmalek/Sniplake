@@ -1,0 +1,74 @@
+<Window CanMinimize="False" xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:fv="using:Sniplake.ViewModels.Folders"
+        xmlns:conv="using:Sniplake.Converters"
+        x:Class="Sniplake.Dialogs.DestinationPickerWindow"
+        x:DataType="fv:DestinationPickerViewModel"
+        Title="{Binding Title}"
+        Width="480" Height="520" MinWidth="400" MinHeight="360"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <!-- Where a moved folder or document goes, like the Windows app: a rail of entries and the folder tree of the chosen one. -->
+  <Grid RowDefinitions="Auto,*,Auto">
+    <TextBlock Grid.Row="0" Text="{Binding Summary}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="16,16,16,10" />
+
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="8,0,8,0">
+      <ListBox Grid.Column="0" ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry, Mode=TwoWay}"
+               Background="Transparent" Padding="0,4" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+               AutomationProperties.Name="{Binding RailLabel}">
+        <ListBox.ItemContainerTheme>
+          <ControlTheme TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+            <Setter Property="Margin" Value="4,2" />
+            <Setter Property="Padding" Value="4,8" />
+          </ControlTheme>
+        </ListBox.ItemContainerTheme>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="fv:RailEntry">
+            <StackPanel Width="68" ToolTip.Tip="{Binding Title}">
+              <Border Width="32" Height="32" CornerRadius="8" HorizontalAlignment="Center"
+                      Background="{Binding Color, Converter={x:Static conv:HexColorConverter.Instance}, ConverterParameter=tile}">
+                <TextBlock Classes="icon" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Text="{Binding Icon, Converter={x:Static conv:IconGlyphConverter.Instance}}"
+                           Foreground="{Binding Color, Converter={x:Static conv:HexColorConverter.Instance}}" />
+              </Border>
+              <TextBlock Text="{Binding Title}" FontSize="12" Margin="0,5,0,0" HorizontalAlignment="Center"
+                         TextAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+
+      <Border Grid.Column="1" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource BorderBrush}" Margin="4,0,0,0">
+        <TreeView ItemsSource="{Binding Roots}" SelectedItem="{Binding SelectedNode, Mode=TwoWay}" Margin="4"
+                  AutomationProperties.Name="{Binding FoldersLabel}">
+          <TreeView.Styles>
+            <Style Selector="TreeViewItem" x:DataType="fv:DestinationNode">
+              <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+            </Style>
+            <Style Selector="TextBlock.folderIcon.kind" x:DataType="fv:DestinationNode">
+              <Setter Property="Foreground" Value="{Binding Color, Converter={x:Static conv:HexColorConverter.Instance}}" />
+            </Style>
+          </TreeView.Styles>
+          <TreeView.ItemTemplate>
+            <TreeDataTemplate DataType="fv:DestinationNode" ItemsSource="{Binding Children}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Classes="icon folderIcon" Classes.kind="{Binding HasColor}" Width="18"
+                           Text="{Binding Icon, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </TreeDataTemplate>
+          </TreeView.ItemTemplate>
+        </TreeView>
+      </Border>
+    </Grid>
+
+    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="16,8,16,16">
+      <TextBlock Grid.Column="0" Text="{Binding ProblemText}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"
+                 Foreground="{DynamicResource CautionBrush}" />
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+        <Button Content="{Binding ConfirmText}" Classes="accent" MinWidth="96" HorizontalContentAlignment="Center" IsDefault="True"
+                IsEnabled="{Binding CanAccept}" Click="Ok_Click" />
+        <Button Content="{Binding CancelText}" Width="96" HorizontalContentAlignment="Center" IsCancel="True" Click="Cancel_Click" />
+      </StackPanel>
+    </Grid>
+  </Grid>
+</Window>

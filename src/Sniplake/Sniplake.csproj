@@ -1,0 +1,76 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Sniplake</RootNamespace>
+    <AssemblyName>Sniplake</AssemblyName>
+    <Version>0.9.0</Version>
+    <ApplicationIcon>Assets\sniplake.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The icon font of the Windows app (Microsoft Fluent System Icons, MIT; its licence is next to it). -->
+    <AvaloniaResource Include="Assets\Fonts\FluentSystemIcons-Regular.ttf" />
+    <!-- The application icon (the same as the Windows app): the file icon of the exe (ApplicationIcon) and the window icon. -->
+    <AvaloniaResource Include="Assets\sniplake.ico" />
+    <!-- The logo shown in the About dialog. -->
+    <AvaloniaResource Include="Assets\logo.png" />
+    <!-- The MIT licence must ship with the font: it is copied next to the executable (and into the publish ZIP). -->
+    <Content Include="Assets\Fonts\LICENSE-FluentSystemIcons.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Mermaid.js (MIT, in Assets\mermaid) is served to the preview from a loopback address (MermaidScriptServer). -->
+    <Content Include="Assets\mermaid\*.*" Link="Assets\mermaid\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Sniplake.ViewModels\Sniplake.ViewModels.csproj" />
+    <!-- Only built before the app, so that the MCP server can be delivered with it (see CopyMcpServer); not referenced by the code.
+         Left out when building for a runtime (publish): a reference to an executable project would then expect the server's
+         runtime-specific output. PublishMcpServer publishes the server itself in that case. -->
+    <ProjectReference Include="..\Sniplake.Mcp\Sniplake.Mcp.csproj" ReferenceOutputAssembly="false" Condition="'$(RuntimeIdentifier)' == ''" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.AvaloniaEdit" Version="12.0.0" />
+    <PackageReference Include="Avalonia.Controls.WebView" Version="12.1.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+  </ItemGroup>
+
+  <!-- Build / F5: the MCP server goes into the "mcp" folder next to the app: it has its own copies of its dependencies. -->
+  <Target Name="CopyMcpServer" AfterTargets="Build" Condition="'$(RuntimeIdentifier)' == ''">
+    <ItemGroup>
+      <McpServerFile Include="..\Sniplake.Mcp\bin\$(Configuration)\$(TargetFramework)\**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(McpServerFile)" DestinationFiles="@(McpServerFile->'$(OutDir)mcp\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+
+  <!-- Publish: the MCP server is published into the "mcp" folder of the publish output, for the same runtime
+       (win-x64, linux-x64, osx-x64, osx-arm64). It is self-contained and a single file, so it runs without an installed .NET.
+       The app's publish profile is not passed on. -->
+  <Target Name="PublishMcpServer" AfterTargets="Publish">
+    <PropertyGroup>
+      <_McpPublishDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(PublishDir)', 'mcp'))</_McpPublishDir>
+    </PropertyGroup>
+    <MSBuild Projects="..\Sniplake.Mcp\Sniplake.Mcp.csproj" Targets="Publish" RemoveProperties="TargetFramework;PublishProfile;PublishProfileFullPath;_TargetId" Properties="Configuration=$(Configuration);RuntimeIdentifier=$(RuntimeIdentifier);SelfContained=true;PublishSingleFile=true;PublishDir=$(_McpPublishDir)" />
+  </Target>
+
+  <!-- After publishing: zip the publish folder next to it, e.g. publish\Sniplake-0.9.0-win-x64.zip
+       (a ZIP made on Windows has no Unix execute bit: on Linux/macOS run "chmod +x" on Sniplake and mcp/sniplake-mcp). -->
+  <Target Name="ZipPublishOutput" AfterTargets="PublishMcpServer">
+    <PropertyGroup>
+      <_PublishFullDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(PublishDir)'))</_PublishFullDir>
+      <_ZipFile>$([System.IO.Path]::GetFullPath('$(_PublishFullDir)..'))\Sniplake-$(Version)-$(RuntimeIdentifier).zip</_ZipFile>
+    </PropertyGroup>
+    <ZipDirectory SourceDirectory="$(_PublishFullDir)" DestinationFile="$(_ZipFile)" Overwrite="true" />
+  </Target>
+
+</Project>

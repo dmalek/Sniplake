@@ -1,0 +1,163 @@
+<Window CanMinimize="False" xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pv="using:Sniplake.ViewModels.Projects"
+        xmlns:conv="using:Sniplake.Converters"
+        x:Class="Sniplake.Dialogs.ProjectPropertiesWindow"
+        x:DataType="pv:ProjectPropertiesViewModel"
+        Title="{Binding Title}"
+        Width="820" Height="680" MinWidth="640" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <!-- The same sections as the Windows app: a list of them on the left (a click scrolls to the section, scrolling marks the one at the top), the cards on the right. -->
+  <Window.Styles>
+    <Style Selector="TextBlock.sectionTitle">
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,20,0,8" />
+    </Style>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+      <Setter Property="Padding" Value="14,10" />
+      <Setter Property="Margin" Value="0,0,0,4" />
+    </Style>
+    <Style Selector="Button.arrow">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="6" />
+      <Setter Property="Margin" Value="2,0,0,0" />
+    </Style>
+  </Window.Styles>
+
+  <Grid RowDefinitions="*,Auto">
+    <Grid Grid.Row="0" ColumnDefinitions="200,*">
+      <ListBox x:Name="SectionList" Grid.Column="0" Margin="16,12,0,16" Background="Transparent"
+               SelectionChanged="SectionList_SelectionChanged" />
+
+      <ScrollViewer x:Name="PropertiesScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto"
+                    ScrollChanged="PropertiesScroll_ScrollChanged">
+        <StackPanel x:Name="PropertiesPanel" Margin="16,0,32,16">
+
+          <!-- General -->
+          <StackPanel x:Name="SecGeneral">
+            <TextBlock Classes="sectionTitle" Text="{Binding SectionGeneral}" />
+            <Border Classes="card">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding NameLabel}" />
+                  <TextBlock Classes="secondary" Text="{Binding NameHint}" TextWrapping="Wrap" MaxWidth="320" HorizontalAlignment="Left" />
+                </StackPanel>
+                <TextBox x:Name="NameBox" Grid.Column="1" Width="240" Text="{Binding Name, Mode=TwoWay}"
+                         AutomationProperties.Name="{Binding NameLabel}" />
+              </Grid>
+            </Border>
+            <Border Classes="card">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding DescriptionLabel}" VerticalAlignment="Top" Margin="0,6,0,0" />
+                <TextBox Grid.Column="1" Width="380" MinHeight="140" MaxHeight="320" AcceptsReturn="True" TextWrapping="Wrap"
+                         Text="{Binding Description, Mode=TwoWay}" AutomationProperties.Name="{Binding DescriptionLabel}" />
+              </Grid>
+            </Border>
+          </StackPanel>
+
+          <!-- Document types -->
+          <StackPanel x:Name="SecKinds">
+            <TextBlock Classes="sectionTitle" Text="{Binding KindsTitle}" />
+            <TextBlock Classes="secondary" Text="{Binding KindsHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
+            <ItemsControl ItemsSource="{Binding VisibleKinds}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="pv:KindRowViewModel">
+                  <Border Classes="card">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <TextBlock Classes="icon" Grid.Column="0" Margin="0,0,12,0" FontSize="20"
+                                 Text="{Binding Icon, Converter={x:Static conv:IconGlyphConverter.Instance}}"
+                                 Foreground="{Binding Color, Converter={x:Static conv:HexColorConverter.Instance}}" />
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Title}" />
+                        <TextBlock Classes="secondary" Text="{Binding Purpose}" TextWrapping="Wrap" MaxWidth="420" HorizontalAlignment="Left" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Classes="arrow" Click="KindProperties_Click"
+                                ToolTip.Tip="{Binding $parent[Window].((pv:ProjectPropertiesViewModel)DataContext).KindPropertiesLabel}"
+                                AutomationProperties.Name="{Binding $parent[Window].((pv:ProjectPropertiesViewModel)DataContext).KindPropertiesLabel}">
+                          <TextBlock Classes="icon" Text="{Binding Source=settings, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+                        </Button>
+                        <Button Classes="arrow" Command="{Binding MoveUpCommand}"
+                                ToolTip.Tip="{Binding $parent[Window].((pv:ProjectPropertiesViewModel)DataContext).MoveUpLabel}"
+                                AutomationProperties.Name="{Binding $parent[Window].((pv:ProjectPropertiesViewModel)DataContext).MoveUpLabel}">
+                          <TextBlock Classes="icon" Text="{Binding Source=arrow-up, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+                        </Button>
+                        <Button Classes="arrow" Command="{Binding MoveDownCommand}"
+                                ToolTip.Tip="{Binding $parent[Window].((pv:ProjectPropertiesViewModel)DataContext).MoveDownLabel}"
+                                AutomationProperties.Name="{Binding $parent[Window].((pv:ProjectPropertiesViewModel)DataContext).MoveDownLabel}">
+                          <TextBlock Classes="icon" Text="{Binding Source=arrow-down, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+                        </Button>
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Content="{Binding KindsPickLabel}" Margin="0,8,0,0" Click="PickKinds_Click" />
+          </StackPanel>
+
+          <!-- Statuses -->
+          <StackPanel x:Name="SecStatuses">
+            <TextBlock Classes="sectionTitle" Text="{Binding StatusesTitle}" />
+            <TextBlock Classes="secondary" Text="{Binding StatusesHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
+            <ItemsControl ItemsSource="{Binding Statuses}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="pv:StatusRowViewModel">
+                  <Border Classes="card">
+                    <Grid ColumnDefinitions="110,*,Auto">
+                      <!-- The status as the pill of the document list -->
+                      <Border Classes="pill" Classes.draft="{Binding IsDraft}" Classes.editing="{Binding IsEditing}" Classes.done="{Binding IsDone}"
+                              Classes.out="{Binding IsOut}" Classes.obsolete="{Binding IsObsolete}" HorizontalAlignment="Left">
+                        <StackPanel>
+                          <TextBlock Text="{Binding Label}" FontSize="11" FontWeight="SemiBold" />
+                        </StackPanel>
+                      </Border>
+                      <TextBlock Classes="secondary" Grid.Column="1" Text="{Binding Hint}" TextWrapping="Wrap" MaxWidth="340"
+                                 VerticalAlignment="Center" HorizontalAlignment="Left" />
+                      <ToggleSwitch Grid.Column="2" IsChecked="{Binding IsOn, Mode=TwoWay}" IsEnabled="{Binding CanToggle}"
+                                    OnContent="" OffContent="" ToolTip.Tip="{Binding Label}" AutomationProperties.Name="{Binding Label}" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <!-- Safety -->
+          <StackPanel x:Name="SecSafety">
+            <TextBlock Classes="sectionTitle" Text="{Binding SafetyTitle}" />
+            <TextBlock Classes="secondary" Text="{Binding SafetyHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
+            <Border Classes="card">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding RecycleBinLabel}" VerticalAlignment="Center" />
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding RecycleBin, Mode=TwoWay}" OnContent="" OffContent=""
+                              AutomationProperties.Name="{Binding RecycleBinLabel}" />
+              </Grid>
+            </Border>
+            <Border Classes="card">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding HistoryLabel}" VerticalAlignment="Center" />
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding History, Mode=TwoWay}" OnContent="" OffContent=""
+                              AutomationProperties.Name="{Binding HistoryLabel}" />
+              </Grid>
+            </Border>
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+
+    <!-- Footer -->
+    <Border Grid.Row="1" Padding="32,12" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource BorderBrush}">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button Content="{Binding OkLabel}" Classes="accent" Width="96" HorizontalContentAlignment="Center" IsDefault="True"
+                IsEnabled="{Binding CanAccept}" Click="Ok_Click" />
+        <Button Content="{Binding CancelLabel}" Width="96" HorizontalContentAlignment="Center" IsCancel="True" Click="Cancel_Click" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

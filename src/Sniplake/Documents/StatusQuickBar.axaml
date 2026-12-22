@@ -1,0 +1,73 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="using:Sniplake.ViewModels.Documents"
+             xmlns:ev="using:Sniplake.ViewModels.Editor"
+             xmlns:conv="using:Sniplake.Converters"
+             x:Class="Sniplake.Documents.StatusQuickBar"
+             x:DataType="d:DocumentListPaneViewModel">
+  <!-- The row of status badges at the top of a document's context menu, like the Windows app: a heading, a tinted tile with the icon
+       in the colour of the status (a ring round the one the document has), and under them the name of the status under the pointer,
+       or else the current one. One click sets the status. -->
+  <UserControl.Styles>
+    <Style Selector="Button.badge">
+      <Setter Property="Width" Value="34" />
+      <Setter Property="Height" Value="34" />
+      <Setter Property="Margin" Value="3,0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.badge:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+    </Style>
+    <Style Selector="Button.badge.current /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource TextSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.badge.draft.current /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="BorderBrush" Value="{DynamicResource StatusDraftBrush}" /></Style>
+    <Style Selector="Button.badge.editing.current /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="BorderBrush" Value="{DynamicResource StatusEditingBrush}" /></Style>
+    <Style Selector="Button.badge.done.current /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="BorderBrush" Value="{DynamicResource StatusDoneBrush}" /></Style>
+    <Style Selector="Button.badge.out.current /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="BorderBrush" Value="{DynamicResource StatusOutBrush}" /></Style>
+    <Style Selector="Button.badge.obsolete.current /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="BorderBrush" Value="{DynamicResource StatusObsoleteBrush}" /></Style>
+    <Style Selector="Border.disc"><Setter Property="CornerRadius" Value="8" /><Setter Property="Width" Value="28" /><Setter Property="Height" Value="28" /></Style>
+    <Style Selector="Border.disc.draft"><Setter Property="Background" Value="{DynamicResource StatusDraftTintBrush}" /></Style>
+    <Style Selector="Border.disc.editing"><Setter Property="Background" Value="{DynamicResource StatusEditingTintBrush}" /></Style>
+    <Style Selector="Border.disc.done"><Setter Property="Background" Value="{DynamicResource StatusDoneTintBrush}" /></Style>
+    <Style Selector="Border.disc.out"><Setter Property="Background" Value="{DynamicResource StatusOutTintBrush}" /></Style>
+    <Style Selector="Border.disc.obsolete"><Setter Property="Background" Value="{DynamicResource StatusObsoleteTintBrush}" /></Style>
+    <Style Selector="Border.disc.draft TextBlock"><Setter Property="Foreground" Value="{DynamicResource StatusDraftBrush}" /></Style>
+    <Style Selector="Border.disc.editing TextBlock"><Setter Property="Foreground" Value="{DynamicResource StatusEditingBrush}" /></Style>
+    <Style Selector="Border.disc.done TextBlock"><Setter Property="Foreground" Value="{DynamicResource StatusDoneBrush}" /></Style>
+    <Style Selector="Border.disc.out TextBlock"><Setter Property="Foreground" Value="{DynamicResource StatusOutBrush}" /></Style>
+    <Style Selector="Border.disc.obsolete TextBlock"><Setter Property="Foreground" Value="{DynamicResource StatusObsoleteBrush}" /></Style>
+  </UserControl.Styles>
+
+  <StackPanel Margin="8,6,8,4" MinWidth="220">
+    <TextBlock Text="{Binding Commands.StatusSetToLabel}" HorizontalAlignment="Center" FontSize="12" Margin="0,0,0,6" />
+    <ItemsControl x:Name="Badges" HorizontalAlignment="Center" ItemsSource="{Binding Commands.Editor.StatusOptions}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <StackPanel Orientation="Horizontal" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="ev:StatusOption">
+          <Button Classes="badge" Classes.draft="{Binding IsDraft}" Classes.editing="{Binding IsEditing}" Classes.done="{Binding IsDone}"
+                  Classes.out="{Binding IsOut}" Classes.obsolete="{Binding IsObsolete}" Classes.current="{Binding IsCurrent}"
+                  ToolTip.Tip="{Binding Hint}" AutomationProperties.Name="{Binding Label}"
+                  Command="{Binding $parent[UserControl].((d:DocumentListPaneViewModel)DataContext).Commands.SetStatusOfChosenCommand}"
+                  CommandParameter="{Binding}" Click="Badge_Click">
+            <Border Classes="disc" Classes.draft="{Binding IsDraft}" Classes.editing="{Binding IsEditing}" Classes.done="{Binding IsDone}"
+                    Classes.out="{Binding IsOut}" Classes.obsolete="{Binding IsObsolete}">
+              <TextBlock Classes="icon" FontSize="14" Text="{Binding Icon, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+            </Border>
+          </Button>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <TextBlock x:Name="Caption" HorizontalAlignment="Center" FontSize="12" Margin="0,4,0,2" />
+  </StackPanel>
+</UserControl>

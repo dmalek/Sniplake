@@ -1,0 +1,12 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:e="using:Sniplake.ViewModels.Editor"
+        xmlns:edt="using:Sniplake.Editor"
+        x:Class="Sniplake.Editor.EditorWindow"
+        x:DataType="e:DocumentEditorViewModel"
+        Title="Sniplake" Icon="/Assets/sniplake.ico"
+        Width="900" Height="700" MinWidth="480" MinHeight="320"
+        WindowStartupLocation="CenterScreen">
+  <!-- One document in a window of its own: just the editor (and its preview), like the Windows app's preview window. -->
+  <edt:EditorPane DataContext="{Binding}" />
+</Window>

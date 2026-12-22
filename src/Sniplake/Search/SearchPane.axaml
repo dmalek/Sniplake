@@ -1,0 +1,206 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="using:Sniplake.ViewModels.Search"
+             xmlns:conv="using:Sniplake.Converters"
+             xmlns:mi="using:Sniplake.Controls"
+             x:Class="Sniplake.Search.SearchPane"
+             x:DataType="s:SearchPaneViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,16,0,6" />
+    </Style>
+    <Style Selector="TextBlock.hint">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Opacity" Value="0.65" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid Classes="pane" ColumnDefinitions="340,Auto,*">
+    <!-- Criteria -->
+    <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="16,12,16,16">
+        <TextBlock Text="{Binding TitleLabel}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,12" />
+
+        <TextBlock Classes="hint" Text="{Binding TextLabel}" Margin="0,0,0,4" />
+        <TextBox x:Name="QueryBox" Text="{Binding QueryText, Mode=TwoWay}" Watermark="{Binding TextPlaceholder}"
+                 AutomationProperties.Name="{Binding TextLabel}" />
+        <TextBlock Classes="hint" Text="{Binding SyntaxHint}" Margin="0,4,0,0" />
+
+        <TextBlock Classes="section" Text="{Binding TagsLabel}" />
+        <TextBlock Classes="hint" Text="{Binding NoTagsLabel}" IsVisible="{Binding HasNoTags}" />
+        <!-- The tags in use are ticked in a flyout; the ticked ones stay on the page as pills with an x -->
+        <Button Content="{Binding ChooseTagsLabel}" IsVisible="{Binding HasTags}">
+          <Button.Flyout>
+            <Flyout Placement="Bottom">
+              <ScrollViewer MaxHeight="280" MinWidth="200">
+                <ItemsControl ItemsSource="{Binding Tags}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="s:TagChoice">
+                      <CheckBox Content="{Binding Name}" IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+        <ItemsControl ItemsSource="{Binding SelectedTags}" Margin="0,6,0,0" IsVisible="{Binding HasSelectedTags}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="s:TagChoice">
+              <Border Classes="tag" Margin="0,0,4,4" Padding="8,1,2,1">
+                <StackPanel Orientation="Horizontal" Spacing="2">
+                  <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                  <Button Classes="remove" Padding="3" MinWidth="0" MinHeight="0" Background="Transparent" BorderThickness="0" CornerRadius="9"
+                          Command="{Binding $parent[UserControl].((s:SearchPaneViewModel)DataContext).RemoveTagCommand}" CommandParameter="{Binding}"
+                          ToolTip.Tip="{Binding $parent[UserControl].((s:SearchPaneViewModel)DataContext).RemoveTagLabel}">
+                    <TextBlock Classes="icon" FontSize="10" Text="{Binding Source=dismiss, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+                  </Button>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,6,0,0" IsVisible="{Binding ShowTagMode}">
+          <RadioButton GroupName="TagMode" Content="{Binding TagsAllLabel}" IsChecked="{Binding RequireAllTags}" />
+          <RadioButton GroupName="TagMode" Content="{Binding TagsAnyLabel}" IsChecked="{Binding RequireAnyTag}" />
+        </StackPanel>
+
+        <TextBlock Classes="section" Text="{Binding StatusLabel}" />
+        <ComboBox ItemsSource="{Binding StatusChoices}" SelectedValueBinding="{ReflectionBinding Value}" SelectedValue="{Binding StatusFilter}"
+                  HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding StatusLabel}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="s:SearchStatusChoice">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <!-- Only the five statuses have a colour; "Current only" and "Any status" keep the space of the dot empty -->
+                <Ellipse Classes="dot" Classes.draft="{Binding IsDraft}" Classes.editing="{Binding IsEditing}" Classes.done="{Binding IsDone}"
+                         Classes.out="{Binding IsOut}" Classes.obsolete="{Binding IsObsolete}" />
+                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+              </StackPanel>
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <Expander Header="{Binding MoreLabel}" IsExpanded="{Binding ShowMore, Mode=TwoWay}" Margin="0,14,0,0" HorizontalAlignment="Stretch" Padding="12,0,12,12"
+                  Background="Transparent">
+          <Expander.Styles>
+            <Style Selector="Expander /template/ ToggleButton#ExpanderHeader">
+              <Setter Property="Background" Value="Transparent" />
+            </Style>
+            <Style Selector="Expander /template/ ToggleButton#ExpanderHeader:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+              <Setter Property="Background" Value="Transparent" />
+            </Style>
+            <Style Selector="Expander /template/ Border#ExpanderContent">
+              <Setter Property="Background" Value="Transparent" />
+            </Style>
+          </Expander.Styles>
+          <StackPanel>
+          <TextBlock Classes="section" Text="{Binding InLabel}" />
+          <WrapPanel>
+            <CheckBox Content="{Binding InTitleLabel}" IsChecked="{Binding InTitle}" Margin="0,0,16,0" />
+            <CheckBox Content="{Binding InContentLabel}" IsChecked="{Binding InContent}" Margin="0,0,16,0" />
+            <CheckBox Content="{Binding InTagsLabel}" IsChecked="{Binding InTags}" Margin="0,0,16,0" />
+            <CheckBox Content="{Binding InFolderLabel}" IsChecked="{Binding InFolder}" />
+          </WrapPanel>
+
+          <TextBlock Classes="section" Text="{Binding MatchLabel}" />
+          <StackPanel Orientation="Horizontal" Spacing="16">
+            <RadioButton GroupName="TermMode" Content="{Binding MatchAllLabel}" IsChecked="{Binding MatchAll}" />
+            <RadioButton GroupName="TermMode" Content="{Binding MatchAnyLabel}" IsChecked="{Binding MatchAny}" />
+          </StackPanel>
+          <CheckBox Content="{Binding WholeWordsLabel}" IsChecked="{Binding WholeWords}" Margin="0,4,0,0" />
+
+          <TextBlock Classes="section" Text="{Binding DateLabel}" />
+          <Grid ColumnDefinitions="*,8,*">
+            <ComboBox ItemsSource="{Binding DateKinds}" SelectedValueBinding="{ReflectionBinding Value}" SelectedValue="{Binding DateKind}"
+                      HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding DateLabel}" />
+            <ComboBox Grid.Column="2" ItemsSource="{Binding Presets}" SelectedValueBinding="{ReflectionBinding Value}" SelectedValue="{Binding SelectedPreset}"
+                      HorizontalAlignment="Stretch" />
+          </Grid>
+          <Grid ColumnDefinitions="*,8,*" Margin="0,8,0,0">
+            <StackPanel>
+              <TextBlock Classes="hint" Text="{Binding FromLabel}" Margin="0,0,0,2" />
+              <CalendarDatePicker SelectedDate="{Binding From, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding FromLabel}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Classes="hint" Text="{Binding ToLabel}" Margin="0,0,0,2" />
+              <CalendarDatePicker SelectedDate="{Binding To, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding ToLabel}" />
+            </StackPanel>
+          </Grid>
+          </StackPanel>
+        </Expander>
+
+        <TextBlock Classes="section" Text="{Binding SortLabel}" />
+        <ComboBox ItemsSource="{Binding SortOrders}" SelectedValueBinding="{ReflectionBinding Value}" SelectedValue="{Binding SortOrder}"
+                  HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding SortLabel}" />
+        <CheckBox Content="{Binding DescendingLabel}" IsChecked="{Binding Descending}" Margin="0,6,0,0" />
+
+        <Button Content="{Binding ResetLabel}" Command="{Binding ResetCommand}" Margin="0,20,0,0" />
+      </StackPanel>
+    </ScrollViewer>
+
+    <GridSplitter Grid.Column="1" Classes="pane" ResizeDirection="Columns" IsEnabled="False" />
+
+    <!-- Results -->
+    <DockPanel Grid.Column="2">
+      <StackPanel DockPanel.Dock="Top" Margin="16,12,16,8">
+        <TextBlock Text="{Binding ResultCountText}" FontWeight="SemiBold" />
+        <TextBlock Classes="hint" Text="{Binding OpenTip}" Margin="0,2,0,0" />
+      </StackPanel>
+      <Panel>
+        <ListBox x:Name="ResultList" ItemsSource="{Binding Results}" SelectedItem="{Binding SelectedResult, Mode=TwoWay}" Background="Transparent"
+                 HorizontalAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="{Binding OpenInWindowLabel}" Command="{Binding OpenInWindowCommand}" CommandParameter="{Binding SelectedResult}" InputGesture="Ctrl+Enter" mi:MenuIcon.Name="open" />
+            </ContextMenu>
+          </ListBox.ContextMenu>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="s:SearchResultRow">
+              <StackPanel Margin="2,3">
+                <DockPanel>
+                  <!-- Status of a project document: the same pill as in the list of documents -->
+                  <Border DockPanel.Dock="Right" Classes="pill" Classes.draft="{Binding IsDraft}" Classes.editing="{Binding IsEditing}"
+                          Classes.done="{Binding IsDone}" Classes.out="{Binding IsOut}" Classes.obsolete="{Binding IsObsolete}"
+                          IsVisible="{Binding HasStatus}" Margin="8,0,0,0">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                      <TextBlock Classes="icon" IsVisible="{Binding ShowReturnMark}" FontSize="12"
+                                 Text="{Binding Source=return, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+                      <TextBlock Text="{Binding StatusText}" FontSize="11" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="160" />
+                    </StackPanel>
+                  </Border>
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+                <!-- The area of the result (the project) as text before the folder -->
+                <TextBlock Classes="secondary" FontSize="11" Margin="0,2,0,0" TextTrimming="CharacterEllipsis">
+                  <Run Text="{Binding KindText, Mode=OneWay}" Foreground="{DynamicResource AccentBrush}" /><Run Text="{Binding LocationSeparator, Mode=OneWay}" /><Run Text="{Binding Location, Mode=OneWay}" />
+                </TextBlock>
+                <TextBlock Classes="secondary" Text="{Binding Snippet}" IsVisible="{Binding HasSnippet}" Margin="0,3,0,0" TextWrapping="Wrap" MaxHeight="34"
+                           TextTrimming="CharacterEllipsis" />
+                <ItemsControl ItemsSource="{Binding TagTexts}" IsVisible="{Binding HasTags}" Margin="0,4,0,0">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <Border Classes="tag" Margin="0,0,4,2"><TextBlock Classes="secondary" FontSize="10" Text="{Binding}" TextTrimming="CharacterEllipsis" MaxWidth="120" /></Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="secondary" FontSize="11" Text="{Binding DatesText}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="secondary" FontSize="11" Text="{Binding FoundInText}" IsVisible="{Binding HasFoundIn}" Margin="0,1,0,0" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Classes="secondary" Text="{Binding EmptyText}" IsVisible="{Binding ShowNone}" TextWrapping="Wrap" TextAlignment="Center"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16" />
+      </Panel>
+    </DockPanel>
+  </Grid>
+</UserControl>

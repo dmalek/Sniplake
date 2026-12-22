@@ -1,0 +1,94 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Sniplake.ViewModels.Layout"
+             xmlns:c="using:Sniplake.Controls"
+             xmlns:nv="using:Sniplake.ViewModels.Navigation"
+             xmlns:nav="using:Sniplake.Navigation"
+             xmlns:fv="using:Sniplake.ViewModels.Folders"
+             xmlns:fol="using:Sniplake.Folders"
+             xmlns:dv="using:Sniplake.ViewModels.Documents"
+             xmlns:doc="using:Sniplake.Documents"
+             xmlns:ev="using:Sniplake.ViewModels.Editor"
+             xmlns:edt="using:Sniplake.Editor"
+             xmlns:sv="using:Sniplake.ViewModels.SidePanel"
+             xmlns:sp="using:Sniplake.SidePanel"
+             xmlns:srv="using:Sniplake.ViewModels.Search"
+             xmlns:srch="using:Sniplake.Search"
+             xmlns:tv="using:Sniplake.ViewModels.Templates"
+             xmlns:tpl="using:Sniplake.Templates"
+             xmlns:av="using:Sniplake.ViewModels.ActionsPage"
+             xmlns:act="using:Sniplake.ActionsPage"
+             xmlns:mv="using:Sniplake.ViewModels.McpLog"
+             xmlns:mlog="using:Sniplake.McpLog"
+             xmlns:iv="using:Sniplake.ViewModels.ImportLog"
+             xmlns:ilog="using:Sniplake.ImportLog"
+             x:Class="Sniplake.App"
+             RequestedThemeVariant="Default">
+  <Application.Styles>
+    <!-- The accent and the ground of the controls are the app's own (blue on cool neutrals), not the system's. -->
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#2F6BF2" RegionColor="#F8FAFD" />
+        <ColorPaletteResources x:Key="Dark" Accent="#5B8DFF" RegionColor="#171C28" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
+    <StyleInclude Source="/Styles/Theme.axaml" />
+  </Application.Styles>
+
+  <!-- The view of each pane: one line per component. Adding a component adds a line here and nothing in the main form. -->
+  <Application.DataTemplates>
+    <DataTemplate DataType="nv:NavigationPaneViewModel">
+      <nav:NavigationPane />
+    </DataTemplate>
+    <DataTemplate DataType="fv:FolderTreePaneViewModel">
+      <fol:FolderTreePane />
+    </DataTemplate>
+    <DataTemplate DataType="dv:DocumentListPaneViewModel">
+      <doc:DocumentListPane />
+    </DataTemplate>
+    <DataTemplate DataType="dv:DocumentListToolbarViewModel">
+      <doc:DocumentListToolbar DataContext="{Binding List}" />
+    </DataTemplate>
+    <DataTemplate DataType="ev:EditorPaneViewModel">
+      <edt:EditorPane DataContext="{Binding Editor}" />
+    </DataTemplate>
+    <DataTemplate DataType="sv:SidePanelPaneViewModel">
+      <sp:SidePanelPane />
+    </DataTemplate>
+    <DataTemplate DataType="srv:SearchPaneViewModel">
+      <srch:SearchPane />
+    </DataTemplate>
+    <DataTemplate DataType="tv:TemplatesPaneViewModel">
+      <tpl:TemplatesPane />
+    </DataTemplate>
+    <DataTemplate DataType="av:ActionsPaneViewModel">
+      <act:ActionsPane />
+    </DataTemplate>
+    <DataTemplate DataType="mv:McpLogPaneViewModel">
+      <mlog:McpLogView DataContext="{Binding Log}" />
+    </DataTemplate>
+    <DataTemplate DataType="iv:ImportLogPaneViewModel">
+      <ilog:ImportLogView DataContext="{Binding Log}" />
+    </DataTemplate>
+    <DataTemplate DataType="sv:SideRailPaneViewModel">
+      <sp:SideRailPane />
+    </DataTemplate>
+    <!-- The cards of the side panel -->
+    <DataTemplate DataType="sv:PropertiesCardViewModel">
+      <sp:PropertiesCard />
+    </DataTemplate>
+    <DataTemplate DataType="sv:OutlineCardViewModel">
+      <sp:OutlineCard />
+    </DataTemplate>
+    <DataTemplate DataType="sv:HistoryCardViewModel">
+      <sp:HistoryCard />
+    </DataTemplate>
+    <DataTemplate DataType="sv:AiActivityCardViewModel">
+      <sp:AiActivityCard />
+    </DataTemplate>
+    <DataTemplate DataType="l:PlaceholderPaneViewModel">
+      <c:ComponentPlaceholder />
+    </DataTemplate>
+  </Application.DataTemplates>
+</Application>

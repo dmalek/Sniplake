@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="using:Sniplake.ViewModels.SidePanel"
+             xmlns:conv="using:Sniplake.Converters"
+             x:Class="Sniplake.SidePanel.SideRailPane"
+             x:DataType="s:SideRailPaneViewModel">
+  <ItemsControl ItemsSource="{Binding Cards}" Margin="0,4,0,0">
+    <ItemsControl.ItemTemplate>
+      <DataTemplate DataType="s:SideCardViewModel">
+        <Button Classes="rail" Classes.active="{Binding IsActive}" HorizontalAlignment="Center" Margin="0,0,0,4" Padding="10,8"
+                Command="{Binding $parent[UserControl].((s:SideRailPaneViewModel)DataContext).ToggleCommand}"
+                CommandParameter="{Binding}" ToolTip.Tip="{Binding Title}" AutomationProperties.Name="{Binding Title}">
+          <TextBlock Classes="icon" Text="{Binding Icon, Converter={x:Static conv:IconGlyphConverter.Instance}}" FontSize="18" />
+        </Button>
+      </DataTemplate>
+    </ItemsControl.ItemTemplate>
+  </ItemsControl>
+</UserControl>

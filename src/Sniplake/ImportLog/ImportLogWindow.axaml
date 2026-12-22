@@ -1,0 +1,12 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:m="using:Sniplake.ViewModels.ImportLog"
+        xmlns:log="using:Sniplake.ImportLog"
+        x:Class="Sniplake.ImportLog.ImportLogWindow"
+        x:DataType="m:ImportLogViewModel"
+        Title="{Binding Title}" Icon="/Assets/sniplake.ico"
+        Width="1000" Height="560" MinWidth="560" MinHeight="320"
+        WindowStartupLocation="CenterScreen">
+  <!-- Not a modal dialog and without an owner: a window of its own beside the main window. -->
+  <log:ImportLogView DataContext="{Binding}" />
+</Window>

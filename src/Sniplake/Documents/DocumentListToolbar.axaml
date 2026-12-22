@@ -1,0 +1,128 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="using:Sniplake.ViewModels.Documents"
+             xmlns:conv="using:Sniplake.Converters"
+             x:Class="Sniplake.Documents.DocumentListToolbar"
+             x:DataType="d:DocumentListPaneViewModel">
+    <Grid Classes="pane" ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto" Height="44" Margin="0">
+      <Grid.Styles>
+        <!-- Tighter than the other toolbars: the icons sit closer to the edges -->
+        <Style Selector="Button.tool, ToggleButton.tool">
+          <Setter Property="Padding" Value="8,8" />
+          <Setter Property="Margin" Value="0,0,2,0" /> <!-- the gap between buttons is on the right, so the first one touches the edge -->
+        </Style>
+      </Grid.Styles>
+      <StackPanel Grid.Column="0" Orientation="Horizontal" IsEnabled="{Binding CanCreate}">
+        <!-- "+" opens a small menu, like the Windows app: the types of the project, a folder, a document from the clipboard -->
+        <Button Classes="tool" Click="New_Click" ToolTip.Tip="{Binding NewTip}"
+                AutomationProperties.Name="{Binding NewLabel}">
+          <TextBlock Classes="icon" Text="{Binding Source=add, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+        </Button>
+      </StackPanel>
+      <!-- The status filter in force; x returns to every status -->
+      <Border Grid.Column="5" Classes="pill" Classes.draft="{Binding FilterIsDraft}" Classes.editing="{Binding FilterIsEditing}"
+              Classes.done="{Binding FilterIsDone}" Classes.out="{Binding FilterIsOut}" Classes.obsolete="{Binding FilterIsObsolete}" Classes.neutral="{Binding StatusFilterIsGroup}"
+              IsVisible="{Binding HasStatusFilter}" VerticalAlignment="Center" Margin="4,0,8,0">
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <TextBlock Text="{Binding StatusFilterText}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Classes="tool" Padding="2" MinWidth="0" MinHeight="0" CornerRadius="9" Command="{Binding SetStatusFilterCommand}" CommandParameter=""
+                  ToolTip.Tip="{Binding StatusAllLabel}" AutomationProperties.Name="{Binding StatusAllLabel}">
+            <TextBlock Classes="icon" FontSize="11" Text="{Binding Source=dismiss, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+          </Button>
+        </StackPanel>
+      </Border>
+
+      <!-- Projects: filter and order the documents by status -->
+      <Button Grid.Column="1" Classes="tool" IsVisible="{Binding ShowStatusFilter}" ToolTip.Tip="{Binding StatusFilterTip}"
+              AutomationProperties.Name="{Binding StatusFilterTip}">
+        <TextBlock Classes="icon" Text="{Binding Source=filter, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+        <Button.Flyout>
+          <MenuFlyout Placement="BottomEdgeAlignedRight">
+            <MenuItem Header="{Binding StatusNotClosedLabel}" ToggleType="Radio" IsChecked="{Binding StatusFilterIsNotClosed, Mode=OneWay}"
+                      Command="{Binding SetStatusFilterCommand}" CommandParameter="!out" />
+            <MenuItem Header="{Binding StatusNotObsoleteLabel}" ToggleType="Radio" IsChecked="{Binding StatusFilterIsNotObsolete, Mode=OneWay}"
+                      Command="{Binding SetStatusFilterCommand}" CommandParameter="!obsolete" />
+            <MenuItem Header="{Binding StatusAllLabel}" ToggleType="Radio" IsChecked="{Binding StatusFilterIsAll, Mode=OneWay}"
+                      Command="{Binding SetStatusFilterCommand}" CommandParameter="" />
+            <MenuItem ToggleType="Radio" IsChecked="{Binding FilterIsDraft, Mode=OneWay}"
+                      Command="{Binding SetStatusFilterCommand}" CommandParameter="draft">
+              <MenuItem.Header>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Ellipse Width="10" Height="10" VerticalAlignment="Center" Fill="{DynamicResource StatusDraftBrush}" />
+                  <TextBlock Text="{Binding DraftLabel}" VerticalAlignment="Center" />
+                </StackPanel>
+              </MenuItem.Header>
+            </MenuItem>
+            <MenuItem ToggleType="Radio" IsChecked="{Binding FilterIsEditing, Mode=OneWay}"
+                      Command="{Binding SetStatusFilterCommand}" CommandParameter="editing">
+              <MenuItem.Header>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Ellipse Width="10" Height="10" VerticalAlignment="Center" Fill="{DynamicResource StatusEditingBrush}" />
+                  <TextBlock Text="{Binding EditingLabel}" VerticalAlignment="Center" />
+                </StackPanel>
+              </MenuItem.Header>
+            </MenuItem>
+            <MenuItem ToggleType="Radio" IsChecked="{Binding FilterIsDone, Mode=OneWay}"
+                      Command="{Binding SetStatusFilterCommand}" CommandParameter="done">
+              <MenuItem.Header>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Ellipse Width="10" Height="10" VerticalAlignment="Center" Fill="{DynamicResource StatusDoneBrush}" />
+                  <TextBlock Text="{Binding DoneLabel}" VerticalAlignment="Center" />
+                </StackPanel>
+              </MenuItem.Header>
+            </MenuItem>
+            <MenuItem ToggleType="Radio" IsChecked="{Binding FilterIsOut, Mode=OneWay}"
+                      Command="{Binding SetStatusFilterCommand}" CommandParameter="out">
+              <MenuItem.Header>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Ellipse Width="10" Height="10" VerticalAlignment="Center" Fill="{DynamicResource StatusOutBrush}" />
+                  <TextBlock Text="{Binding OutLabel}" VerticalAlignment="Center" />
+                </StackPanel>
+              </MenuItem.Header>
+            </MenuItem>
+            <MenuItem ToggleType="Radio" IsChecked="{Binding FilterIsObsolete, Mode=OneWay}"
+                      Command="{Binding SetStatusFilterCommand}" CommandParameter="obsolete">
+              <MenuItem.Header>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Ellipse Width="10" Height="10" VerticalAlignment="Center" Fill="{DynamicResource StatusObsoleteBrush}" />
+                  <TextBlock Text="{Binding ObsoleteLabel}" VerticalAlignment="Center" />
+                </StackPanel>
+              </MenuItem.Header>
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="{Binding GroupHeaderLabel}" IsEnabled="False" FontWeight="SemiBold" />
+            <MenuItem Header="{Binding GroupKindLabel}" ToggleType="Radio" IsChecked="{Binding GroupByKind, Mode=OneWay}"
+                      Command="{Binding SetGroupingCommand}" CommandParameter="1" />
+            <MenuItem Header="{Binding GroupStatusLabel}" ToggleType="Radio" IsChecked="{Binding GroupByStatus, Mode=OneWay}"
+                      Command="{Binding SetGroupingCommand}" CommandParameter="2" />
+            <MenuItem Header="{Binding GroupNoneLabel}" ToggleType="Radio" IsChecked="{Binding GroupByNone, Mode=OneWay}"
+                      Command="{Binding SetGroupingCommand}" CommandParameter="0" />
+            <Separator />
+            <MenuItem Header="{Binding StatusSortLabel}" ToggleType="CheckBox" IsChecked="{Binding SortByStatus, Mode=OneWay}"
+                      Command="{Binding ToggleSortByStatusCommand}" />
+          </MenuFlyout>
+        </Button.Flyout>
+      </Button>
+
+      <!-- Only flagged documents -->
+      <ToggleButton Grid.Column="2" Classes="tool" IsChecked="{Binding OnlyFlagged, Mode=TwoWay}" ToolTip.Tip="{Binding FlagFilterTip}"
+                    AutomationProperties.Name="{Binding FlagFilterTip}">
+        <TextBlock Classes="icon" Text="{Binding Source=flag, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+      </ToggleButton>
+
+      <!-- The density of the rows: compact (title), medium (title and preview), full (title, preview and details) -->
+      <Button Grid.Column="3" Classes="tool" ToolTip.Tip="{Binding ListViewLabel}" AutomationProperties.Name="{Binding ListViewLabel}">
+        <TextBlock Classes="icon" Text="{Binding Source=list-view, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+        <Button.Flyout>
+          <MenuFlyout Placement="BottomEdgeAlignedRight">
+            <MenuItem Header="{Binding ListViewNames[0]}" ToggleType="Radio" IsChecked="{Binding IsCompactView, Mode=OneWay}"
+                      Command="{Binding SetListViewModeCommand}" CommandParameter="0" />
+            <MenuItem Header="{Binding ListViewNames[1]}" ToggleType="Radio" IsChecked="{Binding IsMediumView, Mode=OneWay}"
+                      Command="{Binding SetListViewModeCommand}" CommandParameter="1" />
+            <MenuItem Header="{Binding ListViewNames[2]}" ToggleType="Radio" IsChecked="{Binding IsFullView, Mode=OneWay}"
+                      Command="{Binding SetListViewModeCommand}" CommandParameter="2" />
+          </MenuFlyout>
+        </Button.Flyout>
+      </Button>
+    </Grid>
+</UserControl>

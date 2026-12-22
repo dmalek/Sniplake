@@ -1,0 +1,9 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Sniplake.ViewModels.Layout"
+             x:Class="Sniplake.Controls.ComponentPlaceholder"
+             x:DataType="l:PlaceholderPaneViewModel">
+  <Border Margin="6" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
+    <TextBlock Text="{Binding Title}" HorizontalAlignment="Center" VerticalAlignment="Center" Classes="secondary" />
+  </Border>
+</UserControl>

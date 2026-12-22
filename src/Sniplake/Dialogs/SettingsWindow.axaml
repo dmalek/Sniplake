@@ -1,0 +1,146 @@
+<Window CanMinimize="False" xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sv="using:Sniplake.ViewModels.Settings"
+        xmlns:core="using:Sniplake.Core.Localization"
+        x:Class="Sniplake.Dialogs.SettingsWindow"
+        x:DataType="sv:SettingsViewModel"
+        Title="{Binding WindowTitle}"
+        Width="900" Height="640" MinWidth="640" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <!-- Like the settings of the Windows app: a list of sections on the left (a click scrolls to the section, scrolling marks the one at the top), the cards on the right. -->
+  <Window.Styles>
+    <Style Selector="TextBlock.sectionTitle">
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,20,0,8" />
+    </Style>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+      <Setter Property="Padding" Value="14,10" />
+      <Setter Property="Margin" Value="0,0,0,4" />
+    </Style>
+  </Window.Styles>
+
+  <Grid RowDefinitions="*,Auto">
+    <Grid Grid.Row="0" ColumnDefinitions="200,*">
+      <ListBox x:Name="SectionList" Grid.Column="0" Margin="16,12,0,16" Background="Transparent"
+               SelectionChanged="SectionList_SelectionChanged" />
+
+      <ScrollViewer x:Name="SettingsScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto"
+                    ScrollChanged="SettingsScroll_ScrollChanged">
+        <StackPanel x:Name="SettingsPanel" Margin="16,0,32,16">
+
+          <!-- General -->
+          <StackPanel x:Name="SecGeneral">
+            <TextBlock Classes="sectionTitle" Text="{Binding SectionGeneral}" />
+            <Border Classes="card">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding LanguageLabel}" />
+                  <TextBlock Classes="secondary" Text="{Binding LanguageHint}" TextWrapping="Wrap" MaxWidth="320" HorizontalAlignment="Left" />
+                </StackPanel>
+                <ComboBox Grid.Column="1" Width="240" VerticalAlignment="Center" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
+                          AutomationProperties.Name="{Binding LanguageLabel}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="core:LanguageInfo">
+                      <TextBlock Text="{Binding NativeName}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+            </Border>
+            <Border Classes="card">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding OpenModeLabel}" />
+                  <TextBlock Classes="secondary" Text="{Binding OpenModeHint}" TextWrapping="Wrap" MaxWidth="320" HorizontalAlignment="Left" />
+                </StackPanel>
+                <ComboBox Grid.Column="1" Width="240" VerticalAlignment="Center" ItemsSource="{Binding OpenModes}" SelectedItem="{Binding SelectedOpenMode, Mode=TwoWay}"
+                          AutomationProperties.Name="{Binding OpenModeLabel}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="sv:OpenModeChoice">
+                      <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+            </Border>
+            <Border Classes="card">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding FilterLabel}" />
+                  <TextBlock Classes="secondary" Text="{Binding FilterHint}" TextWrapping="Wrap" MaxWidth="320" HorizontalAlignment="Left" />
+                </StackPanel>
+                <ComboBox Grid.Column="1" Width="240" VerticalAlignment="Center" ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter, Mode=TwoWay}"
+                          AutomationProperties.Name="{Binding FilterLabel}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="sv:FilterChoice">
+                      <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+            </Border>
+          </StackPanel>
+
+          <!-- Appearance -->
+          <StackPanel x:Name="SecAppearance">
+            <TextBlock Classes="sectionTitle" Text="{Binding SectionAppearance}" />
+            <Border Classes="card">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding ThemeLabel}" />
+                  <TextBlock Classes="secondary" Text="{Binding ThemeHint}" TextWrapping="Wrap" MaxWidth="320" HorizontalAlignment="Left" />
+                </StackPanel>
+                <ComboBox Grid.Column="1" Width="240" VerticalAlignment="Center" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
+                          AutomationProperties.Name="{Binding ThemeLabel}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="sv:ThemeChoice">
+                      <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+            </Border>
+          </StackPanel>
+
+          <!-- AI integration -->
+          <StackPanel x:Name="SecMcp">
+            <TextBlock Classes="sectionTitle" Text="{Binding SectionMcp}" />
+            <Border Classes="card">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding McpTagLabel}" />
+                  <TextBlock Classes="secondary" Text="{Binding McpTagHint}" TextWrapping="Wrap" MaxWidth="320" HorizontalAlignment="Left" />
+                </StackPanel>
+                <TextBox Grid.Column="1" Width="160" VerticalAlignment="Center" Text="{Binding McpTag, Mode=TwoWay}" AutomationProperties.Name="{Binding McpTagLabel}" />
+              </Grid>
+            </Border>
+            <TextBlock Text="{Binding McpTagWarning}" IsVisible="{Binding HasMcpTagWarning}" Foreground="{DynamicResource CautionBrush}"
+                       TextWrapping="Wrap" Margin="0,0,0,4" />
+            <TextBlock Classes="secondary" Text="{Binding McpPrivacyNote}" TextWrapping="Wrap" Margin="0,4,0,0" />
+          </StackPanel>
+
+          <!-- Pushes the last section up so a click on it can scroll it to the top -->
+          <Border x:Name="SettingsSpacer" Height="400" />
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+
+    <!-- Footer -->
+    <Border Grid.Row="1" Padding="32,12" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource BorderBrush}">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+          <Button Content="{Binding SaveLabel}" Classes="accent" Width="96" HorizontalContentAlignment="Center" IsDefault="True"
+                  IsEnabled="{Binding CanSave}" Click="Save_Click" />
+          <Button Content="{Binding CancelLabel}" Width="96" HorizontalContentAlignment="Center" IsCancel="True" Click="Cancel_Click" />
+        </StackPanel>
+        <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" Foreground="{DynamicResource CautionBrush}"
+                   VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,16,0" />
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>

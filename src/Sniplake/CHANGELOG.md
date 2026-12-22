@@ -1,0 +1,10 @@
+# Changelog
+
+All notable changes to Sniplake (`src/Sniplake`, plus Core, ViewModels, MCP and docs) are recorded in this file.
+Format based on [Keep a Changelog](https://keepachangelog.com/); versions follow `0.x.y`.
+
+New entries go under **Unreleased**; on release, rename that heading to the version and date and add a fresh **Unreleased** above it.
+
+## [Unreleased]
+
+## [0.9.0] - 2026-12-22

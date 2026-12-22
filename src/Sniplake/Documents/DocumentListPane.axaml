@@ -1,0 +1,153 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="using:Sniplake.ViewModels.Documents"
+             xmlns:ev="using:Sniplake.ViewModels.Editor"
+             xmlns:doc="using:Sniplake.Documents"
+             xmlns:conv="using:Sniplake.Converters"
+             xmlns:mi="using:Sniplake.Controls"
+             x:Class="Sniplake.Documents.DocumentListPane"
+             x:DataType="d:DocumentListPaneViewModel">
+  <UserControl.Styles>
+    <!-- The header row of a group: not selectable, so it takes no hover or selection of the list item that holds it. -->
+    <Style Selector="Border.groupHeader">
+      <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+      <Setter Property="Padding" Value="10,6" />
+      <Setter Property="Margin" Value="0,8,0,2" />
+    </Style>
+    <!-- A closed document (obsolete, or out and not expected back) is paler. -->
+    <Style Selector="Grid.closed">
+      <Setter Property="Opacity" Value="0.55" />
+    </Style>
+  </UserControl.Styles>
+  <Grid Classes="pane">
+    <ListBox x:Name="List" SelectionMode="Multiple" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedItem, Mode=TwoWay}" Margin="2,4" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+      <ListBox.KeyBindings>
+        <KeyBinding Gesture="Ctrl+N" Command="{Binding Commands.NewDocumentCommand}" />
+        <KeyBinding Gesture="Ctrl+Enter" Command="{Binding Commands.OpenInWindowCommand}" />
+        <KeyBinding Gesture="F2" Command="{Binding Commands.RenameDocumentCommand}" />
+        <KeyBinding Gesture="Delete" Command="{Binding Commands.DeleteDocumentCommand}" />
+      </ListBox.KeyBindings>
+      <ListBox.ContextMenu>
+        <ContextMenu>
+          <!-- In the recycle bin: the deleted documents are restored or deleted for good -->
+          <MenuItem IsVisible="{Binding InBin}" Header="{Binding RestoreLabel}" Command="{Binding Commands.RestoreBinItemCommand}" mi:MenuIcon.Name="return" />
+          <Separator IsVisible="{Binding InBin}" />
+          <MenuItem IsVisible="{Binding InBin}" Header="{Binding DeletePermanentlyLabel}" Command="{Binding Commands.DeleteBinItemCommand}" InputGesture="Delete" mi:MenuIcon.Name="delete" />
+          <!-- Like the Windows app: the status badges, the marks, then what is done to the document and its file -->
+          <!-- A row of its own, never drawn as a chosen menu entry: the badges in it are what is chosen -->
+          <MenuItem IsVisible="{Binding ShowDocumentMenu}" Classes="quickBar" Padding="0">
+            <MenuItem.Header>
+              <doc:StatusQuickBar />
+            </MenuItem.Header>
+          </MenuItem>
+          <Separator IsVisible="{Binding ShowDocumentMenu}" />
+          <MenuItem IsVisible="{Binding ShowSingleDocumentMenu}" Header="{Binding Commands.Editor.FlagLabel}" ToggleType="CheckBox" IsChecked="{Binding Commands.Editor.IsFlagged, Mode=OneWay}"
+                    Command="{Binding Commands.Editor.ToggleFlagCommand}" mi:MenuIcon.Name="flag" />
+          <MenuItem IsVisible="{Binding ShowSingleDocumentMenu}" Header="{Binding Commands.Editor.AiTagLabel}" ToggleType="CheckBox" IsChecked="{Binding Commands.Editor.HasAiTag, Mode=OneWay}"
+                    Command="{Binding Commands.Editor.ToggleAiTagCommand}" mi:MenuIcon.Name="sparkle" />
+          <Separator IsVisible="{Binding ShowSingleDocumentMenu}" />
+          <MenuItem Header="{Binding NarrowToDocumentLabel}" Command="{Binding Commands.NarrowFocusToDocumentCommand}"
+                    IsVisible="{Binding ShowNarrowToDocument}" mi:MenuIcon.Name="target" />
+          <MenuItem Header="{Binding WidenLabel}" Command="{Binding Commands.NarrowFocusToDocumentCommand}" IsVisible="{Binding ShowWidenDocument}" mi:MenuIcon.Name="dismiss" />
+          <!-- The actions of the workspace (filled when the menu opens): choosing one shows its prompt to copy into an AI chat -->
+          <MenuItem x:Name="ActionsItem" IsVisible="{Binding ShowDocumentMenu}" Header="{Binding Commands.Actions.MenuLabel}" IsEnabled="False" mi:MenuIcon.Name="sparkle" />
+          <Separator IsVisible="{Binding ShowSingleDocumentMenu}" />
+          <MenuItem IsVisible="{Binding ShowDocumentMenu}" Header="{Binding Commands.ExportLabel}" Command="{Binding Commands.ExportDocumentCommand}" mi:MenuIcon.Name="export" />
+          <MenuItem IsVisible="{Binding ShowDocumentMenu}" Header="{Binding MoveLabel}" Command="{Binding Commands.MoveDocumentCommand}" mi:MenuIcon.Name="move" />
+          <MenuItem IsVisible="{Binding ShowSingleDocumentMenu}" Header="{Binding RenameLabel}" Command="{Binding Commands.RenameDocumentCommand}" InputGesture="F2" mi:MenuIcon.Name="rename" />
+          <Separator IsVisible="{Binding ShowSingleDocumentMenu}" />
+          <MenuItem IsVisible="{Binding ShowSingleDocumentMenu}" Header="{Binding OpenInWindowLabel}" Command="{Binding Commands.OpenInWindowCommand}" InputGesture="Ctrl+Enter" mi:MenuIcon.Name="open" />
+          <MenuItem IsVisible="{Binding ShowSingleDocumentMenu}" Header="{Binding Commands.OpenExternalLabel}" Command="{Binding Commands.OpenExternalCommand}" mi:MenuIcon.Name="arrow-up-right" />
+          <MenuItem IsVisible="{Binding ShowSingleDocumentMenu}" Header="{Binding Commands.ShowInExplorerLabel}" Command="{Binding Commands.ShowInExplorerCommand}" mi:MenuIcon.Name="folder-open" />
+          <Separator IsVisible="{Binding ShowDocumentMenu}" />
+          <MenuItem IsVisible="{Binding ShowDocumentMenu}" Header="{Binding DeleteLabel}" Command="{Binding Commands.DeleteDocumentCommand}" InputGesture="Delete" mi:MenuIcon.Name="delete" />
+        </ContextMenu>
+      </ListBox.ContextMenu>
+      <ListBox.DataTemplates>
+        <DataTemplate DataType="d:DocumentItem">
+          <!-- Compact: the title with the status and the date on its row. Medium: the preview under the title, the date on the
+               title row, the status and progress on the preview row. Full: the status on the title row, the preview, and a row
+               of date, tags, staleness and progress. -->
+          <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" Margin="2,2" Classes.closed="{Binding IsClosed}">
+            <!-- A DockPanel, not a StackPanel: the title is trimmed to what is left instead of running under the date -->
+            <DockPanel Grid.Row="0" Grid.Column="0" LastChildFill="True">
+              <TextBlock DockPanel.Dock="Left" Margin="0,0,6,0" Classes="icon" IsVisible="{Binding Flagged}" Text="{Binding Source=flag, Converter={x:Static conv:IconGlyphConverter.Instance}}"
+                         Foreground="{DynamicResource AccentBrush}" FontSize="13" />
+              <!-- Same "AI scope" badge as on a narrowed folder in the tree -->
+              <Border DockPanel.Dock="Right" Margin="6,0,0,0" IsVisible="{Binding IsMcpScope}" Background="#7B5CF0" CornerRadius="9" Padding="8,2" VerticalAlignment="Center"
+                      ToolTip.Tip="{Binding $parent[ListBox].((d:DocumentListPaneViewModel)DataContext).ScopeTip}">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <TextBlock Classes="icon" FontSize="10" Foreground="White" Text="{Binding Source=sparkle, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+                  <TextBlock Text="{Binding $parent[ListBox].((d:DocumentListPaneViewModel)DataContext).AiScopeLabel}" FontSize="10.5" FontWeight="Bold" Foreground="White" />
+                </StackPanel>
+              </Border>
+              <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+
+            <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="10" Margin="10,0,0,0" VerticalAlignment="Center">
+              <doc:StatusPill IsVisible="{Binding !$parent[ListBox].((d:DocumentListPaneViewModel)DataContext).IsMediumView}" />
+              <TextBlock Classes="secondary" Text="{Binding UpdatedText}"
+                         IsVisible="{Binding !$parent[ListBox].((d:DocumentListPaneViewModel)DataContext).IsFullView}" />
+            </StackPanel>
+
+            <Panel Grid.Row="1" Grid.Column="0" IsVisible="{Binding $parent[ListBox].((d:DocumentListPaneViewModel)DataContext).ShowPreviewLine}">
+              <TextBlock Classes="secondary" Text="{Binding Preview}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" IsVisible="{Binding HasPreview}" />
+            </Panel>
+
+            <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="10" Margin="10,2,0,0" VerticalAlignment="Center"
+                        IsVisible="{Binding $parent[ListBox].((d:DocumentListPaneViewModel)DataContext).IsMediumView}">
+              <doc:StatusPill />
+            </StackPanel>
+
+            <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="10" Margin="0,2,0,0"
+                        IsVisible="{Binding $parent[ListBox].((d:DocumentListPaneViewModel)DataContext).IsFullView}">
+              <TextBlock Classes="secondary" FontSize="11" Text="{Binding UpdatedText}" VerticalAlignment="Center" />
+              <ItemsControl ItemsSource="{Binding TagTexts}" IsVisible="{Binding HasTags}" VerticalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="ev:EditorTagItem">
+                    <Border Classes="tag">
+                      <StackPanel Orientation="Horizontal" Spacing="3">
+                        <TextBlock Classes="icon" FontSize="9" VerticalAlignment="Center" Foreground="#7B5CF0" IsVisible="{Binding IsAi}"
+                                   Text="{Binding Source=sparkle, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+                        <TextBlock Classes="secondary" FontSize="10" Text="{Binding Text}" TextTrimming="CharacterEllipsis" MaxWidth="90" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock FontSize="11" Text="{Binding StaleText}" IsVisible="{Binding IsStale}" Foreground="{DynamicResource CautionBrush}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Grid>
+        </DataTemplate>
+        <DataTemplate DataType="d:DocumentGroupHeader">
+          <!-- The header of a group: a dot (the colour of the type or status), the name, the count and, in the full view, the description -->
+          <Border Classes="groupHeader">
+            <!-- A grid, so the name is trimmed and the description wraps inside the row instead of running out of it -->
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+              <Ellipse Width="10" Height="10" VerticalAlignment="Center" IsVisible="{Binding IsKind}" Fill="{Binding Color}" />
+              <Ellipse Classes="dot" Width="10" Height="10" VerticalAlignment="Center" IsVisible="{Binding IsStatus}"
+                       Classes.draft="{Binding IsDraft}" Classes.editing="{Binding IsEditing}" Classes.done="{Binding IsDone}"
+                       Classes.out="{Binding IsOut}" Classes.obsolete="{Binding IsObsolete}" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <DockPanel LastChildFill="True">
+                  <TextBlock DockPanel.Dock="Right" Classes="secondary" Text="{Binding CountText}" FontSize="11" Margin="4,0,0,0" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+                <TextBlock Classes="secondary" FontSize="11" Text="{Binding Description}" TextWrapping="Wrap"
+                           IsVisible="{Binding HasDescription}" />
+              </StackPanel>
+            </Grid>
+          </Border>
+        </DataTemplate>
+      </ListBox.DataTemplates>
+    </ListBox>
+
+    <TextBlock Text="{Binding EmptyText}" IsVisible="{Binding EmptyText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+               HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+               Margin="16" Classes="secondary" />
+  </Grid>
+</UserControl>

@@ -1,0 +1,43 @@
+<Window CanMinimize="False" xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dv="using:Sniplake.ViewModels.Dialogs"
+        x:Class="Sniplake.Dialogs.HandOffWindow"
+        x:DataType="dv:HandOffViewModel"
+        Title="{Binding Title}"
+        Width="440" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <StackPanel Margin="16" Spacing="4">
+    <TextBlock Classes="secondary" Text="{Binding Hint}" TextWrapping="Wrap" Margin="0,0,0,8" />
+
+    <TextBlock Text="{Binding ForLabel}" />
+    <ComboBox x:Name="ForBox" IsEditable="True" HorizontalAlignment="Stretch" Margin="0,0,0,8" ItemsSource="{Binding Purposes}"
+              Text="{Binding For, Mode=TwoWay}" ToolTip.Tip="{Binding ForTip}" AutomationProperties.Name="{Binding ForLabel}" />
+
+    <TextBlock Text="{Binding ToLabel}" />
+    <ComboBox IsEditable="True" HorizontalAlignment="Stretch" Margin="0,0,0,8" ItemsSource="{Binding Places}"
+              Text="{Binding To, Mode=TwoWay}" ToolTip.Tip="{Binding ToTip}" AutomationProperties.Name="{Binding ToLabel}" />
+
+    <CheckBox Content="{Binding ReturnLabel}" IsChecked="{Binding ExpectReturn, Mode=TwoWay}" />
+
+    <CheckBox Content="{Binding ExportLabel}" IsChecked="{Binding ExportAlso, Mode=TwoWay}" />
+    <StackPanel Spacing="8" Margin="0,0,0,12" IsEnabled="{Binding ExportAlso}">
+      <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat, Mode=TwoWay}"
+                ToolTip.Tip="{Binding FormatLabel}" AutomationProperties.Name="{Binding FormatLabel}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="dv:ExportFormatChoice">
+            <TextBlock Text="{Binding Name}" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBox IsReadOnly="True" Text="{Binding Folder}" Margin="0,0,8,0" ToolTip.Tip="{Binding FolderLabel}" AutomationProperties.Name="{Binding FolderLabel}" />
+        <Button Grid.Column="1" Content="{Binding BrowseLabel}" Click="Browse_Click" />
+      </Grid>
+    </StackPanel>
+
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="{Binding OkLabel}" Classes="accent" Width="96" HorizontalContentAlignment="Center" IsDefault="True" Click="Ok_Click" />
+      <Button Content="{Binding CancelLabel}" Width="96" HorizontalContentAlignment="Center" IsCancel="True" Click="Cancel_Click" />
+    </StackPanel>
+  </StackPanel>
+</Window>

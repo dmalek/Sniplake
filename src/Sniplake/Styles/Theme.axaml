@@ -1,0 +1,305 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!--
+    The look of the whole app in one place: neutral surfaces, one accent (the system's), two text strengths, one border.
+    Components use these tokens and never their own colours, so a light and a dark theme (and later a switch) need no change in them.
+    Spacing is a 4 px grid (4, 8, 12, 16), the corner radius is 6, the body text is 13 and the secondary text 12.
+  -->
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <!-- Cool blue-tinted neutrals: the frame round the edges (navigation, rail) is the deepest shade, the panes a step lighter,
+               the controls' ground between them; areas are told apart by shade and only then by a hairline. -->
+          <Color x:Key="WindowBackgroundColor">#E7ECF4</Color>
+          <Color x:Key="PanelColor">#F8FAFD</Color>
+          <Color x:Key="SurfaceColor">#EAEFF7</Color>
+          <!-- Where a document or a list of files is read: white in the light theme -->
+          <Color x:Key="PageColor">#FFFFFF</Color>
+          <Color x:Key="BorderColor">#D3DBE8</Color>
+          <Color x:Key="HoverColor">#142F6BF2</Color>
+          <Color x:Key="TextPrimaryColor">#151A26</Color>
+          <Color x:Key="TextSecondaryColor">#586278</Color>
+          <Color x:Key="IconColor">#38425A</Color>
+          <Color x:Key="IconMutedColor">#7A859B</Color>
+          <Color x:Key="StatusDraftColor">#7A8294</Color>
+          <Color x:Key="StatusEditingColor">#1F5FD1</Color>
+          <Color x:Key="StatusDoneColor">#1A7F4B</Color>
+          <Color x:Key="StatusOutColor">#7650C4</Color>
+          <Color x:Key="StatusObsoleteColor">#B84A55</Color>
+          <Color x:Key="CautionColor">#9A5A00</Color>
+          <!-- The ring round what has the keys: amber, the one warm mark in a cool window (Fluent draws its focus visuals with these). -->
+          <SolidColorBrush x:Key="SystemControlFocusVisualPrimaryBrush" Color="#C77700" />
+          <SolidColorBrush x:Key="SystemControlFocusVisualSecondaryBrush" Color="#F8FAFD" />
+          <SolidColorBrush x:Key="SelectedBrush" Color="#2F6BF2" Opacity="0.15" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <Color x:Key="WindowBackgroundColor">#0C1018</Color>
+          <Color x:Key="PanelColor">#171C28</Color>
+          <Color x:Key="SurfaceColor">#1F2638</Color>
+          <!-- Where a list of files is read: the colour of the panes, as it was -->
+          <Color x:Key="PageColor">#171C28</Color>
+          <Color x:Key="BorderColor">#262E3E</Color>
+          <Color x:Key="HoverColor">#14A6C2FF</Color>
+          <Color x:Key="TextPrimaryColor">#E4E9F2</Color>
+          <Color x:Key="TextSecondaryColor">#9AA5BA</Color>
+          <Color x:Key="IconColor">#B9C3D7</Color>
+          <Color x:Key="IconMutedColor">#7A859B</Color>
+          <Color x:Key="StatusDraftColor">#9AA5BA</Color>
+          <Color x:Key="StatusEditingColor">#6FA0FF</Color>
+          <Color x:Key="StatusDoneColor">#5FD39A</Color>
+          <Color x:Key="StatusOutColor">#B9A2FF</Color>
+          <Color x:Key="StatusObsoleteColor">#FF8A96</Color>
+          <Color x:Key="CautionColor">#F2B84B</Color>
+          <SolidColorBrush x:Key="SelectedBrush" Color="#5B8DFF" Opacity="0.17" />
+          <SolidColorBrush x:Key="SystemControlFocusVisualPrimaryBrush" Color="#FFB547" />
+          <SolidColorBrush x:Key="SystemControlFocusVisualSecondaryBrush" Color="#171C28" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+
+      <!-- Brushes of the tokens (they follow the colours of the active theme variant). -->
+      <SolidColorBrush x:Key="WindowBackgroundBrush" Color="{DynamicResource WindowBackgroundColor}" />
+      <SolidColorBrush x:Key="PanelBrush" Color="{DynamicResource PanelColor}" />
+      <SolidColorBrush x:Key="PageBrush" Color="{DynamicResource PageColor}" />
+      <SolidColorBrush x:Key="SurfaceBrush" Color="{DynamicResource SurfaceColor}" />
+      <SolidColorBrush x:Key="BorderBrush" Color="{DynamicResource BorderColor}" />
+      <SolidColorBrush x:Key="HoverBrush" Color="{DynamicResource HoverColor}" />
+      <SolidColorBrush x:Key="TextPrimaryBrush" Color="{DynamicResource TextPrimaryColor}" />
+      <SolidColorBrush x:Key="TextSecondaryBrush" Color="{DynamicResource TextSecondaryColor}" />
+      <SolidColorBrush x:Key="IconBrush" Color="{DynamicResource IconColor}" />
+      <SolidColorBrush x:Key="IconMutedBrush" Color="{DynamicResource IconMutedColor}" />
+      <!-- A problem (a failed save): red, faint. -->
+      <SolidColorBrush x:Key="DangerTintBrush" Color="#E5484D" Opacity="0.15" />
+      <SolidColorBrush x:Key="StatusDraftBrush" Color="{DynamicResource StatusDraftColor}" />
+      <SolidColorBrush x:Key="StatusDraftTintBrush" Color="{DynamicResource StatusDraftColor}" Opacity="0.16" />
+      <SolidColorBrush x:Key="StatusEditingBrush" Color="{DynamicResource StatusEditingColor}" />
+      <SolidColorBrush x:Key="StatusEditingTintBrush" Color="{DynamicResource StatusEditingColor}" Opacity="0.16" />
+      <SolidColorBrush x:Key="StatusDoneBrush" Color="{DynamicResource StatusDoneColor}" />
+      <SolidColorBrush x:Key="StatusDoneTintBrush" Color="{DynamicResource StatusDoneColor}" Opacity="0.16" />
+      <SolidColorBrush x:Key="StatusOutBrush" Color="{DynamicResource StatusOutColor}" />
+      <SolidColorBrush x:Key="StatusOutTintBrush" Color="{DynamicResource StatusOutColor}" Opacity="0.16" />
+      <SolidColorBrush x:Key="StatusObsoleteBrush" Color="{DynamicResource StatusObsoleteColor}" />
+      <SolidColorBrush x:Key="StatusObsoleteTintBrush" Color="{DynamicResource StatusObsoleteColor}" Opacity="0.16" />
+      <SolidColorBrush x:Key="CautionBrush" Color="{DynamicResource CautionColor}" />
+      <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource SystemAccentColor}" />
+
+      <!-- Menus take the colours of the app instead of the grey of the Fluent defaults: the bar and its titles, the popups and their rows. -->
+      <SolidColorBrush x:Key="MenuBarItemBackgroundPointerOver" Color="{DynamicResource HoverColor}" />
+      <SolidColorBrush x:Key="MenuBarItemBackgroundPressed" Color="{DynamicResource SystemAccentColor}" Opacity="0.15" />
+      <SolidColorBrush x:Key="MenuBarItemBackgroundSelected" Color="{DynamicResource SystemAccentColor}" Opacity="0.15" />
+      <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPointerOver" Color="{DynamicResource HoverColor}" />
+      <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPressed" Color="{DynamicResource SystemAccentColor}" Opacity="0.15" />
+      <SolidColorBrush x:Key="MenuFlyoutItemBackgroundSubMenuOpened" Color="{DynamicResource HoverColor}" />
+      <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="{DynamicResource PanelColor}" />
+      <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="{DynamicResource BorderColor}" />
+
+      <!-- The same for the other popups: flyouts (the tag selector, the focus menu) and the drop-downs of combo boxes (status, type). -->
+      <SolidColorBrush x:Key="FlyoutPresenterBackground" Color="{DynamicResource PanelColor}" />
+      <SolidColorBrush x:Key="FlyoutBorderThemeBrush" Color="{DynamicResource BorderColor}" />
+      <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="{DynamicResource PanelColor}" />
+      <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="{DynamicResource BorderColor}" />
+
+      <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
+      <CornerRadius x:Key="ToolCornerRadius">8</CornerRadius>
+      <!-- Menus, flyouts and dialogs -->
+      <CornerRadius x:Key="OverlayCornerRadius">10</CornerRadius>
+      <!-- The icon font of the Windows app (Microsoft Fluent System Icons, MIT, see Assets/Fonts): the same glyphs by character code. -->
+      <FontFamily x:Key="FluentIcons">avares://Sniplake/Assets/Fonts/FluentSystemIcons-Regular.ttf#FluentSystemIcons-Regular</FontFamily>
+      <x:Double x:Key="BodyFontSize">13</x:Double>
+      <x:Double x:Key="SecondaryFontSize">12</x:Double>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <!-- The window: system font, body size, primary text on the window background. -->
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="FontSize" Value="{DynamicResource BodyFontSize}" />
+  </Style>
+
+  <!-- Secondary text (the status bar, hints): a class instead of an opacity, so it stays readable in both themes. -->
+  <Style Selector="TextBlock.secondary">
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="FontSize" Value="{DynamicResource SecondaryFontSize}" />
+  </Style>
+
+  <!-- An icon: a TextBlock with a character of the icon font (IconGlyphConverter gives the character of an icon name). -->
+  <Style Selector="TextBlock.icon">
+    <Setter Property="FontFamily" Value="{DynamicResource FluentIcons}" />
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="Foreground" Value="{DynamicResource IconBrush}" />
+    <Setter Property="TextAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- A strip along the edge of the window (the status bar): panel colour and a hairline towards the content. -->
+  <Style Selector="Border.bar">
+    <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+    <Setter Property="Padding" Value="12,4" />
+  </Style>
+
+  <!-- The menu bar sits in a Border.bar: transparent itself, with rounded titles. -->
+  <Style Selector="Menu">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Menu > MenuItem">
+    <Setter Property="Padding" Value="10,4" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+  </Style>
+  <Style Selector="MenuItem /template/ Border#PART_LayoutRoot">
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+  </Style>
+
+  <!-- A pane that sits on the panel colour (tree, list, side panel); the navigation and the rail stay on the window colour. -->
+  <Style Selector="Panel.pane, Grid.pane, DockPanel.pane">
+    <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+  </Style>
+
+  <!-- The cards of the side panel (properties, outline, versions, AI activity) share one look, like the Windows app: flat sections that run
+       edge to edge, divided by a hairline, each with a small bold label. -->
+  <Style Selector="TextBlock.sectionTitle">
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Margin" Value="0,0,0,7" />
+  </Style>
+  <Style Selector="Border.section">
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Padding" Value="14,12" />
+  </Style>
+
+  <!-- A flat icon button of a toolbar (the list, the tree) -->
+  <Style Selector="Button.tool, ToggleButton.tool">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="10,8" />
+    <Setter Property="Margin" Value="2,0,0,0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ToolCornerRadius}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.tool:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.tool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+  </Style>
+  <!-- What cannot be used now stays flat and only fades: no grey tile where a button is switched off (Save while nothing is unsaved). -->
+  <Style Selector="Button.tool:disabled /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.tool:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.tool:disabled TextBlock.icon, ToggleButton.tool:disabled TextBlock.icon">
+    <Setter Property="Opacity" Value="0.35" />
+  </Style>
+  <Style Selector="ToggleButton.tool:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
+  </Style>
+
+  <!-- Buttons that act as rows or tools (navigation, rail): flat, the same hover and selected look everywhere. -->
+  <Style Selector="Button.nav, Button.rail">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ToolCornerRadius}" />
+  </Style>
+  <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.rail:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+  </Style>
+  <Style Selector="Button.nav.selected /template/ ContentPresenter#PART_ContentPresenter, Button.rail.active /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
+  </Style>
+
+  <!-- A row of a menu that holds controls (the status badges) is not an entry: it is never drawn as chosen. -->
+    <Style Selector="MenuItem.quickBar /template/ Border#PART_LayoutRoot, MenuItem.quickBar:selected /template/ Border#PART_LayoutRoot, MenuItem.quickBar:pointerover /template/ Border#PART_LayoutRoot, MenuItem.quickBar:focus /template/ Border#PART_LayoutRoot, MenuItem.quickBar:pressed /template/ Border#PART_LayoutRoot">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+
+  <!-- Selected and hovered rows of lists and trees. -->
+  <Style Selector="ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+  </Style>
+  <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+  </Style>
+  <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
+  </Style>
+  <Style Selector="TreeViewItem:pointerover /template/ Border#PART_LayoutRoot">
+    <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+  </Style>
+  <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot, TreeViewItem:selected:pointerover /template/ Border#PART_LayoutRoot">
+    <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
+  </Style>
+
+  <!-- The status of a document as a pill (set the class draft, editing, done, out or obsolete): faint colour behind, the colour as text. -->
+  <Style Selector="Border.pill">
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="9,2" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.pill.draft"><Setter Property="Background" Value="{DynamicResource StatusDraftTintBrush}" /></Style>
+  <Style Selector="Border.pill.draft > StackPanel > TextBlock"><Setter Property="Foreground" Value="{DynamicResource StatusDraftBrush}" /></Style>
+  <!-- "Current only" (every status but Out) has no colour of its own: the grey of Draft, like in the Windows app -->
+  <Style Selector="Border.pill.neutral"><Setter Property="Background" Value="{DynamicResource StatusDraftTintBrush}" /></Style>
+  <Style Selector="Border.pill.neutral > StackPanel > TextBlock"><Setter Property="Foreground" Value="{DynamicResource StatusDraftBrush}" /></Style>
+  <Style Selector="Border.pill.editing"><Setter Property="Background" Value="{DynamicResource StatusEditingTintBrush}" /></Style>
+  <Style Selector="Border.pill.editing > StackPanel > TextBlock"><Setter Property="Foreground" Value="{DynamicResource StatusEditingBrush}" /></Style>
+  <Style Selector="Border.pill.done"><Setter Property="Background" Value="{DynamicResource StatusDoneTintBrush}" /></Style>
+  <Style Selector="Border.pill.done > StackPanel > TextBlock"><Setter Property="Foreground" Value="{DynamicResource StatusDoneBrush}" /></Style>
+  <Style Selector="Border.pill.out"><Setter Property="Background" Value="{DynamicResource StatusOutTintBrush}" /></Style>
+  <Style Selector="Border.pill.out > StackPanel > TextBlock"><Setter Property="Foreground" Value="{DynamicResource StatusOutBrush}" /></Style>
+  <Style Selector="Border.pill.obsolete"><Setter Property="Background" Value="{DynamicResource StatusObsoleteTintBrush}" /></Style>
+  <Style Selector="Border.pill.obsolete > StackPanel > TextBlock"><Setter Property="Foreground" Value="{DynamicResource StatusObsoleteBrush}" /></Style>
+
+  <!-- The dot of a status (set the class draft, editing, done, out or obsolete). -->
+  <Style Selector="Ellipse.dot">
+    <Setter Property="Width" Value="10" />
+    <Setter Property="Height" Value="10" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Ellipse.dot.draft"><Setter Property="Fill" Value="{DynamicResource StatusDraftBrush}" /></Style>
+  <Style Selector="Ellipse.dot.editing"><Setter Property="Fill" Value="{DynamicResource StatusEditingBrush}" /></Style>
+  <Style Selector="Ellipse.dot.done"><Setter Property="Fill" Value="{DynamicResource StatusDoneBrush}" /></Style>
+  <Style Selector="Ellipse.dot.out"><Setter Property="Fill" Value="{DynamicResource StatusOutBrush}" /></Style>
+  <Style Selector="Ellipse.dot.obsolete"><Setter Property="Fill" Value="{DynamicResource StatusObsoleteBrush}" /></Style>
+
+  <!-- A small row of tags (and the topic) below a document title. -->
+
+  <Style Selector="Border.tag">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="7,0" />
+    <Setter Property="Margin" Value="0,0,4,0" />
+  </Style>
+
+  <!-- The splitter between panes: a hairline in the middle of a wider grab area that lights up while it is hovered or dragged. -->
+  <Style Selector="GridSplitter.pane">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Width" Value="5" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}">
+          <Rectangle Name="Line" Width="1" HorizontalAlignment="Center" Fill="{DynamicResource BorderBrush}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <!-- The same between two areas one above the other (the editor and the block preview). -->
+  <Style Selector="GridSplitter.paneRows">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Height" Value="5" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}">
+          <Rectangle Name="Line" Height="1" VerticalAlignment="Center" Fill="{DynamicResource BorderBrush}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="GridSplitter.paneRows:pointerover /template/ Rectangle#Line, GridSplitter.paneRows:pressed /template/ Rectangle#Line">
+    <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+  </Style>
+  <Style Selector="GridSplitter.pane:pointerover /template/ Rectangle#Line">
+    <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+  </Style>
+  <Style Selector="GridSplitter.pane:pressed /template/ Rectangle#Line">
+    <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+  </Style>
+</Styles>

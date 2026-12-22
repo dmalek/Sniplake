@@ -1,0 +1,39 @@
+<Window CanMinimize="False" xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv="using:Sniplake.ViewModels.Workspaces"
+        x:Class="Sniplake.Dialogs.WorkspaceEditWindow"
+        x:DataType="wv:WorkspaceEditViewModel"
+        Title="{Binding Title}"
+        Width="480" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <StackPanel Margin="16" Spacing="4">
+    <TextBlock Text="{Binding NameLabel}" />
+    <TextBox x:Name="NameBox" Text="{Binding Name, Mode=TwoWay}" Margin="0,0,0,8" />
+    <TextBlock Text="{Binding PathLabel}" />
+    <Grid ColumnDefinitions="*,Auto">
+      <TextBox Text="{Binding Path, Mode=TwoWay}" Margin="0,0,8,0" />
+      <Button Grid.Column="1" Content="{Binding ChooseLabel}" Command="{Binding BrowseCommand}" />
+    </Grid>
+    <TextBlock Classes="secondary" Text="{Binding Preview}" IsVisible="{Binding HasPreview}" TextWrapping="Wrap" Margin="0,0,0,4" />
+
+    <TextBlock Text="{Binding McpTitle}" FontWeight="SemiBold" Margin="0,12,0,0" />
+    <ToggleSwitch IsChecked="{Binding McpEnabled, Mode=TwoWay}" OnContent="{Binding McpEnableLabel}" OffContent="{Binding McpEnableLabel}" />
+    <TextBlock Classes="secondary" Text="{Binding McpEnableHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
+    <ToggleSwitch IsChecked="{Binding McpAllowCreate, Mode=TwoWay}" IsEnabled="{Binding CanChangeMcpOptions}"
+                  OnContent="{Binding McpCreateLabel}" OffContent="{Binding McpCreateLabel}" />
+    <ToggleSwitch IsChecked="{Binding McpAllowEdit, Mode=TwoWay}" IsEnabled="{Binding CanChangeMcpOptions}"
+                  OnContent="{Binding McpEditLabel}" OffContent="{Binding McpEditLabel}" />
+    <ToggleSwitch IsChecked="{Binding McpAllowImport, Mode=TwoWay}" IsEnabled="{Binding CanChangeMcpOptions}"
+                  OnContent="{Binding McpImportLabel}" OffContent="{Binding McpImportLabel}" />
+    <TextBlock Classes="secondary" Text="{Binding McpImportHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
+    <ToggleSwitch IsChecked="{Binding McpTagNewDocuments, Mode=TwoWay}" IsEnabled="{Binding CanTagNew}"
+                  OnContent="{Binding McpTagNewLabel}" OffContent="{Binding McpTagNewLabel}" />
+    <TextBlock Classes="secondary" Text="{Binding McpTagNewHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
+
+    <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" Foreground="{DynamicResource CautionBrush}" TextWrapping="Wrap" Margin="0,0,0,8" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="{Binding OkLabel}" Classes="accent" Width="96" HorizontalContentAlignment="Center" IsDefault="True" Click="Ok_Click" />
+      <Button Content="{Binding CancelLabel}" Width="96" HorizontalContentAlignment="Center" IsCancel="True" Click="Cancel_Click" />
+    </StackPanel>
+  </StackPanel>
+</Window>

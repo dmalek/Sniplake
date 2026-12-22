@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:n="using:Sniplake.ViewModels.Navigation"
+             xmlns:conv="using:Sniplake.Converters"
+             x:Class="Sniplake.Navigation.NavigationPane"
+             x:DataType="n:NavigationPaneViewModel">
+  <!-- Colours and the hover and selected look of Button.nav come from Styles/Theme.axaml; only the layout is here. -->
+  <UserControl.Styles>
+    <Style Selector="Button.nav">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="Padding" Value="6,5" />
+      <Setter Property="Margin" Value="4,1" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.Resources>
+    <DataTemplate x:Key="ItemTemplate" DataType="n:NavigationItem">
+      <Button Classes="nav" Classes.selected="{Binding IsSelected}"
+              Command="{Binding $parent[UserControl].((n:NavigationPaneViewModel)DataContext).ActivateCommand}"
+              CommandParameter="{Binding}"
+              ToolTip.Tip="{Binding Title}" AutomationProperties.Name="{Binding Title}">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Border Width="28" Height="28" CornerRadius="6" Background="{Binding Color, Converter={x:Static conv:HexColorConverter.Instance}, ConverterParameter=tile}">
+            <TextBlock Classes="icon" Text="{Binding Icon, Converter={x:Static conv:IconGlyphConverter.Instance}}"
+                       Foreground="{Binding Color, Converter={x:Static conv:HexColorConverter.Instance}}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                     IsVisible="{Binding $parent[UserControl].((n:NavigationPaneViewModel)DataContext).IsFull}" />
+        </StackPanel>
+      </Button>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <DockPanel Margin="0,4,0,8">
+    <!-- Switches between the full menu and the rail of icons -->
+    <Button DockPanel.Dock="Bottom" Classes="nav" Margin="4,6,4,1" Command="{Binding ToggleCompactCommand}"
+            ToolTip.Tip="{Binding ToggleLabel}" AutomationProperties.Name="{Binding ToggleLabel}">
+      <Border Width="28" Height="28">
+        <TextBlock Classes="icon" Text="{Binding ToggleIcon, Converter={x:Static conv:IconGlyphConverter.Instance}}"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Border>
+    </Button>
+    <ItemsControl DockPanel.Dock="Bottom" ItemsSource="{Binding FooterItems}" ItemTemplate="{StaticResource ItemTemplate}" />
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <StackPanel>
+        <ItemsControl ItemsSource="{Binding PrimaryItems}" ItemTemplate="{StaticResource ItemTemplate}" />
+        <Separator Margin="8,8" />
+        <TextBlock Classes="secondary" Text="{Binding ToolsTitle}" FontWeight="SemiBold" Margin="14,0,0,4" IsVisible="{Binding IsFull}" />
+        <ItemsControl ItemsSource="{Binding ToolItems}" ItemTemplate="{StaticResource ItemTemplate}" />
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

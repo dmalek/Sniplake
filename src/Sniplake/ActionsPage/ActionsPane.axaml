@@ -1,0 +1,65 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ed="using:Sniplake.Editor"
+             xmlns:conv="using:Sniplake.Converters"
+             xmlns:t="using:Sniplake.ViewModels.ActionsPage"
+             x:Class="Sniplake.ActionsPage.ActionsPane"
+             x:DataType="t:ActionsPaneViewModel">
+  <Grid Classes="pane">
+    <!-- The splitter cannot push the list away: both sides keep a minimum width -->
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="300" MinWidth="220" MaxWidth="560" />
+      <ColumnDefinition Width="Auto" />
+      <ColumnDefinition Width="*" MinWidth="300" />
+    </Grid.ColumnDefinitions>
+    <!-- The templates -->
+    <Grid Grid.Column="0" RowDefinitions="Auto,Auto,*,Auto" Margin="12">
+      <TextBlock Grid.Row="0" Text="{Binding TitleLabel}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+      <Button Grid.Row="1" Content="{Binding NewLabel}" Command="{Binding NewCommand}" HorizontalAlignment="Stretch"
+              HorizontalContentAlignment="Center" Margin="0,0,0,8" />
+      <ListBox Grid.Row="2" Background="{DynamicResource PageBrush}" CornerRadius="{DynamicResource ControlCornerRadius}" ItemsSource="{Binding Actions}" SelectedItem="{Binding Selected, Mode=TwoWay}"
+               AutomationProperties.Name="{Binding TitleLabel}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="t:ActionRow">
+            <StackPanel Margin="2,4">
+              <TextBlock Text="{Binding Title}" />
+              <TextBlock Text="{Binding Path}" FontSize="11" Opacity="0.6" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <TextBlock Grid.Row="2" Text="{Binding EmptyText}" IsVisible="{Binding ShowEmpty}" Opacity="0.6" Margin="4,8" />
+      <TextBlock Grid.Row="3" Text="{Binding LoadErrors}" IsVisible="{Binding HasLoadErrors}" Foreground="OrangeRed"
+                 FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0" />
+    </Grid>
+
+    <GridSplitter Grid.Column="1" Width="4" />
+
+    <!-- The text of the chosen template -->
+    <Grid Grid.Column="2" RowDefinitions="Auto,Auto,*" Margin="0,12,0,0" IsVisible="{Binding HasSelection}">
+      <!-- The toolbar like the one of the documents: flat icon buttons on a card -->
+      <Border Grid.Row="0" Height="44" Margin="12,0,12,8" Padding="4,0" CornerRadius="{DynamicResource ControlCornerRadius}" BorderThickness="1"
+              BorderBrush="{DynamicResource BorderBrush}">
+        <StackPanel Orientation="Horizontal">
+          <ed:MarkdownModeButtons DataContext="{Binding Editor}" />
+          <Border Width="1" Margin="6,6,8,6" Background="{DynamicResource BorderBrush}" />
+          <Button Classes="tool" Padding="10,8" Command="{Binding SaveCommand}" ToolTip.Tip="{Binding SaveLabel}" AutomationProperties.Name="{Binding SaveLabel}">
+            <TextBlock Classes="icon" Text="{Binding Source=save, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+          </Button>
+          <Border Width="1" Margin="6,6,8,6" Background="{DynamicResource BorderBrush}" />
+          <Button Classes="tool" Padding="10,8" Command="{Binding RenameCommand}" ToolTip.Tip="{Binding RenameLabel}" AutomationProperties.Name="{Binding RenameLabel}">
+            <TextBlock Classes="icon" Text="{Binding Source=rename, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+          </Button>
+          <Button Classes="tool" Padding="10,8" Command="{Binding DeleteCommand}" ToolTip.Tip="{Binding DeleteLabel}" AutomationProperties.Name="{Binding DeleteLabel}">
+            <TextBlock Classes="icon" Text="{Binding Source=delete, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+          </Button>
+          <TextBlock Text="{Binding UnsavedLabel}" IsVisible="{Binding IsDirty}" VerticalAlignment="Center" Margin="12,0,8,0" Opacity="0.7" />
+        </StackPanel>
+      </Border>
+      <TextBlock Grid.Row="1" Text="{Binding HintText}" FontSize="11" Opacity="0.65" TextWrapping="Wrap" Margin="12,0,12,8" />
+      <!-- The editor of the documents -->
+      <ed:MarkdownEditorView x:Name="Surface" Grid.Row="2" DataContext="{Binding Editor}" />
+    </Grid>
+    <TextBlock Grid.Column="2" Text="{Binding PickText}" IsVisible="{Binding ShowPick}" Opacity="0.6" Margin="16" />
+  </Grid>
+</UserControl>

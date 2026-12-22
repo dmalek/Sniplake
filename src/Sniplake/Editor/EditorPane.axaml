@@ -1,0 +1,186 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:Sniplake.Editor"
+             xmlns:prev="using:Sniplake.Preview"
+             xmlns:e="using:Sniplake.ViewModels.Editor"
+             xmlns:s="using:Sniplake.ViewModels.Search"
+             xmlns:conv="using:Sniplake.Converters"
+             xmlns:mi="using:Sniplake.Controls"
+             x:Class="Sniplake.Editor.EditorPane"
+             x:DataType="e:DocumentEditorViewModel">
+  <UserControl.Styles>
+    <!-- Where an out document went, as a link; a place that cannot be opened (a person, a ticket) is plain text -->
+    <Style Selector="Button.link">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Button.link:pointerover TextBlock"><Setter Property="TextDecorations" Value="Underline" /></Style>
+    <Style Selector="Button.link:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+  </UserControl.Styles>
+  <Grid Classes="pane" RowDefinitions="Auto,Auto,Auto,*">
+    <!-- Title and the state of the text -->
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="12,8,12,4" IsVisible="{Binding HasDocument}">
+      <TextBlock Grid.Column="0" Text="{Binding DocumentTitle}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+      <TextBlock Grid.Column="1" Classes="secondary" Text="{Binding StatusText}" Margin="8,0,0,0" VerticalAlignment="Center" />
+    </Grid>
+
+    <!-- The toolbar over the content, like in the Windows app: flat icon buttons on a card. Mode and block preview, save, then what
+         is done to the document itself (delete, and more: its own window, rename, move). -->
+    <Border Grid.Row="1" Height="44" Margin="12,0,12,8" Padding="4,0" CornerRadius="{DynamicResource ControlCornerRadius}" BorderThickness="1"
+            BorderBrush="{DynamicResource BorderBrush}" IsVisible="{Binding HasDocument}" ClipToBounds="True">
+      <!-- In a narrow pane nothing is drawn outside the border: the rest scrolls sideways (Shift + wheel, touch, Tab) -->
+      <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+      <StackPanel Orientation="Horizontal">
+        <!-- Status and type of the document, first in the toolbar: a change is saved at once -->
+        <ComboBox MinWidth="130" Margin="2,0" VerticalAlignment="Center" ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding SelectedStatus}"
+                  ToolTip.Tip="{Binding StatusFieldLabel}" AutomationProperties.Name="{Binding StatusFieldLabel}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="e:StatusOption">
+              <StackPanel Orientation="Horizontal" Spacing="8" ToolTip.Tip="{Binding Hint}">
+                <Ellipse Classes="dot" Classes.draft="{Binding IsDraft}" Classes.editing="{Binding IsEditing}" Classes.done="{Binding IsDone}"
+                         Classes.out="{Binding IsOut}" Classes.obsolete="{Binding IsObsolete}" />
+                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+              </StackPanel>
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <ComboBox MinWidth="130" Margin="2,0" VerticalAlignment="Center" ItemsSource="{Binding KindOptions}" SelectedItem="{Binding SelectedKind}"
+                  ToolTip.Tip="{Binding KindFieldLabel}" AutomationProperties.Name="{Binding KindFieldLabel}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="e:KindOption">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Classes="icon" Text="{Binding Icon, Converter={x:Static conv:IconGlyphConverter.Instance}}" Foreground="{Binding Color, Converter={x:Static conv:HexColorConverter.Instance}}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+              </StackPanel>
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <Border Width="1" Margin="6,6,8,6" Background="{DynamicResource BorderBrush}" />
+        <local:MarkdownModeButtons />
+        <Border Width="1" Margin="6,6,8,6" Background="{DynamicResource BorderBrush}" />
+        <Button Classes="tool" Padding="10,8" Command="{Binding SaveCommand}" ToolTip.Tip="{Binding SaveLabel}" AutomationProperties.Name="{Binding SaveLabel}">
+          <TextBlock Classes="icon" Text="{Binding Source=save, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+        </Button>
+        <Border Width="1" Margin="6,6,8,6" Background="{DynamicResource BorderBrush}" />
+        <ToggleButton Classes="tool" Command="{Binding ToggleFlagCommand}" IsChecked="{Binding IsFlagged, Mode=OneWay}"
+                      ToolTip.Tip="{Binding FlagTip}" AutomationProperties.Name="{Binding FlagTip}">
+          <TextBlock Classes="icon" Text="{Binding Source=flag, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+        </ToggleButton>
+        <ToggleButton Classes="tool" Command="{Binding ToggleAiTagCommand}" IsChecked="{Binding HasAiTag, Mode=OneWay}"
+                      ToolTip.Tip="{Binding AiTagLabel}" AutomationProperties.Name="{Binding AiTagLabel}">
+          <TextBlock Classes="icon" Text="{Binding Source=sparkle, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+        </ToggleButton>
+        <!-- The tags: tick the ones the document has, or type a new one -->
+        <Button Classes="tool" Padding="10,8" ToolTip.Tip="{Binding TagsLabel}" AutomationProperties.Name="{Binding TagsLabel}" IsEnabled="{Binding HasDocument}">
+          <TextBlock Classes="icon" Text="{Binding Source=tag, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedLeft" Opening="OnTagsFlyoutOpening">
+              <StackPanel MinWidth="230" Spacing="6">
+                <TextBlock Classes="sectionTitle" Text="{Binding TagsLabel}" />
+                <TextBox Text="{Binding NewTagText, Mode=TwoWay}" Watermark="{Binding AddTagLabel}" ToolTip.Tip="{Binding AddTagTip}">
+                  <TextBox.KeyBindings>
+                    <KeyBinding Gesture="Enter" Command="{Binding AddTagCommand}" />
+                  </TextBox.KeyBindings>
+                </TextBox>
+                <ScrollViewer MaxHeight="260">
+                  <ItemsControl ItemsSource="{Binding TagChoices}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="s:TagChoice">
+                        <CheckBox Content="{Binding Name}" IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                  Command="{Binding $parent[UserControl].((e:DocumentEditorViewModel)DataContext).ToggleTagCommand}"
+                                  CommandParameter="{Binding Name}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+        <StackPanel Orientation="Horizontal" IsVisible="{Binding Commands, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <Border Width="1" Margin="6,6,8,6" Background="{DynamicResource BorderBrush}" />
+          <Button Classes="tool" Padding="10,8" Command="{Binding Commands.DeleteDocumentCommand}" ToolTip.Tip="{Binding DeleteLabel}"
+                  AutomationProperties.Name="{Binding DeleteLabel}">
+            <TextBlock Classes="icon" Text="{Binding Source=delete, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+          </Button>
+          <Button Classes="tool" Padding="10,8" ToolTip.Tip="{Binding MoreLabel}" AutomationProperties.Name="{Binding MoreLabel}">
+            <TextBlock Classes="icon" Text="{Binding Source=more, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                <MenuItem Header="{Binding OpenInWindowLabel}" Command="{Binding Commands.OpenInWindowCommand}" InputGesture="Ctrl+Enter" mi:MenuIcon.Name="open" />
+                <Separator />
+                <MenuItem Header="{Binding HandOffMenuLabel}" Command="{Binding EditHandOffCommand}" mi:MenuIcon.Name="arrow-up-right" />
+                <MenuItem Header="{Binding RenameLabel}" Command="{Binding Commands.RenameDocumentCommand}" InputGesture="F2" mi:MenuIcon.Name="rename" />
+                <MenuItem Header="{Binding Commands.ExportLabel}" Command="{Binding Commands.ExportDocumentCommand}" mi:MenuIcon.Name="export" />
+                <MenuItem Header="{Binding MoveLabel}" Command="{Binding Commands.MoveDocumentCommand}" mi:MenuIcon.Name="move" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+        </StackPanel>
+      </StackPanel>
+      </ScrollViewer>
+    </Border>
+
+    <StackPanel Grid.Row="2">
+      <!-- An out document: what it went for and where (a link when it can be opened), like the Windows app; shown in the editor and in the preview -->
+      <Grid Margin="12,0,12,8" IsVisible="{Binding ShowOutRow}">
+        <Border CornerRadius="{DynamicResource ControlCornerRadius}" Opacity="0.18" Background="{DynamicResource StatusOutBrush}" />
+        <DockPanel Margin="12,6">
+          <Button DockPanel.Dock="Right" Content="{Binding EditHandOffLabel}" Command="{Binding EditHandOffCommand}" Padding="8,3" Margin="8,0,0,0" />
+          <TextBlock DockPanel.Dock="Left" Classes="icon" FontSize="12" Margin="2,0,6,0" VerticalAlignment="Center" IsVisible="{Binding OutReturn}"
+                     Text="{Binding Source=arrow-undo, Converter={x:Static conv:IconGlyphConverter.Instance}}"
+                     Foreground="{DynamicResource StatusOutBrush}" ToolTip.Tip="{Binding OutReturnTip}" />
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <TextBlock Classes="secondary" Text="{Binding OutLead}" VerticalAlignment="Center" />
+            <TextBlock Classes="secondary" Text="{Binding OutSeparator}" VerticalAlignment="Center" />
+            <Button Classes="link" Command="{Binding OpenOutToCommand}" IsVisible="{Binding HasOutTo}" ToolTip.Tip="{Binding OutTo}"
+                    AutomationProperties.Name="{Binding OutTo}">
+              <TextBlock Classes="secondary" Text="{Binding OutTo}" TextTrimming="CharacterEllipsis" MaxWidth="480" />
+            </Button>
+          </StackPanel>
+        </DockPanel>
+      </Grid>
+
+      <!-- Reading mode: the tags of the document as pills, like the Windows app (the AI tag has a sparkle) -->
+      <ItemsControl Margin="12,0,12,6" ItemsSource="{Binding TagItems}" IsVisible="{Binding ShowTags}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="e:EditorTagItem">
+            <Border Classes="tag" Margin="0,0,4,4" Padding="8,1">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Classes="icon" FontSize="10" VerticalAlignment="Center" Foreground="#7B5CF0" IsVisible="{Binding IsAi}"
+                           Text="{Binding Source=sparkle, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+                <TextBlock Classes="secondary" FontSize="11" Text="{Binding Text}" TextTrimming="CharacterEllipsis" MaxWidth="200" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- A problem with the last save while a document is open -->
+      <Border Margin="12,0,12,4" Padding="8,6" CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource DangerTintBrush}"
+              IsVisible="{Binding ShowsProblem}">
+        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+      </Border>
+    </StackPanel>
+
+    <!-- The editor shared with the templates and the actions -->
+    <local:MarkdownEditorView x:Name="Surface" Grid.Row="3" />
+
+    <!-- Nothing open -->
+    <TextBlock Grid.Row="3" Text="{Binding Message}" IsVisible="{Binding !HasDocument}"
+               HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="16" Classes="secondary" />
+  </Grid>
+</UserControl>

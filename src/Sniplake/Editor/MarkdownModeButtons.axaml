@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:e="using:Sniplake.ViewModels.Editor"
+             xmlns:conv="using:Sniplake.Converters"
+             x:Class="Sniplake.Editor.MarkdownModeButtons"
+             x:DataType="e:MarkdownEditingViewModel">
+  <!-- The buttons of the toolbar of every Markdown editor: the mode, the block preview and (documents) the authors of the blocks -->
+  <StackPanel Orientation="Horizontal">
+    <!-- Editing the rendered text block by block (edit and delete beside a block, a plus line between two blocks) -->
+    <ToggleButton Classes="tool" Padding="10,8" Command="{Binding ToggleBlockEditCommand}" IsChecked="{Binding IsBlockEditOn, Mode=OneWay}"
+                  IsVisible="{Binding CanBlockEdit}" ToolTip.Tip="{Binding BlockEditTip}" AutomationProperties.Name="{Binding BlockEditLabel}">
+      <TextBlock Classes="icon" Text="{Binding Source=rename, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+    </ToggleButton>
+    <!-- Edit on/off (Ctrl+E): on shows the editor, off shows the preview -->
+    <ToggleButton Classes="tool" Padding="10,8" Command="{Binding TogglePreviewCommand}" IsChecked="{Binding ShowEditor, Mode=OneWay}"
+                  ToolTip.Tip="{Binding ModeLabel}" AutomationProperties.Name="{Binding ModeLabel}">
+      <TextBlock Classes="icon" Text="{Binding Source=edit, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+    </ToggleButton>
+    <!-- The block under the caret rendered under the editor (F5); only while editing -->
+    <ToggleButton Classes="tool" Padding="10,8" Command="{Binding TogglePeekCommand}" IsChecked="{Binding IsPeekOpen, Mode=OneWay}"
+                  IsEnabled="{Binding ShowEditor}" ToolTip.Tip="{Binding PeekTip}" AutomationProperties.Name="{Binding PeekLabel}">
+      <TextBlock Classes="icon" Text="{Binding Source=split-horizontal, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+    </ToggleButton>
+    <!-- Who wrote each block of the document (only for the documents of a project): the preview with a coloured edge per author -->
+    <ToggleButton Classes="tool" Padding="10,8" Command="{Binding ToggleAuthorshipCommand}" IsChecked="{Binding IsAuthorshipOn, Mode=OneWay}"
+                  IsVisible="{Binding CanShowAuthorship}" ToolTip.Tip="{Binding AuthorshipTip}" AutomationProperties.Name="{Binding AuthorshipLabel}">
+      <TextBlock Classes="icon" Text="{Binding Source=user, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+    </ToggleButton>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,59 @@
+<Window CanMinimize="False" xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dv="using:Sniplake.ViewModels.Documents"
+        xmlns:e="using:Sniplake.ViewModels.Editor"
+        xmlns:conv="using:Sniplake.Converters"
+        xmlns:prev="using:Sniplake.Preview"
+        x:Class="Sniplake.Dialogs.NewItemWindow"
+        x:DataType="dv:NewItemViewModel"
+        Title="{Binding WindowTitle}"
+        Width="640" Height="520" MinWidth="420" MinHeight="320"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <!-- A new document, like the Windows app: where it goes, its title, the template and the text. -->
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="16">
+    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
+      <TextBlock Classes="icon" Text="{Binding Source=folder, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+      <TextBlock Text="{Binding DestinationText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+    </StackPanel>
+
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" Margin="0,0,0,10">
+      <TextBlock Grid.Row="0" Text="{Binding TitleLabel}" Classes="secondary" VerticalAlignment="Center" Margin="0,0,12,10" />
+      <TextBox x:Name="TitleBox" Grid.Row="0" Grid.Column="1" Margin="0,0,0,10" Text="{Binding Title, Mode=TwoWay}"
+               AutomationProperties.Name="{Binding TitleLabel}" />
+      <TextBlock Grid.Row="1" Text="{Binding KindLabel}" Classes="secondary" VerticalAlignment="Center" Margin="0,0,12,0" />
+      <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Kinds}"
+                SelectedItem="{Binding SelectedKind, Mode=TwoWay}" AutomationProperties.Name="{Binding KindLabel}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="e:KindOption">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Classes="icon" Text="{Binding Icon, Converter={x:Static conv:IconGlyphConverter.Instance}}" Foreground="{Binding Color, Converter={x:Static conv:HexColorConverter.Instance}}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+            </StackPanel>
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+    </Grid>
+
+    <Panel Grid.Row="2" Margin="0,0,0,10">
+      <TextBox Text="{Binding Content, Mode=TwoWay}" AcceptsReturn="True" AcceptsTab="True" TextWrapping="Wrap"
+               VerticalContentAlignment="Top" FontFamily="Consolas,Menlo,monospace" IsVisible="{Binding ShowContentBox}"
+               AutomationProperties.Name="{Binding ContentLabel}" />
+      <!-- A structured template: nothing to type here, the first document is made from the template -->
+      <Grid RowDefinitions="Auto,*" IsVisible="{Binding ShowStructuredMessage}">
+        <TextBlock Text="{Binding StructuredMessage}" Classes="secondary" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,6" />
+        <Border Grid.Row="1" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" CornerRadius="4" ClipToBounds="True">
+          <prev:MarkdownPreview Markdown="{Binding PreviewMarkdown}" />
+        </Border>
+      </Grid>
+    </Panel>
+
+    <Grid Grid.Row="3" ColumnDefinitions="*,Auto">
+      <TextBlock Grid.Column="0" Text="{Binding ErrorMessage}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"
+                 Foreground="{DynamicResource CautionBrush}" />
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+        <Button Content="{Binding ConfirmText}" Classes="accent" MinWidth="96" HorizontalContentAlignment="Center" IsDefault="True" Click="Ok_Click" />
+        <Button Content="{Binding CancelText}" Width="96" HorizontalContentAlignment="Center" IsCancel="True" Click="Cancel_Click" />
+      </StackPanel>
+    </Grid>
+  </Grid>
+</Window>
