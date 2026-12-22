@@ -209,7 +209,7 @@ A workspace is a **name + root folder**. You can have several (e.g. "Work" and "
 | Group | Options |
 |---|---|
 | General | language, theme, start with Windows, close to tray or exit, default document filter (open / any status), profile name |
-| Appearance | width when snapped to a screen edge (Win+←/→), drag and drop |
+| Appearance | width when snapped to a screen edge (Win+←/→), drag and drop, document look in the preview (Default, Paper, Documentation, Compact); the look of an HTML export is chosen in the export and hand-off dialogs |
 | AI integration (MCP) | tag, connect an assistant, request log, Maintenance, Actions |
 | Sharing | network sharing, link expiry |
 

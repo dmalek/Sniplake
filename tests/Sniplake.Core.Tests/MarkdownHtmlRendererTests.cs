@@ -182,4 +182,24 @@ public class MarkdownHtmlRendererTests
     {
         Assert.Equal(string.Empty, Body("").Trim());
     }
+
+    [Fact]
+    public void ExportPage_UsesTheChosenTheme_AndDefaultAddsNothing()
+    {
+        var renderer = new MarkdownHtmlRenderer();
+        var plain = renderer.RenderExportPage("t", "> q");
+        var docs = renderer.RenderExportPage("t", "> q", theme: MarkdownTheme.Docs);
+
+        Assert.DoesNotContain("#eef4ff", plain);
+        Assert.Contains("#eef4ff", docs);
+    }
+
+    [Fact]
+    public void Page_AddsDarkColoursOfTheThemeOnlyOnTheDarkPage()
+    {
+        var renderer = new MarkdownHtmlRenderer();
+
+        Assert.Contains("#1C2740", renderer.RenderPage("> q", dark: true, theme: MarkdownTheme.Docs));
+        Assert.DoesNotContain("#1C2740", renderer.RenderPage("> q", dark: false, theme: MarkdownTheme.Docs));
+    }
 }

@@ -138,13 +138,15 @@ public sealed class MarkdownHtmlRenderer
     /// and one to delete beside the piece under the pointer, and a line with a plus between two pieces; each reports a message
     /// to the host (see <see cref="BlockMessagePrefix"/>).</param>
     public string RenderPage(string markdown, bool dark = false, bool interactiveTasks = false, string? mermaidScriptUrl = null,
-        IReadOnlyList<BlockMark>? marks = null, IReadOnlyList<GhostMark>? ghosts = null, BlockEditLabels? blockEdit = null)
+        IReadOnlyList<BlockMark>? marks = null, IReadOnlyList<GhostMark>? ghosts = null, BlockEditLabels? blockEdit = null,
+        MarkdownTheme theme = MarkdownTheme.Default)
     {
         var marked = marks is { Count: > 0 };
         var editing = blockEdit is not null && !marked;
         var body = RenderBody(markdown, marks: marks, ghosts: ghosts, editableBlocks: editing);
         var hasDiagrams = mermaidScriptUrl is not null && body.Contains(MermaidMarker, StringComparison.Ordinal);
-        return "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><style>" + Css + (dark ? DarkCss + AppDarkCss : string.Empty) +
+        return "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><style>" + Css + MarkdownThemeCss.For(theme, false) +
+               (dark ? DarkCss + AppDarkCss + MarkdownThemeCss.For(theme, true) : string.Empty) +
                (marked ? AuthorshipCss : string.Empty) +
                "</style></head><body>" +
                "<div id=\"" + BlockContainerId + "\">" + (interactiveTasks ? MakeTasksInteractive(body) : body) + "</div>" + (interactiveTasks ? TaskScript : string.Empty) +
@@ -157,7 +159,7 @@ public sealed class MarkdownHtmlRenderer
     /// A page for a file that is opened outside the app (light, no host messages). When the document has a Mermaid diagram and
     /// <paramref name="mermaidScriptSource"/> is given, the script is written into the page, so the file stays self-contained.
     /// </summary>
-    public string RenderExportPage(string title, string markdown, string? mermaidScriptSource = null)
+    public string RenderExportPage(string title, string markdown, string? mermaidScriptSource = null, MarkdownTheme theme = MarkdownTheme.Default)
     {
         var body = RenderBody(markdown);
         var diagrams = mermaidScriptSource is not null && body.Contains(MermaidMarker, StringComparison.Ordinal)
@@ -166,7 +168,7 @@ public sealed class MarkdownHtmlRenderer
               "</script><script>mermaid.initialize({startOnLoad:true,securityLevel:'strict',theme:'default'});</script>"
             : string.Empty;
         return "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>" + WebUtility.HtmlEncode(title) + "</title><style>" +
-               Css + "</style></head><body>" + body + diagrams + "</body></html>";
+               Css + MarkdownThemeCss.For(theme, false) + "</style></head><body>" + body + diagrams + "</body></html>";
     }
 
     /// <summary>Prefix of the message a click on a marked block posts to the host: <c>au:&lt;version id&gt;</c>.</summary>

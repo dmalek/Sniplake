@@ -43,6 +43,10 @@ public sealed class AppSettings
 
     public AppTheme Theme { get; set; } = AppTheme.System;
 
+    /// <summary>How documents look in the preview (fonts, spacing, quotes, tables).</summary>
+    public Markdown.MarkdownTheme PreviewTheme { get; set; } = Markdown.MarkdownTheme.Default;
+
+
     /// <summary>Width of the folder tree column of the main window (device independent pixels).</summary>
     public double DocumentsTreeWidth { get; set; } = 240;
 

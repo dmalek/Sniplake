@@ -27,6 +27,25 @@ public sealed class MarkdownPreview : UserControl
     public static readonly StyledProperty<BlockEditLabels?> BlockEditProperty =
         AvaloniaProperty.Register<MarkdownPreview, BlockEditLabels?>(nameof(BlockEdit));
 
+    private static MarkdownTheme _theme;
+
+    /// <summary>How every preview looks (the setting of the user); changing it draws the open previews again.</summary>
+    public static MarkdownTheme DocumentTheme
+    {
+        get => _theme;
+        set
+        {
+            if (_theme != value)
+            {
+                _theme = value;
+                ThemeChanged?.Invoke(null, EventArgs.Empty);
+            }
+        }
+    }
+
+    private static event EventHandler? ThemeChanged;
+
+    private readonly EventHandler _onThemeChanged;
     private readonly MarkdownHtmlRenderer _renderer = new();
     private readonly NativeWebView _browser = new();
     private readonly DispatcherTimer _delay = new() { Interval = TimeSpan.FromMilliseconds(250) };
@@ -45,8 +64,29 @@ public sealed class MarkdownPreview : UserControl
         HiddenAuthorsProperty.Changed.AddClassHandler<MarkdownPreview>((preview, _) => preview.ApplyHiddenAuthors());
     }
 
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        ThemeChanged += _onThemeChanged;
+        _onThemeChanged(null, EventArgs.Empty); // it may have changed while the control was not in the window
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        ThemeChanged -= _onThemeChanged;
+        base.OnDetachedFromVisualTree(e);
+    }
+
     public MarkdownPreview()
     {
+        _onThemeChanged = (_, _) =>
+        {
+            if (_shownTheme != DocumentTheme)
+            {
+                _shown = null; // the same text looks different in another look
+                Schedule();
+            }
+        };
         Content = _browser;
         _browser.NavigationStarted += (_, e) =>
         {
@@ -244,6 +284,7 @@ public sealed class MarkdownPreview : UserControl
                      && dark == _shownDark && (blockEdit is null) != (_shownBlockEdit is null);
         _wasHidden = false;
         _shownDark = dark;
+        _shownTheme = DocumentTheme;
         _shown = key;
         _shownMarks = marks;
         _shownGhosts = ghosts;
@@ -277,7 +318,7 @@ public sealed class MarkdownPreview : UserControl
         }
 
         _scrollToRestore = scroll;
-        var page = _renderer.RenderPage(markdown, ActualThemeVariant == ThemeVariant.Dark, mermaidScriptUrl: MermaidScriptServer.ScriptUrl, marks: marks, ghosts: ghosts, blockEdit: blockEdit);
+        var page = _renderer.RenderPage(markdown, ActualThemeVariant == ThemeVariant.Dark, mermaidScriptUrl: MermaidScriptServer.ScriptUrl, marks: marks, ghosts: ghosts, blockEdit: blockEdit, theme: DocumentTheme);
         // The menu of the browser (Back, Save as, Print...) has nothing to do with a document of Sniplake.
         page = page.Replace("</body>", "<script>document.addEventListener('contextmenu',function(e){e.preventDefault();});</script></body>", StringComparison.Ordinal);
         _ownNavigations++;
@@ -285,6 +326,7 @@ public sealed class MarkdownPreview : UserControl
     }
 
     private bool _shownDark;
+    private MarkdownTheme _shownTheme;
 
     // The new text is built in a hidden box of the same width (a diagram needs a laid-out box to be drawn in), the diagrams that did not
     // change are taken from a cache of what was drawn, and only when everything is ready the text is replaced in one step ("the window

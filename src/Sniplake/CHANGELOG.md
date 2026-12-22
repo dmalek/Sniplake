@@ -7,4 +7,8 @@ New entries go under **Unreleased**; on release, rename that heading to the vers
 
 ## [Unreleased]
 
+### Added
+
+- Looks for rendered documents: Default, Paper (serif, narrow column), Documentation (tinted quotes, striped tables) and Compact. A setting in Appearance chooses the look of the preview; the export and hand-off dialogs offer the look of an HTML file (shown when HTML is chosen). Described in the user guides.
+
 ## [0.9.0] - 2026-12-22

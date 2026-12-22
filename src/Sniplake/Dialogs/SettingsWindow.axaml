@@ -105,6 +105,22 @@
                 </ComboBox>
               </Grid>
             </Border>
+            <Border Classes="card">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding PreviewThemeLabel}" />
+                  <TextBlock Classes="secondary" Text="{Binding PreviewThemeHint}" TextWrapping="Wrap" MaxWidth="320" HorizontalAlignment="Left" />
+                </StackPanel>
+                <ComboBox Grid.Column="1" Width="240" VerticalAlignment="Center" ItemsSource="{Binding MarkdownThemes}" SelectedItem="{Binding SelectedPreviewTheme, Mode=TwoWay}"
+                          AutomationProperties.Name="{Binding PreviewThemeLabel}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="sv:MarkdownThemeChoice">
+                      <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+            </Border>
           </StackPanel>
 
           <!-- AI integration -->

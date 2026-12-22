@@ -1,6 +1,7 @@
 <Window CanMinimize="False" xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dv="using:Sniplake.ViewModels.Dialogs"
+        xmlns:sv="using:Sniplake.ViewModels.Settings"
         x:Class="Sniplake.Dialogs.HandOffWindow"
         x:DataType="dv:HandOffViewModel"
         Title="{Binding Title}"
@@ -25,6 +26,14 @@
                 ToolTip.Tip="{Binding FormatLabel}" AutomationProperties.Name="{Binding FormatLabel}">
         <ComboBox.ItemTemplate>
           <DataTemplate x:DataType="dv:ExportFormatChoice">
+            <TextBlock Text="{Binding Name}" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <ComboBox HorizontalAlignment="Stretch" IsVisible="{Binding ShowTheme}" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
+                ToolTip.Tip="{Binding ThemeLabel}" AutomationProperties.Name="{Binding ThemeLabel}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="sv:MarkdownThemeChoice">
             <TextBlock Text="{Binding Name}" />
           </DataTemplate>
         </ComboBox.ItemTemplate>

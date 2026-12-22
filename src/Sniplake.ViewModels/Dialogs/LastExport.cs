@@ -8,4 +8,6 @@ internal static class LastExport
     public static string? Folder { get; set; }
 
     public static ExportFormat Format { get; set; } = ExportFormat.Markdown;
+
+    public static Core.Markdown.MarkdownTheme Theme { get; set; }
 }

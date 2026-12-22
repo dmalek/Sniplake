@@ -114,6 +114,7 @@ public sealed class DialogService : IDialogService
         if (saved)
         {
             ThemeApplier.Apply(settings.Theme); // the language is applied after a restart
+            Sniplake.Preview.MarkdownPreview.DocumentTheme = settings.PreviewTheme;
         }
 
         return saved;

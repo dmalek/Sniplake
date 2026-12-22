@@ -12,7 +12,7 @@ public sealed class DocumentExporter
     /// <exception cref="IOException">The file could not be written.</exception>
     public async Task<string> ExportAsync(string title, string markdown, ExportTarget target) =>
         target.Format == ExportFormat.Html
-            ? await MarkdownExporter.WriteTextAsync(title, _renderer.RenderExportPage(title, markdown, ReadMermaidScript()), target)
+            ? await MarkdownExporter.WriteTextAsync(title, _renderer.RenderExportPage(title, markdown, ReadMermaidScript(), target.Theme), target)
             : await MarkdownExporter.WriteTextAsync(title, markdown, target);
 
     // Mermaid.js is part of an HTML file that has diagrams, so the file works anywhere; without the script the diagrams stay as code.

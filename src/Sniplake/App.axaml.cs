@@ -26,6 +26,7 @@ public partial class App : Application
             var saved = Task.Run(() => settings.LoadAsync()).GetAwaiter().GetResult();
             Loc.Initialize(saved.Language);
             ThemeApplier.Apply(saved.Theme);
+            Sniplake.Preview.MarkdownPreview.DocumentTheme = saved.PreviewTheme;
 
             var loader = new WorkspaceLoader(settings, new RootFolderService(), AppDataLocation.DefaultWorkspaceFolder());
             var workspace = new WorkspaceContext(loader);

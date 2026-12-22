@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Sniplake.Core.Localization;
 using Sniplake.Core.Models;
 using Sniplake.Core.Storage;
+using Sniplake.ViewModels.Settings;
 
 namespace Sniplake.ViewModels.Dialogs;
 
@@ -33,6 +34,8 @@ public sealed partial class HandOffViewModel : ObservableObject
         _for = current?.For ?? string.Empty;
         _to = current?.To ?? string.Empty;
         _expectReturn = current?.ExpectReturn ?? false;
+        Themes = MarkdownThemeChoice.All();
+        _selectedTheme = Themes.FirstOrDefault(choice => choice.Value == LastExport.Theme) ?? Themes[0];
         _folder = LastExport.Folder ?? string.Empty;
         _selectedFormat = Formats.FirstOrDefault(choice => choice.Format == LastExport.Format) ?? Formats[0];
     }
@@ -83,7 +86,18 @@ public sealed partial class HandOffViewModel : ObservableObject
     private bool _exportAlso;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowTheme))]
     private ExportFormatChoice _selectedFormat;
+
+    public string ThemeLabel { get; } = Loc.T("export.theme");
+
+    public IReadOnlyList<MarkdownThemeChoice> Themes { get; }
+
+    [ObservableProperty]
+    private MarkdownThemeChoice _selectedTheme;
+
+    /// <summary>The look matters only for an HTML file.</summary>
+    public bool ShowTheme => SelectedFormat.Format == ExportFormat.Html;
 
     [ObservableProperty]
     private string _folder;
@@ -116,7 +130,8 @@ public sealed partial class HandOffViewModel : ObservableObject
 
             LastExport.Folder = Folder;
             LastExport.Format = SelectedFormat.Format;
-            export = new ExportTarget(SelectedFormat.Format, Folder);
+            LastExport.Theme = SelectedTheme.Value;
+            export = new ExportTarget(SelectedFormat.Format, Folder, ShowTheme ? SelectedTheme.Value : default);
         }
 
         return new HandOffAnswer(new HandOff(For.Trim(), To.Trim(), ExpectReturn), export);

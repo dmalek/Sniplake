@@ -11,8 +11,8 @@ public enum ExportFormat
     MarkdownFile,
 }
 
-/// <summary>Where and how a document is exported: the format and the folder the file is written to.</summary>
-public sealed record ExportTarget(ExportFormat Format, string Folder)
+/// <summary>Where and how a document is exported: the format, the folder the file is written to and, for HTML, the look of the page.</summary>
+public sealed record ExportTarget(ExportFormat Format, string Folder, Markdown.MarkdownTheme Theme = Markdown.MarkdownTheme.Default)
 {
     public string Extension => Format switch
     {

@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Sniplake.Core.Localization;
+using Sniplake.Core.Markdown;
 using Sniplake.Core.Models;
 using Sniplake.Core.Settings;
 
@@ -7,6 +8,19 @@ namespace Sniplake.ViewModels.Settings;
 
 /// <summary>One choice of the theme box.</summary>
 public sealed record ThemeChoice(AppTheme Value, string Name);
+
+/// <summary>One choice of the look of rendered documents.</summary>
+public sealed record MarkdownThemeChoice(MarkdownTheme Value, string Name)
+{
+    /// <summary>All the looks, named in the language of the interface.</summary>
+    public static IReadOnlyList<MarkdownThemeChoice> All() =>
+    [
+        new(MarkdownTheme.Default, Loc.T("settings.mdThemeDefault")),
+        new(MarkdownTheme.Paper, Loc.T("settings.mdThemePaper")),
+        new(MarkdownTheme.Docs, Loc.T("settings.mdThemeDocs")),
+        new(MarkdownTheme.Compact, Loc.T("settings.mdThemeCompact")),
+    ];
+}
 
 /// <summary>One choice of the default document filter.</summary>
 public sealed record FilterChoice(string Value, string Name);
@@ -28,6 +42,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         var settings = session.Settings;
         _selectedLanguage = Languages.First(language => language.Code == Loc.Normalize(settings.Language));
         _selectedTheme = Themes.First(theme => theme.Value == settings.Theme);
+        _selectedPreviewTheme = MarkdownThemes.First(choice => choice.Value == settings.PreviewTheme);
         _mcpTag = settings.McpDocumentTag;
         var filter = StatusFilters.Resolve(settings.DefaultStatusFilter, settings.DefaultFilterAnyStatus);
         // A single status saved by an earlier version is no longer offered: it counts as the open documents.
@@ -65,6 +80,19 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     private ThemeChoice _selectedTheme;
+
+    public string PreviewThemeLabel { get; } = Loc.T("settings.previewTheme");
+
+    public string PreviewThemeHint { get; } = Loc.T("settings.previewThemeDesc");
+
+    /// <summary>The looks of a rendered document.</summary>
+    public IReadOnlyList<MarkdownThemeChoice> MarkdownThemes { get; } = MarkdownThemeChoice.All();
+
+    [ObservableProperty]
+    private MarkdownThemeChoice _selectedPreviewTheme;
+
+    /// <summary>The look of the preview chosen in the window.</summary>
+    public MarkdownTheme PreviewTheme => SelectedPreviewTheme.Value;
 
     public string FilterLabel { get; } = Loc.T("settings.defaultFilter");
 
@@ -157,6 +185,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         settings.Language = SelectedLanguage.Code;
         settings.Theme = SelectedTheme.Value;
+        settings.PreviewTheme = SelectedPreviewTheme.Value;
         settings.McpDocumentTag = McpTag.Trim();
         settings.DefaultStatusFilter = SelectedFilter.Value;
         settings.DocumentOpenMode = SelectedOpenMode.Value;
