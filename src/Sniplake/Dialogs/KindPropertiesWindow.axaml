@@ -69,7 +69,7 @@
         <!-- Description -->
         <TextBlock Classes="sectionTitle" Text="{Binding PurposeLabel}" />
         <TextBox AcceptsReturn="True" TextWrapping="Wrap" MinHeight="96" MaxHeight="200" MaxLength="300"
-                 Text="{Binding Purpose, Mode=TwoWay}" Watermark="{Binding PurposePlaceholder}"
+                 Text="{Binding Purpose, Mode=TwoWay}" PlaceholderText="{Binding PurposePlaceholder}"
                  AutomationProperties.Name="{Binding PurposeLabel}" />
         <TextBlock Classes="secondary" Text="{Binding PurposeHint}" TextWrapping="Wrap" Margin="0,4,0,0" />
 

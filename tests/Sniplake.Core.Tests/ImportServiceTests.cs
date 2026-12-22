@@ -64,8 +64,8 @@ public class ImportServiceTests
 
         public DocumentSerializer Serializer { get; }
 
-        public Task<ProjectInfo?> ReadProjectInfoAsync(CancellationToken cancellationToken = default) =>
-            Project is null ? Task.FromResult<ProjectInfo?>(null) : ProjectInfos.GetAsync(Project, cancellationToken);
+        public async Task<ProjectInfo?> ReadProjectInfoAsync(CancellationToken cancellationToken = default) =>
+            Project is null ? null : await ProjectInfos.GetAsync(Project, cancellationToken);
 
         public string TemplateKey(string folder) =>
             Project is null ? folder : folder.Length == 0 ? Project : Project + "/" + folder;

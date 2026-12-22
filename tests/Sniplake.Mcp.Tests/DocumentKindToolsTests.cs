@@ -101,7 +101,7 @@ public class DocumentKindToolsTests
 
         var created = Parse(await create.CreateDocument("Sazetak", "## Što je napravljeno\n\nTekst", folder: "Sazetci", kind: "summary", complete: true));
         var saved = (await ProjectRepository(env).LoadAsync("CRM/" + created.GetProperty("path").GetString()!))!;
-        Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(saved.Content, "## Što je napravljeno").Count);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(saved.Content, "## Što je napravljeno"));
     }
 
     [Fact]
@@ -120,7 +120,7 @@ public class DocumentKindToolsTests
         var created = Parse(await create.CreateDocument("Plan C", body, folder: "Planovi", kind: "plan", complete: true));
 
         var saved = (await ProjectRepository(env).LoadAsync("CRM/" + created.GetProperty("path").GetString()!))!;
-        Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(saved.Content, "## Goal").Count);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(saved.Content, "## Goal"));
         Assert.Contains("- [ ] Prvi", saved.Content);
         Assert.DoesNotContain("- [ ] \n", saved.Content);
     }

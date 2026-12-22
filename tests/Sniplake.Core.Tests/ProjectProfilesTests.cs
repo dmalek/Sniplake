@@ -27,7 +27,7 @@ public class ProjectProfilesTests
     {
         var used = ProjectProfiles.All.SelectMany(p => p.Kinds).ToHashSet();
 
-        Assert.Empty(Enum.GetValues<DocumentKind>().Where(kind => !used.Contains(kind)));
+        Assert.DoesNotContain(Enum.GetValues<DocumentKind>(), kind => !used.Contains(kind));
     }
 
     [Fact]

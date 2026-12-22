@@ -36,7 +36,7 @@ Settings are kept separately in `%AppData%\Sniplake\settings.json`. Because docu
 
 ### Projects
 
-A project is a **first-level folder in `projects/`**. Right-click *Projects* in the tree to create one, and right-click a project for its properties, focus, maintenance and more. Every project has a **dashboard**: click the project in the tree.
+A project is a **first-level folder in `projects/`**. Right-click *Projects* in the tree to create one, and right-click a project for its properties, focus, maintenance and more.
 
 A project can also live **outside the workspace**: use *Add existing folder…* above the tree and choose a folder that already holds documents. It becomes a project under its own name and stays where it is (nothing is copied), and the AI tools see it like any other project. *Remove from workspace* in its menu only removes it from Sniplake; the folder and documents stay. Such a project cannot be renamed or deleted from Sniplake, and the list lives in the workspace file (`.sniplake-workspace.json`), so it moves with the workspace. A project can also be **switched off** from its menu: it stays listed by name, but nothing of it is loaded and the AI tools do not see it.
 
@@ -70,16 +70,12 @@ Every document has a status that describes **the state of its text**, not the wo
 - **Only you change statuses**, in the drop-down next to the title in the editor, in any direction and at any time. The one automatic change is Draft → Editing when an AI agent changes the text of a Draft.
 - A plan whose steps are being carried out, or whose checkboxes are ticked, does not change status. Done means the *text* is finished.
 - **Out**: the *Hand off…* dialog records the purpose, where it went and whether you expect it back (all optional). *Edit…* under the title changes them. The tree has an **Out** node, grouped by purpose.
-- Each project can switch **Draft, Out and Obsolete** off (properties dialog); Editing and Done are always used. Switched-off statuses disappear from lists, filters and the dashboard.
+- Each project can switch **Draft, Out and Obsolete** off (properties dialog); Editing and Done are always used. Switched-off statuses disappear from lists, and filters.
 - **Closed documents** (Obsolete, and Out without an expected return) are left out of normal searches and shown faded in lists. An Out document expected back stays visible. A document unchanged for 30 days is flagged as stale.
-
-### Dashboard
-
-Clicking a project shows its dashboard: a card per document type (and per hand-off purpose) with the number of documents. Pick a card and its documents appear as columns by status; click a document to open it. Inside a folder, a **status strip** shows how many documents have each status; click one to filter the list (the pin in the dashboard header keeps the strip always visible).
 
 ### Folders
 
-The tree of a project shows plain folders: create them, nest them to any depth, rename, move and delete them freely. The document's type is stored in the document itself (the `_kind` field) and shown as a pill in lists, on the dashboard and in search. A document without that field has no type. A folder never gives a type, so moving or renaming a folder never changes the type of its documents.
+The tree of a project shows plain folders: create them, nest them to any depth, rename, move and delete them freely. The document's type is stored in the document itself (the `_kind` field) and shown as a pill in lists and in search. A document without that field has no type. A folder never gives a type, so moving or renaming a folder never changes the type of its documents.
 
 ### From idea to plan: an example
 
@@ -234,7 +230,7 @@ Logs open from the tray. Document contents are never logged.
 | I want to… | Do this |
 |---|---|
 | start a new document | folder of a project → *New…* / Ctrl+N |
-| see what is in progress | project dashboard, or the status filter |
+| see what is in progress | the status filter |
 | change status | drop-down next to the title |
 | hand a document off | status → Out → *Hand off…* |
 | let an AI agent work on it | enable MCP for the workspace, *Copy configuration* |

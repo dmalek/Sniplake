@@ -36,7 +36,7 @@ Postavke su zasebno u `%AppData%\Sniplake\settings.json`. Budući da su dokument
 
 ### Projekti
 
-Projekt je **mapa prve razine u `projects/`**. Desni klik na *Projects* u stablu stvara novi, a desni klik na projekt daje svojstva, fokus, održavanje i ostalo. Svaki projekt ima **dashboard**: klikni projekt u stablu.
+Projekt je **mapa prve razine u `projects/`**. Desni klik na *Projects* u stablu stvara novi, a desni klik na projekt daje svojstva, fokus, održavanje i ostalo.
 
 Projekt može biti i **izvan radnog prostora**: iznad stabla odaberi *Dodaj postojeću mapu…* i mapu koja već sadrži dokumente. Postaje projekt pod svojim imenom i ostaje gdje jest (ništa se ne kopira), a AI alati ga vide kao i svaki drugi projekt. *Ukloni iz radnog prostora* u njegovu izborniku samo ga uklanja iz Sniplakea; mapa i dokumenti ostaju. Takav se projekt iz Sniplakea ne može preimenovati ni obrisati, a popis je u datoteci radnog prostora (`.sniplake-workspace.json`), pa putuje s njim. Projekt se iz izbornika može i **isključiti**: ostaje na popisu pod imenom, ali se ništa iz njega ne učitava i AI alati ga ne vide.
 
@@ -70,16 +70,12 @@ Svaki dokument ima status koji opisuje **stanje njegova teksta**, a ne posao koj
 - **Statuse mijenjaš samo ti**, u padajućem izborniku uz naslov u editoru, u bilo kojem smjeru i bilo kada. Jedina automatska promjena je Draft → Editing kad AI agent izmijeni tekst Drafta.
 - Plan čiji se koraci izvode ili čije su kvačice označene ne mijenja status. Done znači da je *tekst* dovršen.
 - **Out**: dialog *Hand off…* bilježi svrhu, kamo je otišao i očekuješ li povrat (sve neobavezno). *Edit…* ispod naslova ih mijenja. U stablu postoji čvor **Out**, grupiran po svrsi.
-- Svaki projekt može isključiti **Draft, Out i Obsolete** (dialog svojstava); Editing i Done uvijek postoje. Isključeni statusi nestaju iz popisa, filtera i dashboarda.
+- Svaki projekt može isključiti **Draft, Out i Obsolete** (dialog svojstava); Editing i Done uvijek postoje. Isključeni statusi nestaju iz popisa, i filtera.
 - **Zatvoreni dokumenti** (Obsolete i Out bez očekivanog povrata) izvan su zadane pretrage i blijedi su u popisima. Out dokument koji se očekuje natrag ostaje vidljiv. Dokument bez izmjene 30 dana označen je kao zastario.
-
-### Dashboard
-
-Klik na projekt prikazuje dashboard: kartica po vrsti dokumenta (i po svrsi predaje) s brojem dokumenata. Odaberi karticu i njezini dokumenti se prikažu kao stupci po statusu; klik otvara dokument. Unutar mape **traka statusa** pokazuje koliko dokumenata ima koji status; klik filtrira popis (pin u zaglavlju dashboarda drži traku stalno vidljivom).
 
 ### Mape
 
-Stablo projekta prikazuje obične mape: stvaraj ih, ugniježdi do bilo koje dubine, preimenuj, premještaj i briši slobodno. Vrsta dokumenta zapisana je u samom dokumentu (polje `_kind`) i prikazuje se kao pilula u popisima, na dashboardu i u pretrazi. Dokument bez tog polja nema vrstu. Mapa nikad ne određuje vrstu, pa premještanje ili preimenovanje mape ne mijenja vrstu njezinih dokumenata.
+Stablo projekta prikazuje obične mape: stvaraj ih, ugniježdi do bilo koje dubine, preimenuj, premještaj i briši slobodno. Vrsta dokumenta zapisana je u samom dokumentu (polje `_kind`) i prikazuje se kao pilula u popisima i u pretrazi. Dokument bez tog polja nema vrstu. Mapa nikad ne određuje vrstu, pa premještanje ili preimenovanje mape ne mijenja vrstu njezinih dokumenata.
 
 ### Od ideje do plana: primjer
 
@@ -234,7 +230,7 @@ Dnevnici se otvaraju iz traya. Sadržaj dokumenata nikad se ne logira.
 | Želim… | Napravi |
 |---|---|
 | novi dokument | mapa projekta → *New…* / Ctrl+N |
-| vidjeti što je u tijeku | dashboard projekta ili filter statusa |
+| vidjeti što je u tijeku | filter statusa |
 | promijeniti status | padajući izbornik uz naslov |
 | predati dokument dalje | status → Out → *Hand off…* |
 | da AI agent radi na dokumentima | uključi MCP za workspace, *Copy configuration* |

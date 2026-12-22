@@ -87,7 +87,7 @@
             <Flyout Placement="BottomEdgeAlignedLeft" Opening="OnTagsFlyoutOpening">
               <StackPanel MinWidth="230" Spacing="6">
                 <TextBlock Classes="sectionTitle" Text="{Binding TagsLabel}" />
-                <TextBox Text="{Binding NewTagText, Mode=TwoWay}" Watermark="{Binding AddTagLabel}" ToolTip.Tip="{Binding AddTagTip}">
+                <TextBox Text="{Binding NewTagText, Mode=TwoWay}" PlaceholderText="{Binding AddTagLabel}" ToolTip.Tip="{Binding AddTagTip}">
                   <TextBox.KeyBindings>
                     <KeyBinding Gesture="Enter" Command="{Binding AddTagCommand}" />
                   </TextBox.KeyBindings>

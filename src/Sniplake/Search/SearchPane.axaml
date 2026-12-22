@@ -25,7 +25,7 @@
         <TextBlock Text="{Binding TitleLabel}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,12" />
 
         <TextBlock Classes="hint" Text="{Binding TextLabel}" Margin="0,0,0,4" />
-        <TextBox x:Name="QueryBox" Text="{Binding QueryText, Mode=TwoWay}" Watermark="{Binding TextPlaceholder}"
+        <TextBox x:Name="QueryBox" Text="{Binding QueryText, Mode=TwoWay}" PlaceholderText="{Binding TextPlaceholder}"
                  AutomationProperties.Name="{Binding TextLabel}" />
         <TextBlock Classes="hint" Text="{Binding SyntaxHint}" Margin="0,4,0,0" />
 
