@@ -173,6 +173,9 @@ public sealed partial class FolderNode : ObservableObject
         ? $"{Title} ({Loc.T("tree.projectOff")})"
         : Title;
 
+    /// <summary>A project or a folder of a project is a real folder that the file manager can show.</summary>
+    public bool CanShowInExplorer => Kind is FolderNodeKind.Project or FolderNodeKind.Folder;
+
     /// <summary>The properties dialog is for the folders inside a project.</summary>
     public bool CanEditProperties => Kind == FolderNodeKind.Folder;
 

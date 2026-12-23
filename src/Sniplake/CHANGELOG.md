@@ -9,6 +9,7 @@ New entries go under **Unreleased**; on release, rename that heading to the vers
 
 ### Added
 
+- The context menu of a project and of a folder inside a project has a new **Show in File Explorer** entry that opens the folder in the file manager (also for projects from elsewhere).
 - The default editor mode in Settings has a new choice, **Edit blocks (inline)**: every document opens in the preview with editing by blocks on.
 - While a document is being edited and has unsaved changes, an info bar at the top of the editor says the document was modified and has **Save** and **Cancel** (discards the changes) buttons. It is also shown while editing by blocks.
 

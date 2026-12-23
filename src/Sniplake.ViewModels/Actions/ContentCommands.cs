@@ -85,6 +85,22 @@ public sealed partial class ContentCommands : ObservableObject
         return Path.Combine(session.Paths.Locations.FolderOf(project), rest);
     }
 
+    /// <summary>Opens the selected project's or folder's own folder in the file manager.</summary>
+    [RelayCommand]
+    private async Task ShowFolderInExplorer()
+    {
+        if (Launcher is null || _tree.SelectedNode is not { CanShowInExplorer: true } node || _workspace.Current is not { } session)
+        {
+            return;
+        }
+
+        var folder = FileOf(session, node.Path);
+        if (!Directory.Exists(folder) || !Launcher.Open(folder))
+        {
+            await _dialogs.ShowErrorAsync(Loc.T("menu.openExternalFailed"));
+        }
+    }
+
     private async Task LaunchAsync(Func<string, bool>? launch)
     {
         if (launch is null || _list.SelectedItem is not { IsBin: false } item || _workspace.Current is not { } session)

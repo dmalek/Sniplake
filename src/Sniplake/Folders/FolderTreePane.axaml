@@ -101,6 +101,7 @@
           <MenuItem Header="{Binding DisableProjectLabel}" Command="{Binding Commands.ToggleProjectEnabledCommand}" IsVisible="{Binding SelectedNode.ShowDisable}" IsEnabled="{Binding SelectedNode.CanDisable}" mi:MenuIcon.Name="archive" />
           <MenuItem Header="{Binding EnableProjectLabel}" Command="{Binding Commands.ToggleProjectEnabledCommand}" IsVisible="{Binding SelectedNode.ShowEnable}" mi:MenuIcon.Name="checkmark" />
           <MenuItem Header="{Binding RemoveFromWorkspaceLabel}" Command="{Binding Commands.RemoveFromWorkspaceCommand}" IsVisible="{Binding SelectedNode.ShowRemoveFromWorkspace}" mi:MenuIcon.Name="dismiss" />
+          <MenuItem Header="{Binding Commands.ShowInExplorerLabel}" Command="{Binding Commands.ShowFolderInExplorerCommand}" IsVisible="{Binding SelectedNode.CanShowInExplorer}" mi:MenuIcon.Name="folder-open" />
           <Separator IsVisible="{Binding SelectedNode.IsProject}" />
           <MenuItem Header="{Binding ProjectPropertiesLabel}" Command="{Binding Commands.ProjectPropertiesCommand}" IsVisible="{Binding SelectedNode.IsProject}" mi:MenuIcon.Name="settings" />
           <Separator IsVisible="{Binding SelectedNode.CanEditProperties}" />
