@@ -531,6 +531,7 @@
   "placeholder.title": "Unesi vrijednosti",
   "settings.modeNotSet": "Bez zadanog (pamti zadnji)",
   "settings.modeEdit": "Uređivanje",
+  "settings.modeBlockEdit": "Uređivanje blokova (u pregledu)",
   "settings.modePreview": "Pregled",
   "settings.themeSystem": "Prema Windowsima",
   "settings.themeLight": "Svijetla",

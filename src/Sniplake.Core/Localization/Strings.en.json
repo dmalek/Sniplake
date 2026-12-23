@@ -531,6 +531,7 @@
   "placeholder.title": "Fill in values",
   "settings.modeNotSet": "No default (remember the last)",
   "settings.modeEdit": "Edit",
+  "settings.modeBlockEdit": "Edit blocks (inline)",
   "settings.modePreview": "Preview",
   "settings.themeSystem": "Follow Windows",
   "settings.themeLight": "Light",

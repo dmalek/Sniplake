@@ -118,6 +118,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         new(DocumentOpenMode.NotSet, Loc.T("settings.modeNotSet")),
         new(DocumentOpenMode.Edit, Loc.T("settings.modeEdit")),
         new(DocumentOpenMode.Preview, Loc.T("settings.modePreview")),
+        new(DocumentOpenMode.BlockEdit, Loc.T("settings.modeBlockEdit")),
     ];
 
     [ObservableProperty]

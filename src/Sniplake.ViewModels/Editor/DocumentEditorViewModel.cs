@@ -831,9 +831,20 @@ public sealed partial class DocumentEditorViewModel : MarkdownEditingViewModel, 
         IsPreviewMode = session.Settings.DocumentOpenMode switch
         {
             DocumentOpenMode.Edit => false,
-            DocumentOpenMode.Preview => true,
+            DocumentOpenMode.Preview or DocumentOpenMode.BlockEdit => true,
             _ => IsPreviewMode,
         };
+        switch (session.Settings.DocumentOpenMode)
+        {
+            case DocumentOpenMode.Preview:
+                IsBlockEditOn = false;
+                break;
+            case DocumentOpenMode.BlockEdit:
+                IsAuthorshipOn = false; // both put their marks on the same blocks
+                IsBlockEditOn = true;
+                break;
+        }
+
         IsPeekOpen = false; // another document: the block preview goes away
         PeekMarkdown = string.Empty;
         Message = string.Empty;
