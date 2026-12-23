@@ -1,0 +1,22 @@
+<Window CanMinimize="False" xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Sniplake.Dialogs.AiConfigWindow"
+        Icon="/Assets/sniplake.ico"
+        Background="{DynamicResource WindowBackgroundBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
+        Width="720" Height="420" MinWidth="560" MinHeight="320"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <Grid RowDefinitions="Auto,*,Auto" ColumnDefinitions="180,*" Margin="16">
+    <TextBlock x:Name="HintText" Grid.ColumnSpan="2" TextWrapping="Wrap" Margin="0,0,0,12" />
+    <ListBox x:Name="ToolList" Grid.Row="1" Margin="0,0,12,0" SelectionChanged="ToolList_SelectionChanged" />
+    <DockPanel Grid.Row="1" Grid.Column="1">
+      <TextBlock x:Name="FileText" DockPanel.Dock="Top" Classes="secondary" Margin="0,0,0,6" TextWrapping="Wrap" />
+      <TextBox x:Name="ConfigBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+               FontFamily="Consolas,Menlo,monospace" />
+    </DockPanel>
+    <DockPanel Grid.Row="2" Grid.ColumnSpan="2" LastChildFill="False" Margin="0,12,0,0">
+      <Button x:Name="CopyButton" DockPanel.Dock="Left" Classes="accent" MinWidth="96" HorizontalContentAlignment="Center" Click="Copy_Click" />
+      <Button x:Name="CloseButton" DockPanel.Dock="Right" MinWidth="96" HorizontalContentAlignment="Center"
+              IsCancel="True" Click="Close_Click" />
+    </DockPanel>
+  </Grid>
+</Window>

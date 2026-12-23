@@ -120,6 +120,8 @@ public partial class MainWindow : Window
 
     private async void OnAboutClick(object? sender, RoutedEventArgs e) => await new Dialogs.AboutWindow().ShowDialog(this);
 
+    private async void OnAiConfigClick(object? sender, RoutedEventArgs e) => await new Dialogs.AiConfigWindow().ShowDialog(this);
+
     private void OnExitClick(object? sender, RoutedEventArgs e) => Close();
 
     // A choice in the focus menu closes it.

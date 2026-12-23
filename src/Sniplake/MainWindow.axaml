@@ -129,6 +129,12 @@
             <TextBlock Classes="icon" FontSize="14" Text="{Binding Source=open, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
           </MenuItem.Icon>
         </MenuItem>
+        <Separator />
+        <MenuItem Header="{Binding AiConfigLabel}" Click="OnAiConfigClick">
+          <MenuItem.Icon>
+            <TextBlock Classes="icon" FontSize="14" Text="{Binding Source=settings, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+          </MenuItem.Icon>
+        </MenuItem>
       </MenuItem>
       <MenuItem Header="{Binding HelpMenuTitle}">
         <MenuItem Header="{Binding AboutLabel}" Click="OnAboutClick" />

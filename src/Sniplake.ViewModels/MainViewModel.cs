@@ -87,6 +87,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string ToolsMenuTitle { get; } = Loc.T("menu.tools");
 
+    public string AiConfigLabel { get; } = Loc.T("menu.aiConfig");
+
     public string AiLogLabel { get; } = Loc.T("tray.logs.mcp");
 
     [RelayCommand]
