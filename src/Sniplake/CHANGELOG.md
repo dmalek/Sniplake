@@ -7,6 +7,10 @@ New entries go under **Unreleased**; on release, rename that heading to the vers
 
 ## [Unreleased]
 
+### Added
+
+- While a document is being edited and has unsaved changes, an info bar at the top of the editor says the document was modified and has **Save** and **Cancel** (discards the changes) buttons. It is also shown while editing by blocks.
+
 ### Fixed
 
 - Changes made outside Sniplake (a new folder or document, or text changed by an AI tool) now show up on their own: the folder tree, the document list, the open document and its history are refreshed. Unsaved text in the editor is never replaced.

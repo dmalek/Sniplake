@@ -985,6 +985,7 @@
   "editor.selectDocument": "Odaberite dokument da ga otvorite.",
   "editor.unsaved": "Nespremljene promjene",
   "editor.saved": "Spremljeno",
+  "editor.unsavedBanner": "Dokument je izmijenjen, a izmjene još nisu spremljene.",
   "editor.preview": "Pregled",
   "editor.save": "Spremi",
   "editor.conflict": "Datoteka je promijenjena izvan Sniplakea nakon otvaranja. Vaše promjene nisu spremljene.",

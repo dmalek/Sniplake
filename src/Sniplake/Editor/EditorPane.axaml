@@ -169,6 +169,16 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
 
+      <!-- Info bar: the text was modified in the editor and is not saved yet -->
+      <Grid Margin="12,0,12,6" IsVisible="{Binding ShowUnsavedBanner}">
+        <Border CornerRadius="{DynamicResource ControlCornerRadius}" Opacity="0.18" Background="{DynamicResource AccentBrush}" />
+        <DockPanel Margin="12,6">
+          <Button DockPanel.Dock="Right" Content="{Binding CancelLabel}" Command="{Binding DiscardChangesCommand}" Padding="8,3" Margin="8,0,0,0" />
+          <Button DockPanel.Dock="Right" Content="{Binding SaveLabel}" Command="{Binding SaveCommand}" Padding="8,3" Margin="8,0,0,0" />
+          <TextBlock Text="{Binding UnsavedBannerText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </DockPanel>
+      </Grid>
+
       <!-- A problem with the last save while a document is open -->
       <Border Margin="12,0,12,4" Padding="8,6" CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource DangerTintBrush}"
               IsVisible="{Binding ShowsProblem}">

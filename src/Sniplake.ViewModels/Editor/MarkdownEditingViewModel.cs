@@ -29,7 +29,7 @@ public abstract partial class MarkdownEditingViewModel : ObservableObject
 
     /// <summary>The full preview (Ctrl+E): the rendered text takes the place of the editor.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowEditor), nameof(ShowPreview), nameof(ShowPeek))]
+    [NotifyPropertyChangedFor(nameof(ShowEditor), nameof(ShowPreview), nameof(ShowPeek), nameof(ShowUnsavedBanner))]
     private bool _isPreviewMode;
 
     partial void OnIsPreviewModeChanged(bool value)
@@ -49,7 +49,7 @@ public abstract partial class MarkdownEditingViewModel : ObservableObject
 
     /// <summary>Something is open in the editor (a document, a template, an action).</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowEditor), nameof(ShowPreview), nameof(ShowPeek), nameof(IsDirty))]
+    [NotifyPropertyChangedFor(nameof(ShowEditor), nameof(ShowPreview), nameof(ShowPeek), nameof(IsDirty), nameof(ShowUnsavedBanner))]
     private bool _hasDocument;
 
     partial void OnHasDocumentChanged(bool value)
@@ -72,7 +72,7 @@ public abstract partial class MarkdownEditingViewModel : ObservableObject
 
     /// <summary>The text in the editor; the view keeps it in step with the text box.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsDirty))]
+    [NotifyPropertyChangedFor(nameof(IsDirty), nameof(ShowUnsavedBanner))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     private string _text = string.Empty;
 
@@ -90,6 +90,17 @@ public abstract partial class MarkdownEditingViewModel : ObservableObject
     public bool ShowPeek => ShowEditor && IsPeekOpen;
 
     public bool IsDirty => HasDocument && !string.Equals(Text, SavedText, StringComparison.Ordinal);
+
+    /// <summary>The info bar over the editor: the text was changed and not saved yet (while editing, in the editor or by blocks; not in the plain preview).</summary>
+    public bool ShowUnsavedBanner => IsDirty && (ShowEditor || ShowBlockEdit);
+
+    public string CancelLabel { get; } = Loc.T("common.cancel");
+
+    /// <summary>Throws the unsaved changes away: the saved text comes back.</summary>
+    [RelayCommand]
+    private void DiscardChanges() => ReplaceText(SavedText);
+
+    public string UnsavedBannerText { get; } = Loc.T("editor.unsavedBanner");
 
     /// <summary>Called when the mode, the text or whether something is open changed, for what a subclass shows from them.</summary>
     protected virtual void OnEditingStateChanged()
@@ -187,6 +198,7 @@ public abstract partial class MarkdownEditingViewModel : ObservableObject
         OnPropertyChanged(nameof(ShowAuthorship));
         OnPropertyChanged(nameof(ShowAuthorshipLegend));
         OnPropertyChanged(nameof(ShowAuthorshipNote));
+        OnPropertyChanged(nameof(ShowUnsavedBanner));
     }
 
     [RelayCommand]
@@ -233,6 +245,7 @@ public abstract partial class MarkdownEditingViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(ShowBlockEdit));
         OnPropertyChanged(nameof(BlockEditLabels));
+        OnPropertyChanged(nameof(ShowUnsavedBanner));
     }
 
     [RelayCommand]

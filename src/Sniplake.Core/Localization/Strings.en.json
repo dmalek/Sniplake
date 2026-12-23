@@ -985,6 +985,7 @@
   "editor.selectDocument": "Select a document to open it.",
   "editor.unsaved": "Unsaved changes",
   "editor.saved": "Saved",
+  "editor.unsavedBanner": "The document has been modified and the changes are not saved yet.",
   "editor.preview": "Preview",
   "editor.save": "Save",
   "editor.conflict": "The file was changed outside Sniplake after it was opened. Your changes were not saved.",
