@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Sniplake.Core.Localization;
@@ -84,9 +84,43 @@ public sealed partial class DocumentEditorViewModel : MarkdownEditingViewModel, 
         _dialogs = dialogs;
         _message = Loc.T("editor.selectDocument");
         _workspace.DocumentSaved += OnDocumentSaved;
+        _workspace.ExternalChange += OnExternalChange;
     }
 
-    public void Dispose() => _workspace.DocumentSaved -= OnDocumentSaved;
+    public void Dispose()
+    {
+        _workspace.DocumentSaved -= OnDocumentSaved;
+        _workspace.ExternalChange -= OnExternalChange;
+    }
+
+    /// <summary>
+    /// Another program changed files: when the open document differs from what is on disk now (our own saves show up here too and
+    /// are skipped), it is read again; unsaved text of this editor is never replaced.
+    /// </summary>
+    private async void OnExternalChange(object? sender, ExternalChangeEventArgs e)
+    {
+        if (IsDirty || !HasDocument || _document?.RelativePath is not { } path || !e.Affects(path)
+            || _workspace.Current is not { } session)
+        {
+            return;
+        }
+
+        try
+        {
+            var onDisk = await session.ProjectDocuments.LoadAsync(path);
+            if (onDisk is null || IsDirty || !string.Equals(_document?.RelativePath, path, StringComparison.OrdinalIgnoreCase)
+                || onDisk.FileLastWriteUtc == _document.FileLastWriteUtc && onDisk.Content == _document.Content)
+            {
+                return;
+            }
+
+            await OpenPathAsync(path, reload: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or DocumentFormatException)
+        {
+            // the file is being written or gone: the next change event tries again
+        }
+    }
 
     /// <summary>The same document was saved in another editor (e.g. an editor window): this one reads it again, unless it has unsaved text of its own.</summary>
     private void OnDocumentSaved(object? sender, DocumentSavedEventArgs e)

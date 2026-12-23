@@ -12,7 +12,7 @@ public sealed class DocumentsWatcher : IDisposable
     private static readonly TimeSpan DefaultDebounce = TimeSpan.FromMilliseconds(300);
 
     private readonly RootFolderPaths _paths;
-    private readonly DocumentIndex _index;
+    private readonly DocumentIndex? _index;
     private readonly IAppLogger _logger;
     private readonly TimeSpan _debounce;
     private readonly object _lock = new();
@@ -25,13 +25,19 @@ public sealed class DocumentsWatcher : IDisposable
     private bool _disposed;
 
     public DocumentsWatcher(
-        RootFolderPaths paths, DocumentIndex index, TimeSpan? debounce = null, IAppLogger? logger = null)
+        RootFolderPaths paths, DocumentIndex? index, TimeSpan? debounce = null, IAppLogger? logger = null)
     {
         _paths = paths;
         _index = index;
         _logger = logger ?? NullAppLogger.Instance;
         _debounce = debounce ?? DefaultDebounce;
     }
+
+    /// <summary>
+    /// Raised (on a timer thread) after a batch of changes was applied: whether everything has to be read again (a folder changed)
+    /// and which documents changed (paths relative to the projects folder). Lets a UI follow what other programs did.
+    /// </summary>
+    public event Action<bool, IReadOnlyList<string>>? ChangesProcessed;
 
     /// <summary>The folders to watch: <c>projects/</c> and the folders of the projects that are elsewhere (their paths start with the project's name).</summary>
     private List<(string Folder, string Prefix)> WatchedFolders()
@@ -135,23 +141,28 @@ public sealed class DocumentsWatcher : IDisposable
                 _pendingDocuments.Clear();
             }
 
-            if (fullReload)
+            if (_index is not null)
             {
-                await _index.ReloadAsync();
-            }
-            else
-            {
-                foreach (var document in documents)
+                if (fullReload)
                 {
-                    await _index.RefreshAsync(document);
+                    await _index.ReloadAsync();
+                }
+                else
+                {
+                    foreach (var document in documents)
+                    {
+                        await _index.RefreshAsync(document);
+                    }
                 }
             }
+
+            ChangesProcessed?.Invoke(fullReload, documents);
         }
         catch (Exception ex)
         {
             // This runs on a timer thread where an unhandled exception would end the whole app.
             // A failed refresh only leaves the index stale until the next change.
-            _logger.Error("Refreshing the documents index after a file change failed.", ex);
+            _logger.Error("Handling a file change failed.", ex);
         }
         finally
         {

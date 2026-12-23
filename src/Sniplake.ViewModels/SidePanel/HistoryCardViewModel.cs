@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -51,6 +51,13 @@ public sealed partial class HistoryCardViewModel : SideCardViewModel
             if (e.PropertyName == nameof(DocumentEditorViewModel.OpenedDocument))
             {
                 _ = RefreshAsync();
+            }
+        };
+        _workspace.ExternalChange += (_, e) =>
+        {
+            if (e.Affects(_editor.OpenedDocument?.RelativePath))
+            {
+                _ = RefreshAsync(); // another program saved a version of the open document
             }
         };
         _ = RefreshAsync();

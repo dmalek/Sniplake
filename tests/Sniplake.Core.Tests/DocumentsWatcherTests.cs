@@ -126,4 +126,18 @@ public class DocumentsWatcherTests : IDisposable
 
         watcher.Start(); // must not throw
     }
+
+    [Fact]
+    public async Task ChangesProcessed_ReportsChangedDocumentsAndFolders()
+    {
+        var reports = new List<(bool Full, string[] Documents)>();
+        _watcher.ChangesProcessed += (full, documents) => { lock (reports) { reports.Add((full, documents.ToArray())); } };
+        _watcher.Start();
+
+        await File.WriteAllTextAsync(DocumentPath("b.md"), "---\n_title: B\n---\nbody");
+        Assert.True(await WaitUntil(() => { lock (reports) { return reports.Any(r => !r.Full && r.Documents.Contains("b.md")); } }));
+
+        Directory.CreateDirectory(DocumentPath("nova"));
+        Assert.True(await WaitUntil(() => { lock (reports) { return reports.Any(r => r.Full); } }));
+    }
 }

@@ -7,6 +7,10 @@ New entries go under **Unreleased**; on release, rename that heading to the vers
 
 ## [Unreleased]
 
+### Fixed
+
+- Changes made outside Sniplake (a new folder or document, or text changed by an AI tool) now show up on their own: the folder tree, the document list, the open document and its history are refreshed. Unsaved text in the editor is never replaced.
+
 ## [0.9.0] - 2026-12-23
 
 ### Added

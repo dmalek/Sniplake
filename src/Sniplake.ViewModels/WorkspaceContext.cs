@@ -1,3 +1,5 @@
+using Sniplake.Core.Search;
+
 namespace Sniplake.ViewModels;
 
 /// <summary>
@@ -7,6 +9,8 @@ namespace Sniplake.ViewModels;
 public sealed class WorkspaceContext
 {
     private readonly WorkspaceLoader _loader;
+    private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
+    private DocumentsWatcher? _watcher;
 
     public WorkspaceContext(WorkspaceLoader loader) => _loader = loader;
 
@@ -30,6 +34,41 @@ public sealed class WorkspaceContext
 
     public void NotifyDocumentSaved(object source, string path) => DocumentSaved?.Invoke(this, new DocumentSavedEventArgs(source, path));
 
+    /// <summary>
+    /// Raised (on the UI thread) when another program (an AI tool, a file sync, another editor) changed the files of the projects:
+    /// the paths of the changed documents (relative to the projects folder), or null when a folder changed and any document may be affected.
+    /// </summary>
+    public event EventHandler<ExternalChangeEventArgs>? ExternalChange;
+
+    private void WatchFiles(WorkspaceSession session)
+    {
+        _watcher?.Dispose();
+        _watcher = new DocumentsWatcher(session.Paths, null);
+        _watcher.ChangesProcessed += (fullReload, documents) => RunOnUi(() =>
+        {
+            if (!ReferenceEquals(Current, session))
+            {
+                return; // another workspace was loaded meanwhile
+            }
+
+            ExternalChange?.Invoke(this, new ExternalChangeEventArgs(fullReload ? null : documents));
+            NotifyDocumentsChanged(); // the tree and the list
+        });
+        _watcher.Start();
+    }
+
+    private void RunOnUi(Action action)
+    {
+        if (_ui is null)
+        {
+            action();
+        }
+        else
+        {
+            _ui.Post(_ => action(), null);
+        }
+    }
+
     public async Task<WorkspaceLoadResult> LoadAsync(CancellationToken cancellationToken = default)
     {
         var result = await _loader.LoadAsync(cancellationToken);
@@ -37,6 +76,7 @@ public sealed class WorkspaceContext
         if (result.Session is not null)
         {
             Current = result.Session;
+            WatchFiles(result.Session);
         }
 
         Changed?.Invoke(this, EventArgs.Empty);
