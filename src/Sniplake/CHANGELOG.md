@@ -7,6 +7,8 @@ New entries go under **Unreleased**; on release, rename that heading to the vers
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-23
+
 ### Added
 
 - Tools → **AI tool configuration…**: a dialog with the AI tools (Claude Desktop, Claude Code, VS Code) on the left and the ready-made MCP connection text for the chosen tool on the right (with the file it belongs in), and a **Copy** button.
@@ -20,5 +22,3 @@ New entries go under **Unreleased**; on release, rename that heading to the vers
 - The properties of a folder and of a document type no longer have a box for typing a colour: the colour is chosen from the palette.
 - The box for editing or adding a block in the inline editor now fits the block: a heading or rule is a single line (Enter accepts), a list or task item is a wide, low box where Enter starts the next item with the marker already written (`- `, `- [ ] `, the next number; Enter on an empty item ends the list), and a table gets a box as wide and tall as its rows, where Enter adds an empty row with the same number of cells under the current one. Ctrl+Enter always accepts.
 - MCP: `get_template` without a folder now works without a project in focus, as templates belong to the workspace: a named template is read as it is, otherwise the template of the kind (or the default one) is returned. With a folder, a focused project is still required.
-
-## [0.9.0] - 2026-12-22
