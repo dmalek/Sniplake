@@ -9,6 +9,7 @@ New entries go under **Unreleased**; on release, rename that heading to the vers
 
 ### Added
 
+- The menu for adding a new block in the inline editor ("+" between two pieces of a document) now shows an icon for each block type (paragraph, headings, lists, task, quote, code, Mermaid, table, rule).
 - Folder properties: the context menu of a folder inside a project has a new **Properties…** entry (a dialog like the document type properties) where you set a description (shown as a tip in the tree) and the colour of the folder icon. They are kept in the project's `.sniplake-project.json` (under `folders`, so the folders themselves stay clean, also in projects from elsewhere) and follow the folder when it is renamed, moved or deleted; the folder on disk is not renamed.
 - Looks for rendered documents: Default, Paper (serif, narrow column), Documentation (tinted quotes, striped tables) and Compact. A setting in Appearance chooses the look of the preview; the export and hand-off dialogs offer the look of an HTML file (shown when HTML is chosen). Described in the user guides.
 

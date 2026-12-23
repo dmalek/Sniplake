@@ -86,6 +86,18 @@ public sealed class IconGlyphConverter : IValueConverter
         ["clipboard-task"] = 0xE362, // ClipboardTaskListLtr24
         ["gavel"] = 0xE697,       // Gavel24
         ["people"] = 0xF5A9,      // People24
+        // block kinds of the "+" menu (MarkdownBlockTemplates.IconName)
+        ["text-paragraph"] = 0xF7A0,   // TextAlignLeft24
+        ["text-header-1"] = 0xED1F,    // TextHeader124
+        ["text-header-2"] = 0xED20,    // TextHeader224
+        ["text-header-3"] = 0xED21,    // TextHeader324
+        ["text-bullet-list"] = 0xECDA, // TextBulletList24
+        ["text-number-list"] = 0xF7FA, // TextNumberListLtr24
+        ["checkbox-checked"] = 0xF28E, // CheckboxChecked24
+        ["text-quote"] = 0xF801,       // TextQuote24
+        ["flow"] = 0xF01D0,            // Flow24 (Mermaid diagram)
+        ["table"] = 0xF75E,            // Table24
+        ["line-horizontal"] = 0xF02B8, // LineHorizontal124
     };
 
     /// <summary>The glyph of an icon name (a folder when it is unknown).</summary>

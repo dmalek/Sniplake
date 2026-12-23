@@ -119,7 +119,9 @@ public partial class MarkdownEditorView : UserControl
         var menu = new ContextMenu();
         foreach (var kind in MarkdownBlockTemplates.All)
         {
-            var item = new MenuItem { Header = Loc.T(MarkdownBlockTemplates.LabelKey(kind)) };
+            var icon = new TextBlock { FontSize = 14, Text = Sniplake.Converters.IconGlyphConverter.GlyphOf(MarkdownBlockTemplates.IconName(kind)) };
+            icon.Classes.Add("icon");
+            var item = new MenuItem { Header = Loc.T(MarkdownBlockTemplates.LabelKey(kind)), Icon = icon };
             var picked = kind;
             item.Click += (_, _) => chosen.TrySetResult(picked);
             menu.Items.Add(item);
