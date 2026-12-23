@@ -209,13 +209,26 @@ public abstract partial class MarkdownEditingViewModel : ObservableObject
             return;
         }
 
-        IsAuthorshipOn = !IsAuthorshipOn;
-        if (IsAuthorshipOn)
+        if (!IsAuthorshipOn)
         {
+            // Remember the mode the editor was in, to go back to it when the view is switched off.
+            _modeBeforeAuthorship = (IsPreviewMode, IsBlockEditOn);
+            IsAuthorshipOn = true;
             IsBlockEditOn = false; // both put their marks on the same blocks
             IsPreviewMode = true; // the authors are shown on the rendered text
+            return;
+        }
+
+        IsAuthorshipOn = false;
+        if (_modeBeforeAuthorship is var (wasPreview, wasBlockEdit) && IsPreviewMode)
+        {
+            _modeBeforeAuthorship = null;
+            IsPreviewMode = wasPreview;
+            IsBlockEditOn = wasPreview && wasBlockEdit; // leaving the preview switches block editing off
         }
     }
+
+    private (bool Preview, bool BlockEdit)? _modeBeforeAuthorship;
 
     // ---- Editing the rendered text block by block ------------------------------------------------------------
 
@@ -255,6 +268,7 @@ public abstract partial class MarkdownEditingViewModel : ObservableObject
         if (IsBlockEditOn)
         {
             IsAuthorshipOn = false; // both put their marks on the same blocks
+            _modeBeforeAuthorship = null; // the user chose a mode of their own
             IsPreviewMode = true;
         }
     }

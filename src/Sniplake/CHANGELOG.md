@@ -14,6 +14,7 @@ New entries go under **Unreleased**; on release, rename that heading to the vers
 
 ### Changed
 
+- Switching the **authorship view** (who wrote what) off now returns the editor to the mode it was in before (the editor, the preview or editing by blocks) instead of leaving it in the preview.
 - The document's Properties card now always shows the creation and last-change dates: when the document's header has no `_created` / `_updated`, the file's dates from the file system are shown instead.
 
 ### Fixed
