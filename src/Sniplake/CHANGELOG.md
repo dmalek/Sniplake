@@ -18,6 +18,7 @@ New entries go under **Unreleased**; on release, rename that heading to the vers
 
 ### Fixed
 
+- **Show in file manager** and **Open in external app** now work for documents of linked projects (projects from elsewhere); the file was looked for in the workspace's `projects/` folder instead of the project's own folder. The same fix applies to exporting such documents as Markdown files.
 - The block preview no longer shows stray footnote marks (`[^2] [^3] …`) under the block, and link definitions from the rest of the document are appended to it again.
 - Changes made outside Sniplake (a new folder or document, or text changed by an AI tool) now show up on their own: the folder tree, the document list, the open document and its history are refreshed. Unsaved text in the editor is never replaced.
 

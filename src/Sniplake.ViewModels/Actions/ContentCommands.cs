@@ -76,6 +76,15 @@ public sealed partial class ContentCommands : ObservableObject
     [RelayCommand]
     private Task ShowInExplorer() => LaunchAsync(Launcher is null ? null : path => Launcher.Reveal(path));
 
+    /// <summary>The file of a document; a document of a project from elsewhere lies in that project's own folder, not in <c>projects/</c>.</summary>
+    private static string FileOf(WorkspaceSession session, string itemPath)
+    {
+        var slash = itemPath.IndexOf('/');
+        var project = slash < 0 ? itemPath : itemPath[..slash];
+        var rest = slash < 0 ? string.Empty : itemPath[(slash + 1)..].Replace('/', Path.DirectorySeparatorChar);
+        return Path.Combine(session.Paths.Locations.FolderOf(project), rest);
+    }
+
     private async Task LaunchAsync(Func<string, bool>? launch)
     {
         if (launch is null || _list.SelectedItem is not { IsBin: false } item || _workspace.Current is not { } session)
@@ -83,7 +92,7 @@ public sealed partial class ContentCommands : ObservableObject
             return;
         }
 
-        var file = Path.Combine(session.Paths.Projects, item.Path.Replace('/', Path.DirectorySeparatorChar));
+        var file = FileOf(session, item.Path);
         if (!File.Exists(file) || !launch(file))
         {
             await _dialogs.ShowErrorAsync(Loc.T("menu.openExternalFailed"));
@@ -779,7 +788,7 @@ public sealed partial class ContentCommands : ObservableObject
             if (target.Format == ExportFormat.MarkdownFile)
             {
                 // Exactly as it is stored on disk (with the header)
-                var file = Path.Combine(session.Paths.Projects, item.Path.Replace('/', Path.DirectorySeparatorChar));
+                var file = FileOf(session, item.Path);
                 if (!File.Exists(file))
                 {
                     continue;
