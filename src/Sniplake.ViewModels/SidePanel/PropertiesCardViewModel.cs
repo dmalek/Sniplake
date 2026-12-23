@@ -44,9 +44,10 @@ public sealed class PropertiesCardViewModel : SideCardViewModel
             Add("props.status", Loc.T($"status.{DocumentStatusField.Get(document).ToString().ToLowerInvariant()}"));
 
             Add("props.tags", string.Join(", ", document.Tags));
-            Add("props.created", Date(document.Created));
+            // The header dates first; the file system's dates when the header has none.
+            Add("props.created", Date(document.Created ?? document.FileCreatedUtc?.ToLocalTime()));
             Add("props.createdBy", document.CreatedBy);
-            Add("props.changed", Date(document.Updated));
+            Add("props.changed", Date(document.Updated ?? document.FileLastWriteUtc?.ToLocalTime()));
             Add("props.changedBy", document.UpdatedBy);
         }
 

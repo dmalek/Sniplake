@@ -12,6 +12,10 @@ New entries go under **Unreleased**; on release, rename that heading to the vers
 - The default editor mode in Settings has a new choice, **Edit blocks (inline)**: every document opens in the preview with editing by blocks on.
 - While a document is being edited and has unsaved changes, an info bar at the top of the editor says the document was modified and has **Save** and **Cancel** (discards the changes) buttons. It is also shown while editing by blocks.
 
+### Changed
+
+- The document's Properties card now always shows the creation and last-change dates: when the document's header has no `_created` / `_updated`, the file's dates from the file system are shown instead.
+
 ### Fixed
 
 - The block preview no longer shows stray footnote marks (`[^2] [^3] …`) under the block, and link definitions from the rest of the document are appended to it again.

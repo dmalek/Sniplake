@@ -46,6 +46,9 @@ public sealed class Document
     /// <summary>Last write time of the file when it was loaded or saved; used to notice changes made by others.</summary>
     public DateTime? FileLastWriteUtc { get; set; }
 
+    /// <summary>Creation time of the file (file system); the fallback for <see cref="Created"/> when the header has none.</summary>
+    public DateTime? FileCreatedUtc { get; set; }
+
     /// <summary>Markdown body, without the header.</summary>
     public string Content { get; set; } = string.Empty;
 

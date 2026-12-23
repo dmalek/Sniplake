@@ -131,6 +131,7 @@ public sealed class DocumentRepository : IDocumentRepository
         await File.WriteAllTextAsync(tempPath, _serializer.Serialize(document), Utf8NoBom, cancellationToken);
         File.Move(tempPath, fullPath, overwrite: true);
         document.FileLastWriteUtc = File.GetLastWriteTimeUtc(fullPath);
+        document.FileCreatedUtc = File.GetCreationTimeUtc(fullPath);
 
         if (recordHistory)
         {
@@ -209,6 +210,7 @@ public sealed class DocumentRepository : IDocumentRepository
         }
         document.FileName = newName;
         document.FileLastWriteUtc = File.GetLastWriteTimeUtc(newPath);
+        document.FileCreatedUtc = File.GetCreationTimeUtc(newPath);
 
         if (recordHistory)
         {
@@ -231,6 +233,7 @@ public sealed class DocumentRepository : IDocumentRepository
         document.FolderPath = slash < 0 ? string.Empty : relativePath[..slash];
         document.FileName = relativePath[(slash + 1)..];
         document.FileLastWriteUtc = lastWriteUtc;
+        document.FileCreatedUtc = File.GetCreationTimeUtc(fullPath);
         document.PathsRelativeToProject = _pathsRelativeToProject;
         return document;
     }
