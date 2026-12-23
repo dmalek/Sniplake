@@ -262,17 +262,18 @@ footer { border-top: 1px solid var(--line); padding: 25px 0; color: #859189; fon
 }
 
 /* Download page */
-.dl-card { display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; margin: 8px 0 12px; padding: 30px 32px; border: 1px solid #ffe2bd; border-radius: 14px; background: #fffaf3; }
+.dl-card { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: center; margin: 8px 0 12px; padding: 30px 32px; border: 1px solid #ffe2bd; border-radius: 14px; background: #fffaf3; }
 .dl-card h2 { margin: 12px 0 10px; padding: 0; border: 0; font-size: 26px; letter-spacing: -.8px; }
 .dl-card p { margin: 0; color: #3f4d45; }
 .dl-meta { display: flex; align-items: center; gap: 12px; }
 .dl-version { color: var(--muted); font-size: 13px; font-weight: 700; }
-.dl-action { text-align: center; }
+.dl-action { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+.dl-item { text-align: center; }
 .dl-action .btn { padding: 15px 26px; font-size: 14px; white-space: nowrap; }
 .dl-hint { margin: 10px 0 0 !important; color: #8a968e !important; font-size: 12px; }
 @media (max-width: 760px) {
   .dl-card { grid-template-columns: 1fr; padding: 24px 22px; }
-  .dl-action { text-align: left; }
+
 }
 
 /* Buttons inside page content must keep their own colors (override ".page-body a") */
@@ -371,3 +372,7 @@ footer { border-top: 1px solid var(--line); padding: 25px 0; color: #859189; fon
   .df-arrow::after { content: "\2193"; }
 }
 
+
+.footer-github { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: #35443b; }
+.footer-github:hover { color: var(--green); }
+.page-body a.btn-primary .btn-icon, a.btn-secondary .btn-icon { vertical-align: middle; }
