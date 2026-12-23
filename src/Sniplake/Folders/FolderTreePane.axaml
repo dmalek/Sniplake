@@ -97,11 +97,12 @@
           <MenuItem Header="{Binding MoveLabel}" Command="{Binding Commands.MoveFolderCommand}" IsVisible="{Binding SelectedNode.CanMove}" mi:MenuIcon.Name="move" />
           <MenuItem Header="{Binding DeleteLabel}" Command="{Binding Commands.DeleteFolderCommand}" InputGesture="Delete" IsVisible="{Binding SelectedNode.CanDelete}" mi:MenuIcon.Name="delete" />
           <Separator IsVisible="{Binding SelectedNode.IsProject}" />
-          <MenuItem Header="{Binding ProjectPropertiesLabel}" Command="{Binding Commands.ProjectPropertiesCommand}" IsVisible="{Binding SelectedNode.IsProject}" mi:MenuIcon.Name="settings" />
           <MenuItem Header="{Binding ProjectMaintenanceLabel}" Command="{Binding Commands.ProjectMaintenanceCommand}" IsVisible="{Binding SelectedNode.ShowDisable}" mi:MenuIcon.Name="delete" />
           <MenuItem Header="{Binding DisableProjectLabel}" Command="{Binding Commands.ToggleProjectEnabledCommand}" IsVisible="{Binding SelectedNode.ShowDisable}" IsEnabled="{Binding SelectedNode.CanDisable}" mi:MenuIcon.Name="archive" />
           <MenuItem Header="{Binding EnableProjectLabel}" Command="{Binding Commands.ToggleProjectEnabledCommand}" IsVisible="{Binding SelectedNode.ShowEnable}" mi:MenuIcon.Name="checkmark" />
           <MenuItem Header="{Binding RemoveFromWorkspaceLabel}" Command="{Binding Commands.RemoveFromWorkspaceCommand}" IsVisible="{Binding SelectedNode.ShowRemoveFromWorkspace}" mi:MenuIcon.Name="dismiss" />
+          <Separator IsVisible="{Binding SelectedNode.IsProject}" />
+          <MenuItem Header="{Binding ProjectPropertiesLabel}" Command="{Binding Commands.ProjectPropertiesCommand}" IsVisible="{Binding SelectedNode.IsProject}" mi:MenuIcon.Name="settings" />
           <Separator IsVisible="{Binding SelectedNode.CanEditProperties}" />
           <MenuItem Header="{Binding FolderPropertiesLabel}" Command="{Binding Commands.FolderPropertiesCommand}" IsVisible="{Binding SelectedNode.CanEditProperties}" mi:MenuIcon.Name="settings" />
         </ContextMenu>

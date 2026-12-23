@@ -41,27 +41,24 @@
               <doc:StatusQuickBar />
             </MenuItem.Header>
           </MenuItem>
-          <Separator IsVisible="{Binding ShowDocumentMenu}" />
-          <MenuItem IsVisible="{Binding ShowSingleDocumentMenu}" Header="{Binding Commands.Editor.FlagLabel}" ToggleType="CheckBox" IsChecked="{Binding Commands.Editor.IsFlagged, Mode=OneWay}"
-                    Command="{Binding Commands.Editor.ToggleFlagCommand}" mi:MenuIcon.Name="flag" />
-          <MenuItem IsVisible="{Binding ShowSingleDocumentMenu}" Header="{Binding Commands.Editor.AiTagLabel}" ToggleType="CheckBox" IsChecked="{Binding Commands.Editor.HasAiTag, Mode=OneWay}"
-                    Command="{Binding Commands.Editor.ToggleAiTagCommand}" mi:MenuIcon.Name="sparkle" />
-          <Separator IsVisible="{Binding ShowSingleDocumentMenu}" />
           <MenuItem Header="{Binding NarrowToDocumentLabel}" Command="{Binding Commands.NarrowFocusToDocumentCommand}"
                     IsVisible="{Binding ShowNarrowToDocument}" mi:MenuIcon.Name="target" />
           <MenuItem Header="{Binding WidenLabel}" Command="{Binding Commands.NarrowFocusToDocumentCommand}" IsVisible="{Binding ShowWidenDocument}" mi:MenuIcon.Name="dismiss" />
           <!-- The actions of the workspace (filled when the menu opens): choosing one shows its prompt to copy into an AI chat -->
           <MenuItem x:Name="ActionsItem" IsVisible="{Binding ShowDocumentMenu}" Header="{Binding Commands.Actions.MenuLabel}" IsEnabled="False" mi:MenuIcon.Name="sparkle" />
+          <MenuItem IsVisible="{Binding ShowSingleDocumentMenu}" Header="{Binding Commands.Editor.FlagLabel}" ToggleType="CheckBox" IsChecked="{Binding Commands.Editor.IsFlagged, Mode=OneWay}"
+                    Command="{Binding Commands.Editor.ToggleFlagCommand}" mi:MenuIcon.Name="flag" />
+          <MenuItem IsVisible="{Binding ShowSingleDocumentMenu}" Header="{Binding Commands.Editor.AiTagLabel}" ToggleType="CheckBox" IsChecked="{Binding Commands.Editor.HasAiTag, Mode=OneWay}"
+                    Command="{Binding Commands.Editor.ToggleAiTagCommand}" mi:MenuIcon.Name="sparkle" />
           <Separator IsVisible="{Binding ShowSingleDocumentMenu}" />
           <MenuItem IsVisible="{Binding ShowDocumentMenu}" Header="{Binding Commands.ExportLabel}" Command="{Binding Commands.ExportDocumentCommand}" mi:MenuIcon.Name="export" />
-          <MenuItem IsVisible="{Binding ShowDocumentMenu}" Header="{Binding MoveLabel}" Command="{Binding Commands.MoveDocumentCommand}" mi:MenuIcon.Name="move" />
           <MenuItem IsVisible="{Binding ShowSingleDocumentMenu}" Header="{Binding RenameLabel}" Command="{Binding Commands.RenameDocumentCommand}" InputGesture="F2" mi:MenuIcon.Name="rename" />
+          <MenuItem IsVisible="{Binding ShowDocumentMenu}" Header="{Binding MoveLabel}" Command="{Binding Commands.MoveDocumentCommand}" mi:MenuIcon.Name="move" />
+          <MenuItem IsVisible="{Binding ShowDocumentMenu}" Header="{Binding DeleteLabel}" Command="{Binding Commands.DeleteDocumentCommand}" InputGesture="Delete" mi:MenuIcon.Name="delete" />
           <Separator IsVisible="{Binding ShowSingleDocumentMenu}" />
           <MenuItem IsVisible="{Binding ShowSingleDocumentMenu}" Header="{Binding OpenInWindowLabel}" Command="{Binding Commands.OpenInWindowCommand}" InputGesture="Ctrl+Enter" mi:MenuIcon.Name="open" />
           <MenuItem IsVisible="{Binding ShowSingleDocumentMenu}" Header="{Binding Commands.OpenExternalLabel}" Command="{Binding Commands.OpenExternalCommand}" mi:MenuIcon.Name="arrow-up-right" />
           <MenuItem IsVisible="{Binding ShowSingleDocumentMenu}" Header="{Binding Commands.ShowInExplorerLabel}" Command="{Binding Commands.ShowInExplorerCommand}" mi:MenuIcon.Name="folder-open" />
-          <Separator IsVisible="{Binding ShowDocumentMenu}" />
-          <MenuItem IsVisible="{Binding ShowDocumentMenu}" Header="{Binding DeleteLabel}" Command="{Binding Commands.DeleteDocumentCommand}" InputGesture="Delete" mi:MenuIcon.Name="delete" />
         </ContextMenu>
       </ListBox.ContextMenu>
       <ListBox.DataTemplates>
