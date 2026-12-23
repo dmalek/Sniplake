@@ -43,7 +43,6 @@ public sealed partial class KindPropertiesViewModel : ObservableObject
     ];
 
     private readonly DocumentKind _kind;
-    private bool _writingHex;
 
     public KindPropertiesViewModel(DocumentKind kind, ProjectInfo info, string kindName)
     {
@@ -53,7 +52,6 @@ public sealed partial class KindPropertiesViewModel : ObservableObject
         PurposePlaceholder = Loc.T(DocumentKinds.LabelKey(kind) + ".desc"); // what an empty description stands for
         _icon = ProjectKinds.IconOf(info, kind);
         _color = ProjectKinds.ColorOf(info, kind);
-        _hexText = _color;
         Icons = [.. KindIcons.All.Select(key => new KindIconChoice(key))];
         Swatches = [.. Palette.Select(hex => new KindSwatchChoice(hex))];
         ShowChoice();
@@ -75,8 +73,6 @@ public sealed partial class KindPropertiesViewModel : ObservableObject
     public string IconLabel { get; } = Loc.T("kindProps.icon");
 
     public string ColorLabel { get; } = Loc.T("kindProps.color");
-
-    public string ColorHint { get; } = Loc.T("kindProps.colorHint");
 
     public string ResetLabel { get; } = Loc.T("kindProps.reset");
 
@@ -100,29 +96,6 @@ public sealed partial class KindPropertiesViewModel : ObservableObject
     [ObservableProperty]
     private string _color;
 
-    /// <summary>What is typed in the colour box; it counts once it is a valid <c>#RRGGBB</c> (the # may be left out).</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanAccept))]
-    private string _hexText;
-
-    /// <summary>False while the typed colour is not a valid <c>#RRGGBB</c> yet.</summary>
-    public bool CanAccept => KindColors.Normalize(HexText.Trim().StartsWith('#') ? HexText.Trim() : "#" + HexText.Trim()) is not null;
-
-    partial void OnHexTextChanged(string value)
-    {
-        if (_writingHex)
-        {
-            return;
-        }
-
-        var text = value.Trim();
-        if (KindColors.Normalize(text.StartsWith('#') ? text : "#" + text) is { } color)
-        {
-            Color = color;
-            ShowChoice();
-        }
-    }
-
     /// <summary>Chooses an icon of the list.</summary>
     [RelayCommand]
     private void SelectIcon(KindIconChoice choice)
@@ -131,7 +104,7 @@ public sealed partial class KindPropertiesViewModel : ObservableObject
         ShowChoice();
     }
 
-    /// <summary>Chooses a colour of the palette (it is written in the colour box too).</summary>
+    /// <summary>Chooses a colour of the palette .</summary>
     [RelayCommand]
     private void SelectColor(KindSwatchChoice choice) => SetColor(choice.Hex);
 
@@ -148,9 +121,6 @@ public sealed partial class KindPropertiesViewModel : ObservableObject
     private void SetColor(string hex)
     {
         Color = hex;
-        _writingHex = true;
-        HexText = hex;
-        _writingHex = false;
         ShowChoice();
     }
 

@@ -4,16 +4,20 @@ using System.Text.Json.Serialization;
 namespace Sniplake.Core.Storage;
 
 /// <summary>
-/// The properties of a folder inside a project, kept in the project's <c>.sniplake-project.json</c> (<c>folders</c>, keyed by the path of the folder inside the project, so the folders themselves hold only documents): a description and the colour
-/// of the folder icon (<c>#RRGGBB</c>). The icon is always the folder icon and the name is the folder name. Everything is optional: null is
-/// the default (no description, the usual colour).
+/// The properties of a folder inside a project, kept in the project's <c>.sniplake-project.json</c> (<c>folders</c>, keyed by the path of the folder inside the project, so the folders themselves hold only documents): a description, the icon (a key of <see cref="FolderIcons"/>) and the colour
+/// of the folder icon (<c>#RRGGBB</c>). The name is the folder name. Everything is optional: null is
+/// the default (no description, the folder icon, the usual colour).
 /// Unknown properties are kept when the file is rewritten.
 /// </summary>
 public sealed record FolderInfo(
     [property: JsonPropertyName("description"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Description = null,
-    [property: JsonPropertyName("color"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Color = null)
+    [property: JsonPropertyName("color"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Color = null,
+    [property: JsonPropertyName("icon"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Icon = null)
 {
     public const int MaxDescriptionLength = 300;
+
+    /// <summary>The icon of a folder that has none of its own.</summary>
+    public const string DefaultIcon = FolderIcons.Default;
 
     /// <summary>The colour of a folder icon that has none of its own (the amber of the folder tree).</summary>
     public const string DefaultColor = "#E0A030";
@@ -23,13 +27,14 @@ public sealed record FolderInfo(
 
     /// <summary>True when nothing is set (the file is then not needed).</summary>
     [JsonIgnore]
-    public bool IsEmpty => Description is null && Color is null;
+    public bool IsEmpty => Description is null && Color is null && Icon is null;
 
     /// <summary>The same properties cleaned as they are kept: text trimmed and without control characters, a valid colour; what equals the default is dropped.</summary>
     public FolderInfo Cleaned() => this with
     {
         Description = CleanText(Description, MaxDescriptionLength),
         Color = KindColors.Normalize(Color) is { } color && !color.Equals(DefaultColor, StringComparison.Ordinal) ? color : null,
+        Icon = FolderIcons.Normalize(Icon) is { } icon && !icon.Equals(DefaultIcon, StringComparison.Ordinal) ? icon : null,
     };
 
     private static string? CleanText(string? text, int maxLength)

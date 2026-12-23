@@ -25,10 +25,7 @@ public partial class KindPropertiesWindow : Window
 
     private void Ok_Click(object? sender, RoutedEventArgs e)
     {
-        if (ViewModel.CanAccept)
-        {
-            Close(ViewModel.Build());
-        }
+        Close(ViewModel.Build());
     }
 
     private void Cancel_Click(object? sender, RoutedEventArgs e) => Close(null);

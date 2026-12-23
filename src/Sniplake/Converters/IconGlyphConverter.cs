@@ -69,6 +69,20 @@ public sealed class IconGlyphConverter : IValueConverter
         ["arrow-enter"] = 0xE0BF, // ArrowEnter20 (the "General" node)
         ["folder-add"] = 0xF41D,  // FolderAdd24 (a new project)
         ["folder-open"] = 0xF42F, // FolderOpen24 (add an existing project)
+        // folder variants (FolderIcons.All)
+        ["folder-multiple"] = 0xF0ADF, // FolderMultiple24
+        ["folder-document"] = 0xF0737, // FolderDocument24
+        ["folder-search"] = 0xF038F,   // FolderSearch24
+        ["folder-link"] = 0xF426,      // FolderLink24
+        ["folder-zip"] = 0xF436,       // FolderZip24
+        ["folder-mail"] = 0xE658,      // FolderMail24
+        ["folder-people"] = 0xEECF,    // FolderPeople24
+        ["folder-person"] = 0xF03FB,   // FolderPerson24
+        ["folder-lightning"] = 0xF01EE, // FolderLightning24
+        ["folder-sync"] = 0xE665,      // FolderSync24
+        ["folder-arrow-right"] = 0xE64D, // FolderArrowRight24
+        ["folder-arrow-up"] = 0xE652,  // FolderArrowUp24
+        ["folder-prohibited"] = 0xE65D, // FolderProhibited24
         ["tag"] = 0xF77D,         // Tag24 (topics)
         ["sparkle"] = 0xEB34,     // Sparkle24
         ["filter"] = 0xF407,      // Filter24

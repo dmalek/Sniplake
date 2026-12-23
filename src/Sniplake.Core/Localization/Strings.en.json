@@ -88,7 +88,6 @@
   "kindProps.purposeHint": "Shown in the project and told to AI tools as what this type is for. Leave empty for the default.",
   "kindProps.icon": "Icon",
   "kindProps.color": "Colour",
-  "kindProps.colorHint": "Pick a colour or enter it as #RRGGBB.",
   "kindProps.reset": "Restore defaults",
   "project.properties": "Project properties",
   "project.addExisting": "Add existing folder…",

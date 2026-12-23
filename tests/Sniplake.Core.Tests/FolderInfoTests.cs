@@ -62,6 +62,21 @@ public sealed class FolderInfoTests
     }
 
     [Fact]
+    public async Task The_icon_is_stored_when_known_and_not_the_default()
+    {
+        using var env = new Env();
+
+        await env.Infos.SetAsync("alpha/ideas", new FolderInfo(null, null, "Folder-Open"));
+        Assert.Equal("folder-open", (await env.Infos.GetAsync("alpha/ideas")).Icon);
+
+        await env.Infos.SetAsync("alpha/ideas", new FolderInfo(null, null, "nonsense"));
+        Assert.True((await env.Infos.GetAsync("alpha/ideas")).IsEmpty);
+
+        await env.Infos.SetAsync("alpha/ideas", new FolderInfo(null, null, FolderInfo.DefaultIcon));
+        Assert.True((await env.Infos.GetAsync("alpha/ideas")).IsEmpty);
+    }
+
+    [Fact]
     public async Task Saving_the_project_properties_keeps_the_folders()
     {
         using var env = new Env();

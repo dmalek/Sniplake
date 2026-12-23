@@ -27,6 +27,24 @@ public static class KindIcons
         string.IsNullOrWhiteSpace(key) ? null : All.FirstOrDefault(k => k.Equals(key.Trim(), StringComparison.OrdinalIgnoreCase));
 }
 
+/// <summary>The icons a folder inside a project can have: the variants of the folder icon (neutral keys, like <see cref="KindIcons"/>).</summary>
+public static class FolderIcons
+{
+    /// <summary>The plain folder, shown when nothing else is chosen.</summary>
+    public const string Default = KindIcons.Generic;
+
+    public static IReadOnlyList<string> All { get; } =
+    [
+        "folder", "folder-open", "folder-multiple", "folder-document", "folder-search", "folder-link", "folder-zip",
+        "folder-mail", "folder-people", "folder-person", "folder-lightning", "folder-sync", "folder-arrow-right",
+        "folder-arrow-up", "folder-prohibited",
+    ];
+
+    /// <summary>The key as it is written in <see cref="All"/> (the file may hold another letter case), or null when it is not one of them.</summary>
+    public static string? Normalize(string? key) =>
+        string.IsNullOrWhiteSpace(key) ? null : All.FirstOrDefault(k => k.Equals(key.Trim(), StringComparison.OrdinalIgnoreCase));
+}
+
 /// <summary>The colour of a kind in <c>.sniplake-project.json</c>: <c>#RRGGBB</c>, nothing else (the text ends up in a UI, so it is checked).</summary>
 public static partial class KindColors
 {

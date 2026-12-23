@@ -140,6 +140,7 @@ public sealed partial class FolderNode : ObservableObject
         FolderNodeKind.Unsorted => "arrow-enter",
         FolderNodeKind.Out => "arrow-exit",
         FolderNodeKind.Bin => "delete",
+        FolderNodeKind.Folder when FolderIcons.Normalize(OwnInfo?.Icon) is { } own => own,
         _ => KindIcons.Generic,
     };
 

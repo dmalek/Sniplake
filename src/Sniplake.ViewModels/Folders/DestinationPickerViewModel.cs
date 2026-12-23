@@ -59,6 +59,7 @@ public sealed partial class DestinationPickerViewModel : ObservableObject
     private readonly FolderDestination _initial;
     private IReadOnlyList<string> _projectPaths = [];
     private IReadOnlyDictionary<string, ProjectInfo> _projectInfos = new Dictionary<string, ProjectInfo>();
+    private IReadOnlyDictionary<string, FolderInfo> _folderInfos = new Dictionary<string, FolderInfo>();
     private bool _building;
 
     /// <param name="summary">What is moved ("Folder: X"), shown above the tree.</param>
@@ -129,6 +130,7 @@ public sealed partial class DestinationPickerViewModel : ObservableObject
         }
 
         _projectInfos = infos;
+        _folderInfos = await _session.FolderInfos.GetAllAsync(_projectPaths);
 
         var focused = await FocusedProjectAsync();
         Entries.Clear();
@@ -221,9 +223,11 @@ public sealed partial class DestinationPickerViewModel : ObservableObject
         SelectedNode = null;
     }
 
-    private static DestinationNode Convert(FolderNode node)
+    private DestinationNode Convert(FolderNode node)
     {
-        var result = new DestinationNode(node.Title, node.Path, node.Icon);
+        // A plain folder shows the icon and colour its properties give it, as the folder tree does.
+        node.Info = _folderInfos.GetValueOrDefault(node.Path);
+        var result = new DestinationNode(node.Title, node.Path, node.Icon, node.CustomColor);
         foreach (var child in node.Children)
         {
             result.Children.Add(Convert(child));

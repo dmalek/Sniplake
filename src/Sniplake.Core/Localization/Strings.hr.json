@@ -88,7 +88,6 @@
   "kindProps.purposeHint": "Prikazuje se u projektu, a AI alati ga dobivaju kao opis čemu ta vrsta služi. Ostavi prazno za zadani opis.",
   "kindProps.icon": "Ikona",
   "kindProps.color": "Boja",
-  "kindProps.colorHint": "Odaberi boju ili je upiši kao #RRGGBB.",
   "kindProps.reset": "Vrati zadano",
   "project.properties": "Svojstva projekta",
   "project.addExisting": "Dodaj postojeću mapu…",
