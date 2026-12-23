@@ -48,6 +48,12 @@ public interface IDialogService
     Task<KindAppearanceEdit?> EditKindAsync(DocumentKind kind, ProjectInfo info, string kindName);
 
     /// <summary>
+    /// Shows the properties of a folder inside a project (name, description, icon and colour); returns what was entered, or null when
+    /// cancelled. <paramref name="folderName"/> is the name of the folder on disk.
+    /// </summary>
+    Task<FolderInfo?> EditFolderAsync(string folderName, FolderInfo info) => Task.FromResult<FolderInfo?>(null);
+
+    /// <summary>
     /// Asks what happens to the documents that still have a status being turned off: for each status, the status to move them to
     /// (one of <paramref name="targets"/>) or null to delete them; null as a whole when cancelled.
     /// </summary>

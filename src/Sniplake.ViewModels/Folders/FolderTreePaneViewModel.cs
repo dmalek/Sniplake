@@ -93,6 +93,8 @@ public sealed partial class FolderTreePaneViewModel : PaneViewModel
 
     public string ProjectPropertiesLabel { get; } = Loc.T("menu.projectProperties");
 
+    public string FolderPropertiesLabel { get; } = Loc.T("menu.projectProperties");
+
     public string ProjectMaintenanceLabel { get; } = Loc.T("menu.maintenance");
 
     public string RemoveFromWorkspaceLabel { get; } = Loc.T("project.removeFromWorkspace");
@@ -287,6 +289,12 @@ public sealed partial class FolderTreePaneViewModel : PaneViewModel
                     foreach (var project in projectTree.Where(p => session.Paths.Locations.IsDisabled(p.Path)))
                     {
                         project.IsDisabled = true;
+                    }
+
+                    var folderInfos = await session.FolderInfos.GetAllAsync(folders);
+                    foreach (var node in Flatten(projectTree).Where(n => n.Kind == FolderNodeKind.Folder))
+                    {
+                        node.Info = folderInfos.GetValueOrDefault(node.Path);
                     }
 
                     var projectDocuments = (await session.ProjectDocuments.LoadAllAsync()).Documents;

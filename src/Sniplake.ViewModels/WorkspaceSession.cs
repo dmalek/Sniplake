@@ -18,8 +18,9 @@ public sealed class WorkspaceSession
         // The services of this workspace; a reload makes a new session, so they never point at an old folder.
         var assignments = new FolderTemplateAssignments(paths);
         TemplateAssignments = assignments;
-        ProjectFolders = new DocumentFolderService(FolderPathResolver.ForProjects(paths), assignments);
         ProjectInfos = new ProjectInfoService(paths);
+        FolderInfos = new FolderInfoService(ProjectInfos);
+        ProjectFolders = new DocumentFolderService(FolderPathResolver.ForProjects(paths), assignments, FolderInfos);
         var serializer = new DocumentSerializer();
         var author = new CurrentUser();
         author.Apply(settings.Profile);
@@ -89,6 +90,9 @@ public sealed class WorkspaceSession
     public IDocumentFolderService ProjectFolders { get; }
 
     public ProjectInfoService ProjectInfos { get; }
+
+    /// <summary>The name, description, icon and colour of the folders inside the projects (kept in the project's <c>.sniplake-project.json</c>).</summary>
+    public FolderInfoService FolderInfos { get; }
 
     /// <summary>The documents of the projects (saving keeps their versions when the project has history on).</summary>
     public IDocumentRepository ProjectDocuments { get; }

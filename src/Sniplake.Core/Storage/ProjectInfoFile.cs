@@ -6,7 +6,7 @@ namespace Sniplake.Core.Storage;
 
 /// <summary>
 /// The contents of a project's <c>.sniplake-project.json</c>: name, description, the document kinds the project uses
-/// (<c>kinds</c>, keyed by <see cref="DocumentKinds.Key"/>) and the activity it started from (<c>profile</c>, for information: see <see cref="ProjectProfiles"/>). Unknown properties are kept when the file is rewritten.
+/// (<c>kinds</c>, keyed by <see cref="DocumentKinds.Key"/>) and the activity it started from (<c>profile</c>, for information: see <see cref="ProjectProfiles"/>) and the properties of its folders (<c>folders</c>, keyed by the folder path inside the project: see <see cref="FolderInfo"/>). Unknown properties are kept when the file is rewritten.
 /// </summary>
 public sealed record ProjectInfo(
     [property: JsonPropertyName("name")] string Name,
@@ -16,7 +16,8 @@ public sealed record ProjectInfo(
     [property: JsonPropertyName("recycleBin"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? RecycleBin = null,
     [property: JsonPropertyName("history"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? History = null,
     [property: JsonPropertyName("statuses"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] List<string>? Statuses = null,
-    [property: JsonPropertyName("profile"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Profile = null)
+    [property: JsonPropertyName("profile"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Profile = null,
+    [property: JsonPropertyName("folders"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Dictionary<string, FolderInfo>? Folders = null)
 {
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? Extra { get; init; }

@@ -7,12 +7,15 @@ public sealed class DocumentFolderService : IDocumentFolderService
 
     private readonly FolderPathResolver _resolver;
     private readonly FolderTemplateAssignments _templateAssignments;
+    private readonly FolderInfoService? _folderInfos;
 
+    /// <param name="folderInfos">Keeps the properties of the folders (name, colour...) in step when a folder is renamed, moved or deleted; null where folders are never changed.</param>
     public DocumentFolderService(
-        FolderPathResolver resolver, FolderTemplateAssignments templateAssignments)
+        FolderPathResolver resolver, FolderTemplateAssignments templateAssignments, FolderInfoService? folderInfos = null)
     {
         _resolver = resolver;
         _templateAssignments = templateAssignments;
+        _folderInfos = folderInfos;
     }
 
     public Task<IReadOnlyList<string>> ListAsync(CancellationToken cancellationToken = default)
@@ -92,6 +95,7 @@ public sealed class DocumentFolderService : IDocumentFolderService
         var target = Join(ParentOf(sourcePath), newName.Trim());
         MoveFolder(source, sourcePath, target);
         await _templateAssignments.MoveAsync(sourcePath, target, cancellationToken);
+        await MoveFolderInfosAsync(sourcePath, target, cancellationToken);
         if (IsProjectFolder(target))
         {
             // A name that still follows the folder name follows the rename; a name the user chose stays.
@@ -130,6 +134,7 @@ public sealed class DocumentFolderService : IDocumentFolderService
         var target = Join(parent, LastSegment(sourcePath));
         MoveFolder(source, sourcePath, target);
         await _templateAssignments.MoveAsync(sourcePath, target, cancellationToken);
+        await MoveFolderInfosAsync(sourcePath, target, cancellationToken);
         return target;
     }
 
@@ -146,7 +151,14 @@ public sealed class DocumentFolderService : IDocumentFolderService
 
         await DeleteDirectoryAsync(full, deleteContents || IsProjectFolder(normalized), cancellationToken);
         await _templateAssignments.RemoveAsync(normalized, cancellationToken);
+        if (_folderInfos is not null)
+        {
+            await _folderInfos.RemoveAsync(normalized, cancellationToken);
+        }
     }
+
+    private Task MoveFolderInfosAsync(string source, string target, CancellationToken cancellationToken) =>
+        _folderInfos is null ? Task.CompletedTask : _folderInfos.MoveAsync(source, target, cancellationToken);
 
     /// <summary>
     /// Deletes a folder from the bottom up, entry by entry. A recursive <see cref="Directory.Delete(string, bool)"/>

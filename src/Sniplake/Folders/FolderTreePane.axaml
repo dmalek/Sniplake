@@ -42,8 +42,13 @@
                    Classes.done="{Binding IconColor, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=done}"
                    Classes.out="{Binding IconColor, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=out}"
                    Classes.obsolete="{Binding IconColor, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=obsolete}"
+                   IsVisible="{Binding HasStyledColor}"
                    Text="{Binding Icon, Converter={x:Static conv:IconGlyphConverter.Instance}}" Width="18" />
-        <TextBlock Text="{Binding DisplayTitle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Classes.focus="{Binding ShowFocusMark}" Classes.scopePath="{Binding IsMcpScopePath}" />
+        <!-- A folder whose icon has a colour of its own (folder properties) -->
+        <TextBlock Classes="icon folderIcon" IsVisible="{Binding HasCustomColor}"
+                   Foreground="{Binding CustomColor, Converter={x:Static conv:HexColorConverter.Instance}}"
+                   Text="{Binding Icon, Converter={x:Static conv:IconGlyphConverter.Instance}}" Width="18" />
+        <TextBlock Text="{Binding DisplayTitle}" ToolTip.Tip="{Binding Description}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Classes.focus="{Binding ShowFocusMark}" Classes.scopePath="{Binding IsMcpScopePath}" />
         <TextBlock Classes="secondary" Text="{Binding CountText}" VerticalAlignment="Center" />
         <!-- The folder the AI focus is narrowed to -->
         <Border IsVisible="{Binding IsMcpScope}" Background="#7B5CF0" CornerRadius="9" Padding="8,1" VerticalAlignment="Center"
@@ -97,6 +102,8 @@
           <MenuItem Header="{Binding DisableProjectLabel}" Command="{Binding Commands.ToggleProjectEnabledCommand}" IsVisible="{Binding SelectedNode.ShowDisable}" IsEnabled="{Binding SelectedNode.CanDisable}" mi:MenuIcon.Name="archive" />
           <MenuItem Header="{Binding EnableProjectLabel}" Command="{Binding Commands.ToggleProjectEnabledCommand}" IsVisible="{Binding SelectedNode.ShowEnable}" mi:MenuIcon.Name="checkmark" />
           <MenuItem Header="{Binding RemoveFromWorkspaceLabel}" Command="{Binding Commands.RemoveFromWorkspaceCommand}" IsVisible="{Binding SelectedNode.ShowRemoveFromWorkspace}" mi:MenuIcon.Name="dismiss" />
+          <Separator IsVisible="{Binding SelectedNode.CanEditProperties}" />
+          <MenuItem Header="{Binding FolderPropertiesLabel}" Command="{Binding Commands.FolderPropertiesCommand}" IsVisible="{Binding SelectedNode.CanEditProperties}" mi:MenuIcon.Name="settings" />
         </ContextMenu>
       </ScrollViewer.ContextMenu>
 

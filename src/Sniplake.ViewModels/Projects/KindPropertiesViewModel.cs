@@ -36,7 +36,7 @@ public sealed partial class KindSwatchChoice : ObservableObject
 /// </summary>
 public sealed partial class KindPropertiesViewModel : ObservableObject
 {
-    private static readonly string[] Palette =
+    internal static readonly string[] Palette =
     [
         "#1F9D55", "#2F7CF6", "#7C5CFC", "#F08A24", "#D6409F", "#0EA5A4",
         "#64748B", "#E11D48", "#EAB308", "#0891B2", "#16A34A", "#9333EA",

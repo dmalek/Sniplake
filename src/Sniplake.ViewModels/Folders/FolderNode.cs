@@ -116,6 +116,21 @@ public sealed partial class FolderNode : ObservableObject
     /// <summary>The count shown beside the title; empty when the folder holds no document itself, and for a project (it lists none).</summary>
     public string CountText => DocumentCount > 0 && Kind != FolderNodeKind.Project ? DocumentCount.ToString() : string.Empty;
 
+    /// <summary>The folder's own properties (in the project's <c>.sniplake-project.json</c>); null for a node that is not a folder inside a project or has none.</summary>
+    public FolderInfo? Info { get; set; }
+
+    private FolderInfo? OwnInfo => Kind == FolderNodeKind.Folder ? Info : null;
+
+    /// <summary>The description of the folder, shown as its tip; null when it has none.</summary>
+    public string? Description => OwnInfo?.Description;
+
+    /// <summary>The colour the person gave the icon (<c>#RRGGBB</c>); the view then draws the icon in it instead of the colour of the theme.</summary>
+    public string? CustomColor => OwnInfo?.Color;
+
+    public bool HasCustomColor => CustomColor is not null;
+
+    public bool HasStyledColor => CustomColor is null;
+
     /// <summary>Name of the icon; the view maps it to a drawing.</summary>
     public string Icon => Kind switch
     {
@@ -153,7 +168,12 @@ public sealed partial class FolderNode : ObservableObject
     public bool IsDisabled { get; set; }
 
     /// <summary>The title as shown in the tree: a switched-off project says so in brackets.</summary>
-    public string DisplayTitle => IsProject && IsDisabled ? $"{Title} ({Loc.T("tree.projectOff")})" : Title;
+    public string DisplayTitle => IsProject && IsDisabled
+        ? $"{Title} ({Loc.T("tree.projectOff")})"
+        : Title;
+
+    /// <summary>The properties dialog is for the folders inside a project.</summary>
+    public bool CanEditProperties => Kind == FolderNodeKind.Folder;
 
     public bool ShowDisable => IsProject && !IsDisabled;
 

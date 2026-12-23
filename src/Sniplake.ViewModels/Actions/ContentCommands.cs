@@ -290,6 +290,28 @@ public sealed partial class ContentCommands : ObservableObject
         await ShowAsync(path);
     });
 
+    /// <summary>
+    /// The properties of the folder chosen in the tree (a folder inside a project): the name shown, a description, an icon and a colour,
+    /// kept in the folder's <c>.sniplake-folder.json</c>. The folder on disk is not renamed.
+    /// </summary>
+    [RelayCommand]
+    public Task FolderPropertiesAsync() => RunAsync(async session =>
+    {
+        if (_tree.SelectedNode is not { CanEditProperties: true } folder)
+        {
+            return;
+        }
+
+        var current = await session.FolderInfos.GetAsync(folder.Path);
+        if (await _dialogs.EditFolderAsync(folder.Title, current) is not { } entered)
+        {
+            return;
+        }
+
+        await session.FolderInfos.SetAsync(folder.Path, entered);
+        await ShowAsync(folder.Path);
+    });
+
     /// <summary>A new folder inside the folder chosen in the tree.</summary>
     [RelayCommand]
     public Task NewFolderAsync() => RunAsync(async session =>

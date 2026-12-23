@@ -152,6 +152,11 @@ public sealed class DialogService : IDialogService
             ? await new KindPropertiesWindow(new KindPropertiesViewModel(kind, info, kindName)).ShowDialog<KindAppearanceEdit?>(owner)
             : null;
 
+    public async Task<FolderInfo?> EditFolderAsync(string folderName, FolderInfo info) =>
+        _owner() is { } owner
+            ? await new FolderPropertiesWindow(new FolderPropertiesViewModel(folderName, info)).ShowDialog<FolderInfo?>(owner)
+            : null;
+
     public async Task<IReadOnlyDictionary<DocumentStatus, DocumentStatus?>?> ChooseStatusMovesAsync(
         IReadOnlyList<StatusInUse> affected, IReadOnlyList<DocumentStatus> targets)
     {
