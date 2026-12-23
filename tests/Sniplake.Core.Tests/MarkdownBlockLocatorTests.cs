@@ -73,6 +73,16 @@ public class MarkdownBlockLocatorTests
         Assert.Contains("[d]: https://example.com/docs", segment);
     }
 
+    [Fact]
+    public void Footnote_definitions_are_not_appended_as_links()
+    {
+        var text = "Some text[^1].\n\nOther text\n\n[^1]: A footnote.\n[^2]: Another one.\n";
+
+        var segment = MarkdownBlockLocator.Find(text, 0);
+
+        Assert.Equal("Some text[^1].", segment);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("   \n\n")]

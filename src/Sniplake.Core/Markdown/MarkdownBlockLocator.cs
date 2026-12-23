@@ -45,11 +45,22 @@ public static class MarkdownBlockLocator
 
         // A list's span includes its closing line break.
         var text = markdown.Substring(block.Span.Start, block.Span.End - block.Span.Start + 1).TrimEnd();
-        var definitions = document.Where(b => b is LinkReferenceDefinitionGroup)
-            .SelectMany(g => ((ContainerBlock)g).OfType<LinkReferenceDefinition>())
-            .Select(d => markdown.Substring(d.Span.Start, d.Span.End - d.Span.Start + 1))
-            .ToList();
-
+        var definitions = FindLinkDefinitions(markdown, document, block);
         return definitions.Count == 0 ? text : text + "\n\n" + string.Join("\n", definitions);
+    }
+
+    // Link definitions are found in the source (not in the syntax tree, where Markdig may drop them or treat footnotes
+    // as such): "[label]: target" lines outside the block shown and outside code. Footnotes ("[^1]: ...") are not links.
+    private static readonly System.Text.RegularExpressions.Regex DefinitionLine =
+        new(@"^ {0,3}\[(?!\^)[^\]\r\n]+\]:[ \t]*\S.*$", System.Text.RegularExpressions.RegexOptions.Compiled | System.Text.RegularExpressions.RegexOptions.Multiline);
+
+    private static List<string> FindLinkDefinitions(string markdown, MarkdownDocument document, Block shown)
+    {
+        var code = document.Descendants<CodeBlock>().ToList();
+        return DefinitionLine.Matches(markdown)
+            .Where(m => m.Index < shown.Span.Start || m.Index > shown.Span.End)
+            .Where(m => !code.Any(c => m.Index >= c.Span.Start && m.Index <= c.Span.End))
+            .Select(m => m.Value.TrimEnd())
+            .ToList();
     }
 }
