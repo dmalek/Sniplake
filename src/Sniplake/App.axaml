@@ -18,6 +18,8 @@
              xmlns:tpl="using:Sniplake.Templates"
              xmlns:av="using:Sniplake.ViewModels.ActionsPage"
              xmlns:act="using:Sniplake.ActionsPage"
+             xmlns:prv="using:Sniplake.ViewModels.Projects"
+             xmlns:prj="using:Sniplake.Projects"
              xmlns:mv="using:Sniplake.ViewModels.McpLog"
              xmlns:mlog="using:Sniplake.McpLog"
              xmlns:iv="using:Sniplake.ViewModels.ImportLog"
@@ -61,6 +63,9 @@
     </DataTemplate>
     <DataTemplate DataType="tv:TemplatesPaneViewModel">
       <tpl:TemplatesPane />
+    </DataTemplate>
+    <DataTemplate DataType="prv:ProjectHomePaneViewModel">
+      <prj:ProjectHomePane />
     </DataTemplate>
     <DataTemplate DataType="av:ActionsPaneViewModel">
       <act:ActionsPane />

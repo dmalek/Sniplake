@@ -32,10 +32,10 @@ public sealed class MainViewModelTests : IDisposable
         var panes = MainLayout.CreateDefaultPanes(NewContext()).OrderBy(pane => pane.Order).ToList();
 
         Assert.Equal(
-            [MainLayout.Navigation, MainLayout.Folders, MainLayout.Documents, MainLayout.Editor, SearchPaneViewModel.PaneId, TemplatesPaneViewModel.PaneId, ActionsPaneViewModel.PaneId, McpLogPaneViewModel.PaneId, ImportLogPaneViewModel.PaneId, MainLayout.SidePanel, MainLayout.SideRail],
+            [MainLayout.Navigation, MainLayout.Folders, MainLayout.Documents, MainLayout.Editor, SearchPaneViewModel.PaneId, TemplatesPaneViewModel.PaneId, ActionsPaneViewModel.PaneId, McpLogPaneViewModel.PaneId, ImportLogPaneViewModel.PaneId, MainLayout.SidePanel, MainLayout.SideRail, Projects.ProjectHomePaneViewModel.PaneId],
             panes.Select(pane => pane.Id));
         Assert.Equal(panes.Count, panes.Select(pane => pane.Order).Distinct().Count());
-        Assert.Equal([MainLayout.Editor, SearchPaneViewModel.PaneId, TemplatesPaneViewModel.PaneId, ActionsPaneViewModel.PaneId, McpLogPaneViewModel.PaneId, ImportLogPaneViewModel.PaneId], panes.Where(pane => pane.Width is null).Select(pane => pane.Id));
+        Assert.Equal([MainLayout.Editor, SearchPaneViewModel.PaneId, TemplatesPaneViewModel.PaneId, ActionsPaneViewModel.PaneId, McpLogPaneViewModel.PaneId, ImportLogPaneViewModel.PaneId, Projects.ProjectHomePaneViewModel.PaneId], panes.Where(pane => pane.Width is null).Select(pane => pane.Id));
         Assert.All(
             panes.Where(pane => !string.IsNullOrEmpty(pane.Title)),
             pane => Assert.False(pane.Title.StartsWith("layout.", StringComparison.Ordinal)));

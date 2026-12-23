@@ -9,6 +9,7 @@ New entries go under **Unreleased**; on release, rename that heading to the vers
 
 ### Added
 
+- Choosing a project's own node in the tree now opens a **project page** instead of an empty list and editor: the project name, how many documents it holds, the number of documents per status and three lists: documents handed off and **awaiting a return** (with the days they wait), **forgotten** drafts and documents being edited, and the ones **changed lately** (a click goes to the document), plus a **New document** button. A project without documents offers the first one. The documents of the project's root are still under **General**.
 - The context menu of a project and of a folder inside a project has a new **Show in File Explorer** entry that opens the folder in the file manager (also for projects from elsewhere).
 - The default editor mode in Settings has a new choice, **Edit blocks (inline)**: every document opens in the preview with editing by blocks on.
 - While a document is being edited and has unsaved changes, an info bar at the top of the editor says the document was modified and has **Save** and **Cancel** (discards the changes) buttons. It is also shown while editing by blocks.

@@ -97,6 +97,7 @@ public static class MainLayout
             _ = historyCard.SelectVersionAsync(versionId);
         };
         var rail = new SideRailPaneViewModel(sidePanel);
+        var projectHome = new Projects.ProjectHomePaneViewModel(workspace, navigation, folders, documents, [documents, editor, sidePanel, rail]) { Commands = commands };
         // The search page takes the place of the folders, the list and the editor while the Search section is chosen.
         var search = new SearchPaneViewModel(workspace, navigation, [folders, documents, editor, sidePanel, rail]);
         var templates = new TemplatesPaneViewModel(workspace, navigation, [folders, documents, editor, sidePanel, rail], dialogs ?? new NoDialogs());
@@ -151,6 +152,7 @@ public static class MainLayout
             navigation,
             folders,
             documents,
+            projectHome,
             editor,
             sidePanel,
             rail,

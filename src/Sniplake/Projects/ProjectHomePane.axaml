@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="using:Sniplake.Converters"
+             xmlns:p="using:Sniplake.ViewModels.Projects"
+             x:Class="Sniplake.Projects.ProjectHomePane"
+             x:DataType="p:ProjectHomePaneViewModel">
+  <Grid Classes="pane">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="32,28" Spacing="20" MaxWidth="820" HorizontalAlignment="Stretch">
+        <!-- The project: name and how many documents it holds, with the one thing to do here -->
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <TextBlock Grid.Column="0" Classes="icon" FontSize="26" VerticalAlignment="Center" Margin="0,0,12,0"
+                     Foreground="{DynamicResource AccentBrush}"
+                     Text="{Binding Source=box, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock Text="{Binding ProjectName}" FontSize="20" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="secondary" Text="{Binding Summary}" />
+          </StackPanel>
+          <Button Grid.Column="2" Content="{Binding NewDocumentLabel}" Command="{Binding NewDocumentCommand}" VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- A project without documents: the first one -->
+        <Border IsVisible="{Binding IsEmpty}" Padding="24" CornerRadius="{DynamicResource ControlCornerRadius}" BorderThickness="1"
+                BorderBrush="{DynamicResource BorderBrush}">
+          <StackPanel Spacing="8">
+            <TextBlock Text="{Binding EmptyTitle}" FontSize="16" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding EmptyText}" TextWrapping="Wrap" Opacity="0.8" />
+            <TextBlock Classes="secondary" Text="{Binding AiHint}" TextWrapping="Wrap" Margin="0,6,0,0" />
+          </StackPanel>
+        </Border>
+
+        <!-- The number of documents with each status -->
+        <ItemsControl IsVisible="{Binding ShowContent}" ItemsSource="{Binding Tiles}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <UniformGrid Rows="1" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="p:ProjectStatusTile">
+              <Border Margin="0,0,8,0" Padding="12,10" CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource HoverBrush}">
+                <StackPanel>
+                  <TextBlock Classes="secondary" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Count}" FontSize="22" FontWeight="SemiBold" />
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Awaiting a return, forgotten, changed lately: a click goes to the document -->
+        <ItemsControl ItemsSource="{Binding Groups}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="p:ProjectDocumentGroup">
+              <StackPanel Spacing="4" Margin="0,0,0,16">
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="0,0,0,4" />
+                <ItemsControl ItemsSource="{Binding Rows}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="p:ProjectDocumentRow">
+                      <Button Classes="nav" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,6"
+                              Command="{Binding $parent[UserControl].((p:ProjectHomePaneViewModel)DataContext).OpenDocumentCommand}"
+                              CommandParameter="{Binding}">
+                        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="16">
+                          <TextBlock Grid.Column="0" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Grid.Column="1" Classes="secondary" Text="{Binding Place}" TextTrimming="CharacterEllipsis" MaxWidth="200" />
+                          <TextBlock Grid.Column="2" Classes="secondary" Text="{Binding StatusLabel}" MinWidth="70" TextTrimming="CharacterEllipsis" MaxWidth="160" />
+                          <TextBlock Grid.Column="3" Classes="secondary" Text="{Binding Detail}" MinWidth="110" TextAlignment="Right" />
+                        </Grid>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>
