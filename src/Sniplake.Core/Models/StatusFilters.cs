@@ -24,7 +24,7 @@ public static class StatusFilters
             return stored.Length == 0 || stored is NotClosed or NotObsolete ? stored : stored.Trim().ToLowerInvariant();
         }
 
-        return legacyAnyStatus ? string.Empty : NotClosed;
+        return legacyAnyStatus ? string.Empty : NotObsolete;
     }
 
     /// <summary>Whether a document with this status passes <paramref name="filter"/>.</summary>

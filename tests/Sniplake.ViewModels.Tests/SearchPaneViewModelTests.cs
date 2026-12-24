@@ -154,7 +154,7 @@ public sealed class SearchPaneViewModelTests : IDisposable
         _search.ResetCommand.Execute(null);
 
         Assert.Equal(string.Empty, _search.QueryText);
-        Assert.Equal(DocumentListPaneViewModel.NotClosedFilter, _search.StatusFilter);
+        Assert.Equal(DocumentListPaneViewModel.NotObsoleteFilter, _search.StatusFilter);
         Assert.Equal(["Open rules"], _search.Results.Select(row => row.Title));
     }
 

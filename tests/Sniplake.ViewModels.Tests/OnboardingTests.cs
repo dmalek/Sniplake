@@ -136,7 +136,7 @@ public sealed class OnboardingTests : IDisposable
         model.Apply(settings);
 
         Assert.Equal(AppTheme.Light, settings.Theme);
-        Assert.Equal(DocumentOpenMode.NotSet, settings.DocumentOpenMode);
+        Assert.Equal(DocumentOpenMode.BlockEdit, settings.DocumentOpenMode);
         Assert.Equal(string.Empty, settings.Profile.Name);
     }
 

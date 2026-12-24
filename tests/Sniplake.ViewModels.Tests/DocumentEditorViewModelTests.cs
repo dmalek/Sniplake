@@ -28,6 +28,7 @@ public sealed class DocumentEditorViewModelTests : IDisposable
         File.WriteAllText(FileOf("two"), "---\n_title: Two\n---\nSecond text");
 
         var settings = new SettingsService(Path.Combine(_temp, "config", "settings.json"));
+        await settings.SaveAsync(new AppSettings { DocumentOpenMode = DocumentOpenMode.NotSet });
         var context = new WorkspaceContext(new WorkspaceLoader(settings, new RootFolderService(), root));
         var navigation = new NavigationPaneViewModel();
         var tree = new FolderTreePaneViewModel(context, navigation);
