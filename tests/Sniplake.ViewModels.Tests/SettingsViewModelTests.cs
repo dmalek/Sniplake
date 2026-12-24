@@ -59,15 +59,15 @@ public sealed class SettingsViewModelTests : IDisposable
     public async Task The_default_filter_and_editor_mode_are_saved_and_the_list_and_editor_use_them()
     {
         var (settings, service, session) = await CreateAsync();
-        Assert.Equal(Sniplake.Core.Models.StatusFilters.NotClosed, settings.SelectedFilter.Value);
-        Assert.Equal(DocumentOpenMode.NotSet, settings.SelectedOpenMode.Value);
+        Assert.Equal(Sniplake.Core.Models.StatusFilters.NotObsolete, settings.SelectedFilter.Value);
+        Assert.Equal(DocumentOpenMode.BlockEdit, settings.SelectedOpenMode.Value);
 
-        settings.SelectedFilter = settings.Filters.Single(choice => choice.Value == Sniplake.Core.Models.StatusFilters.NotObsolete);
+        settings.SelectedFilter = settings.Filters.Single(choice => choice.Value == Sniplake.Core.Models.StatusFilters.NotClosed);
         settings.SelectedOpenMode = settings.OpenModes.Single(choice => choice.Value == DocumentOpenMode.Preview);
         Assert.True(await settings.SaveAsync());
 
         var saved = await service.LoadAsync();
-        Assert.Equal(Sniplake.Core.Models.StatusFilters.NotObsolete, saved.DefaultStatusFilter);
+        Assert.Equal(Sniplake.Core.Models.StatusFilters.NotClosed, saved.DefaultStatusFilter);
         Assert.Equal(DocumentOpenMode.Preview, saved.DocumentOpenMode);
         Assert.Equal(DocumentOpenMode.Preview, session.Settings.DocumentOpenMode);
     }

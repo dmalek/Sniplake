@@ -10,12 +10,16 @@ New entries go under **Unreleased**; on release, rename that heading to the vers
 ### Added
 
 - Choosing a project's own node in the tree now opens a **project page** instead of an empty list and editor: the project name, how many documents it holds, the number of documents per status and three lists: documents handed off and **awaiting a return** (with the days they wait), **forgotten** drafts and documents being edited, and the ones **changed lately** (a click goes to the document), plus a **New document** button. A project without documents offers the first one. The documents of the project's root are still under **General**.
+- **Tools → Clean up AI leftovers…**: a dialog that deletes the copies of documents the MCP server keeps before an AI tool replaces a document's text (`mcp-backups`, only those older than a chosen number of days, 30 by default) and clears the AI request log. It shows how many copies there are and how much space they take; deleting asks for confirmation. Documents are never touched.
+- A **welcome dialog** on the very first start, before the main window: choose the language, theme, how documents open and your name, decide where your documents live (the default workspace with nothing to set up, your own workspace with a name and location, or an existing workspace folder), learn how Sniplake works, and copy the connection text for an AI tool (Claude Desktop, Claude Code, VS Code). It can be skipped; existing installations never see it. It also offers to create an **example project** ("Welcome") with a few short documents of different types and statuses (only when the workspace has no project yet).
 - The context menu of a project and of a folder inside a project has a new **Show in File Explorer** entry that opens the folder in the file manager (also for projects from elsewhere).
+- The context menu of the **Projects** node at the top of the project tree has two new entries: **New project…** and **New project from folder…**.
 - The default editor mode in Settings has a new choice, **Edit blocks (inline)**: every document opens in the preview with editing by blocks on.
 - While a document is being edited and has unsaved changes, an info bar at the top of the editor says the document was modified and has **Save** and **Cancel** (discards the changes) buttons. It is also shown while editing by blocks.
 
 ### Changed
 
+- New defaults: documents open in **Edit blocks (inline)** mode and the document list and search start with the **Open and finished** filter. Saved choices are kept; only installations that never chose a filter get the new filter.
 - Switching the **authorship view** (who wrote what) off now returns the editor to the mode it was in before (the editor, the preview or editing by blocks) instead of leaving it in the preview.
 - The document's Properties card now always shows the creation and last-change dates: when the document's header has no `_created` / `_updated`, the file's dates from the file system are shown instead.
 

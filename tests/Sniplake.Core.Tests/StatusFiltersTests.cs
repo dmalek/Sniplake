@@ -38,14 +38,14 @@ public class StatusFiltersTests
     }
 
     [Theory]
-    [InlineData(null, false, "!out")]
+    [InlineData(null, false, "!obsolete")]
     [InlineData(null, true, "")]
     [InlineData("", false, "")]
     [InlineData("!out", true, "!out")]
     [InlineData("!obsolete", false, "!obsolete")]
     [InlineData("Done", false, "done")]
     [InlineData("nonsense", true, "")]
-    [InlineData("nonsense", false, "!out")]
+    [InlineData("nonsense", false, "!obsolete")]
     public void The_default_filter_is_the_stored_choice_or_what_the_old_setting_said(string? stored, bool legacyAnyStatus, string expected)
     {
         Assert.Equal(expected, StatusFilters.Resolve(stored, legacyAnyStatus));

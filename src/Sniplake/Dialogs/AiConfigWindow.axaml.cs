@@ -38,7 +38,7 @@ public partial class AiConfigWindow : Window
     private void InitializeComponent() => AvaloniaXamlLoader.Load(this);
 
     /// <summary>The MCP server sits in the "mcp" folder next to the app.</summary>
-    private static string FindServerPath()
+    internal static string FindServerPath()
     {
         var name = OperatingSystem.IsWindows() ? "sniplake-mcp.exe" : "sniplake-mcp";
         return Path.Combine(AppContext.BaseDirectory, "mcp", name);

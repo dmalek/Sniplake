@@ -69,7 +69,7 @@ public sealed class AppSettings
     public int ListGrouping { get; set; } = 1;
 
     /// <summary>Mode a document opens in (see <see cref="DocumentOpenMode"/>).</summary>
-    public DocumentOpenMode DocumentOpenMode { get; set; } = DocumentOpenMode.NotSet;
+    public DocumentOpenMode DocumentOpenMode { get; set; } = DocumentOpenMode.BlockEdit;
 
     /// <summary>Whether documents and folders can be moved by dragging them in the main window (off by default; the "Move…" menu always works).</summary>
     public bool AllowDragDrop { get; set; }

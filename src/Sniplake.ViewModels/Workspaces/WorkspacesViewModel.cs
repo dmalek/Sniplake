@@ -111,36 +111,17 @@ public sealed partial class WorkspacesViewModel : ObservableObject
         }
 
         Error = string.Empty;
-        var workspace = new Workspace(result.Name, result.Path);
-        if (mode == WorkspaceEditMode.New)
+        Workspace workspace;
+        try
         {
-            // The folder and its structure are made now, so a problem (no permission, bad path) shows up here and not at the next start.
-            try
-            {
-                await new RootFolderService().EnsureStructureAsync(result.Path);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
-            {
-                Error = Loc.F("workspaces.createFailed", result.Path, ex.Message);
-                return;
-            }
-
-            await WorkspaceMarker.WriteAsync(result.Path, workspace.Id, workspace.Name, replace: true);
+            workspace = await WorkspaceSetup.PrepareAsync(_settings, mode, result);
         }
-        else
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
-            // An opened workspace keeps the identity it has in its marker file, unless that id is already in the list
-            // (a copy of a folder that is listed): then the copy is a workspace of its own and gets its own id.
-            var marker = await WorkspaceMarker.ReadAsync(result.Path);
-            if (marker is { Id.Length: > 0 } && !_settings.Workspaces.Any(w => w.Id == marker.Id))
-            {
-                workspace.Id = marker.Id;
-            }
-
-            await WorkspaceMarker.WriteAsync(result.Path, workspace.Id, workspace.Name, replace: marker?.Id != workspace.Id);
+            Error = Loc.F("workspaces.createFailed", result.Path, ex.Message);
+            return;
         }
 
-        result.ApplyMcpOptions(workspace);
         _settings.Workspaces.Add(workspace);
         if (await TrySaveAsync())
         {

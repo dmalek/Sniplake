@@ -25,10 +25,15 @@ Postavke su zasebno u `%AppData%\Sniplake\settings.json`. Budući da su dokument
 
 ## 2. Prvo pokretanje
 
-1. Pokreni Sniplake (`Sniplake.App.exe`, ili `dotnet run --project src/Sniplake.App` iz izvornog koda).
-2. Odaberi **root mapu**. Aplikacija sama kreira podmape i osnovne predloške.
-3. Ikona se pojavi u trayu. Desni klik daje izbornik: otvori glavni prozor, postavke workspacea, postavke, dnevnici, o aplikaciji, izlaz.
-4. U **Postavkama** odaberi jezik (engleski ili hrvatski; vrijedi nakon ponovnog pokretanja) i temu (prati Windows / svijetla / tamna).
+1. Pokreni Sniplake.
+2. Pojavi se **dijalog dobrodošlice** (samo prvi put; može se preskočiti):
+   - odaberi jezik (mijenja se odmah), temu, način otvaranja dokumenata i, po želji, svoje ime;
+   - odaberi **workspace**: zadani u `Documents/Sniplake` (ništa se ne postavlja), vlastiti (naziv i lokacija) ili postojeću mapu workspacea (npr. s drugog računala ili iz sigurnosne kopije);
+   - pročitaj kako Sniplake radi i odluči hoćeš li stvoriti **primjer projekta** „Dobrodošli” (nekoliko kratkih dokumenata različitih vrsta i statusa; obriši ga kad god želiš);
+   - kopiraj **tekst za povezivanje** svojeg AI alata (Claude Desktop, Claude Code ili VS Code). Pristup AI alata već je uključen za novi workspace; ograničenja postavljaš u postavkama workspacea. Isti tekst je i u izborniku *Alati → Konfiguracija AI alata*.
+3. Sniplake priprema odabrani workspace s podmapama i osnovnim predlošcima. Druge workspaceove možeš dodati poslije.
+4. Ikona se pojavi u trayu. Desni klik daje izbornik: otvori glavni prozor, postavke workspacea, postavke, dnevnici, o aplikaciji, izlaz.
+5. Sve iz dijaloga poslije možeš promijeniti u **Postavkama**.
 
 ---
 

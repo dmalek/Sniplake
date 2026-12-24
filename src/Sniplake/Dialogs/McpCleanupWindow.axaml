@@ -1,0 +1,35 @@
+<Window CanMinimize="False" xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:m="using:Sniplake.ViewModels.McpCleanup"
+        x:Class="Sniplake.Dialogs.McpCleanupWindow"
+        x:DataType="m:McpCleanupViewModel"
+        Icon="/Assets/sniplake.ico"
+        Title="{Binding Title}"
+        Background="{DynamicResource WindowBackgroundBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
+        Width="520" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <StackPanel Margin="16" Spacing="12">
+    <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
+
+    <StackPanel Spacing="6">
+      <TextBlock Text="{Binding BackupsHeader}" FontWeight="SemiBold" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="{Binding DaysLabel}" VerticalAlignment="Center" />
+        <NumericUpDown Value="{Binding Days}" Minimum="0" Maximum="3650" Increment="1" FormatString="0" Width="130" />
+      </StackPanel>
+      <TextBlock Text="{Binding BackupsText}" Classes="secondary" TextWrapping="Wrap" />
+      <Button Content="{Binding DeleteBackupsLabel}" Command="{Binding DeleteBackupsCommand}"
+              HorizontalAlignment="Left" MinWidth="160" />
+    </StackPanel>
+
+    <StackPanel Spacing="6">
+      <TextBlock Text="{Binding LogHeader}" FontWeight="SemiBold" />
+      <TextBlock Text="{Binding LogText}" Classes="secondary" TextWrapping="Wrap" />
+      <Button Content="{Binding ClearLogLabel}" Command="{Binding ClearLogCommand}"
+              HorizontalAlignment="Left" MinWidth="160" />
+    </StackPanel>
+
+    <Button Content="{Binding CloseLabel}" HorizontalAlignment="Right" MinWidth="96" HorizontalContentAlignment="Center"
+            IsCancel="True" Click="Close_Click" />
+  </StackPanel>
+</Window>

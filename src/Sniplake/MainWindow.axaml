@@ -89,6 +89,7 @@
             <TextBlock Classes="icon" FontSize="14" Text="{Binding Source=folder, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
           </MenuItem.Icon>
         </MenuItem>
+        <Separator />
         <MenuItem Header="{Binding SettingsLabel}" Command="{Binding OpenSettingsCommand}">
           <MenuItem.Icon>
             <TextBlock Classes="icon" FontSize="14" Text="{Binding Source=settings, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
@@ -130,6 +131,11 @@
           </MenuItem.Icon>
         </MenuItem>
         <Separator />
+        <MenuItem Header="{Binding McpCleanupLabel}" Click="OnMcpCleanupClick">
+          <MenuItem.Icon>
+            <TextBlock Classes="icon" FontSize="14" Text="{Binding Source=delete, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+          </MenuItem.Icon>
+        </MenuItem>
         <MenuItem Header="{Binding AiConfigLabel}" Click="OnAiConfigClick">
           <MenuItem.Icon>
             <TextBlock Classes="icon" FontSize="14" Text="{Binding Source=settings, Converter={x:Static conv:IconGlyphConverter.Instance}}" />

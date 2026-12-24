@@ -10,6 +10,7 @@ using Sniplake.ImportLog;
 using Sniplake.McpLog;
 using Sniplake.ViewModels;
 using Sniplake.ViewModels.Layout;
+using Sniplake.ViewModels.Onboarding;
 
 namespace Sniplake;
 
@@ -30,11 +31,45 @@ public partial class App : Application
 
             var loader = new WorkspaceLoader(settings, new RootFolderService(), AppDataLocation.DefaultWorkspaceFolder());
             var workspace = new WorkspaceContext(loader);
-            var dialogs = new DialogService(() => desktop.MainWindow);
-            var launcher = new ShellFileLauncher();
-            var main = new MainViewModel(workspace, MainLayout.CreateDefaultPanes(workspace, dialogs, new EditorWindowService(workspace, dialogs, launcher), launcher, new McpLogWindowService(workspace, dialogs), new ImportLogWindowService(workspace, dialogs)));
-            desktop.MainWindow = new MainWindow(settings, saved) { DataContext = main };
-            _ = main.InitializeAsync();
+
+            void StartMain()
+            {
+                var dialogs = new DialogService(() => desktop.MainWindow);
+                var launcher = new ShellFileLauncher();
+                var main = new MainViewModel(workspace, MainLayout.CreateDefaultPanes(workspace, dialogs, new EditorWindowService(workspace, dialogs, launcher), launcher, new McpLogWindowService(workspace, dialogs), new ImportLogWindowService(workspace, dialogs)));
+                var window = new MainWindow(settings, saved) { DataContext = main };
+                desktop.MainWindow = window;
+                window.Show();
+                _ = main.InitializeAsync();
+            }
+
+            if (saved.Workspaces.Count == 0 && saved.RootFolder is null)
+            {
+                // The very first run: a welcome dialog before the main window. Closing or skipping it is fine; the defaults apply.
+                WelcomeWindow? welcome = null;
+                var welcomeModel = new WelcomeViewModel(
+                    saved, AiConfigWindow.FindServerPath(), AppDataLocation.DefaultWorkspaceFolder(), new DialogService(() => welcome), ThemeApplier.Apply);
+                welcome = new WelcomeWindow(welcomeModel);
+                var started = false;
+                welcome.Closing += (_, _) =>
+                {
+                    if (started)
+                    {
+                        return;
+                    }
+
+                    started = true;
+                    welcomeModel.Apply(saved);
+                    Task.Run(() => settings.SaveAsync(saved)).GetAwaiter().GetResult();
+                    loader.CreateSampleProject = welcomeModel.WantsSampleProject;
+                    StartMain(); // the main window is shown before the dialog closes, so the application does not end in between
+                };
+                desktop.MainWindow = welcome;
+            }
+            else
+            {
+                StartMain();
+            }
         }
 
         base.OnFrameworkInitializationCompleted();
