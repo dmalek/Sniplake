@@ -583,16 +583,16 @@ public sealed partial class DocumentListPaneViewModel : PaneViewModel
 
     private void Show(IReadOnlyList<DocumentItem> items, IReadOnlyList<DocumentRow> rows, string emptyText)
     {
-        Items.Clear();
-        foreach (var item in items)
+        // Only what differs is changed, so the list does not flash when it is read again after a save.
+        CollectionSynchronizer.Sync(Rows, rows, row => row.Key, (shown, read) => shown.ShowsSameAs(read));
+        var kept = Rows.OfType<DocumentItem>().ToList();
+        if (!kept.SequenceEqual(Items))
         {
-            Items.Add(item);
-        }
-
-        Rows.Clear();
-        foreach (var row in rows)
-        {
-            Rows.Add(row);
+            Items.Clear();
+            foreach (var item in kept)
+            {
+                Items.Add(item);
+            }
         }
 
         EmptyText = items.Count == 0 ? emptyText : string.Empty;

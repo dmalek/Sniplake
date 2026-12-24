@@ -71,6 +71,9 @@ public sealed class AppSettings
     /// <summary>Mode a document opens in (see <see cref="DocumentOpenMode"/>).</summary>
     public DocumentOpenMode DocumentOpenMode { get; set; } = DocumentOpenMode.BlockEdit;
 
+    /// <summary>True (default): a changed document is saved by itself a moment after the last change and when the editor loses the focus. Templates and actions are always saved by hand.</summary>
+    public bool AutoSave { get; set; } = true;
+
     /// <summary>Whether documents and folders can be moved by dragging them in the main window (off by default; the "Move…" menu always works).</summary>
     public bool AllowDragDrop { get; set; }
 

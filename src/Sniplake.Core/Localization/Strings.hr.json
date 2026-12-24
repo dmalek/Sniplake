@@ -500,6 +500,8 @@
   "settings.closeToTray": "Zatvaranje prozora ostavlja Sniplake u trayu",
   "settings.noteMode": "Zadani način uređivača",
   "settings.noteModeDesc": "Kad prijeđeš na drugi dokument, vraća se na zadani način. Ručna promjena (Ctrl+E) traje do idućeg dokumenta. Bez zadanog: način ostaje kakav je bio.",
+  "settings.autoSave": "Automatsko spremanje dokumenata",
+  "settings.autoSaveDesc": "Izmijenjeni dokument sprema se nekoliko sekundi nakon što prestaneš tipkati i kad napustiš uređivač. Predlošci i akcije uvijek se spremaju ručno. Ranije verzije ostaju u povijesti projekta.",
   "settings.notSet": "Nije postavljen",
   "settings.maxHistory":"Najveći broj stavki u povijesti",
   "settings.moveUp": "Pomakni gore",

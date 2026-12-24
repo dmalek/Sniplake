@@ -48,6 +48,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         // A single status saved by an earlier version is no longer offered: it counts as the open documents.
         _selectedFilter = Filters.FirstOrDefault(choice => choice.Value == filter) ?? Filters[0];
         _selectedOpenMode = OpenModes.First(choice => choice.Value == settings.DocumentOpenMode);
+        _autoSave = settings.AutoSave;
     }
 
     public string WindowTitle { get; } = Loc.T("settings.windowTitle");
@@ -124,6 +125,14 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private OpenModeChoice _selectedOpenMode;
 
+    public string AutoSaveLabel { get; } = Loc.T("settings.autoSave");
+
+    public string AutoSaveHint { get; } = Loc.T("settings.autoSaveDesc");
+
+    /// <summary>Documents are saved by themselves while they are edited.</summary>
+    [ObservableProperty]
+    private bool _autoSave;
+
     public string McpTagLabel { get; } = Loc.T("mcp.tag");
 
     public string McpTagHint { get; } = Loc.T("mcp.tagDesc");
@@ -190,5 +199,6 @@ public sealed partial class SettingsViewModel : ObservableObject
         settings.McpDocumentTag = McpTag.Trim();
         settings.DefaultStatusFilter = SelectedFilter.Value;
         settings.DocumentOpenMode = SelectedOpenMode.Value;
+        settings.AutoSave = AutoSave;
     }
 }

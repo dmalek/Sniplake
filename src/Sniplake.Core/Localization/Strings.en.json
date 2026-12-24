@@ -500,6 +500,8 @@
   "settings.closeToTray": "Closing the window keeps Sniplake in the tray",
   "settings.noteMode": "Default editor mode",
   "settings.noteModeDesc": "When you switch to another document, it returns to the default mode. A manual change (Ctrl+E) lasts until the next document. With no default, the mode stays as it was.",
+  "settings.autoSave": "Save documents automatically",
+  "settings.autoSaveDesc": "A changed document is saved a couple of seconds after you stop typing and when you leave the editor. Templates and actions are always saved by hand. Earlier versions stay in the project history.",
   "settings.notSet": "Not set",
   "settings.maxHistory":"Maximum number of history items",
   "settings.moveUp": "Move up",

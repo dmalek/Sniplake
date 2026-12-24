@@ -40,7 +40,30 @@ public partial class MarkdownEditorView : UserControl
         Editor.TextArea.SelectionChanged += (_, _) => UpdatePeek();
         KeyDown += (_, e) => HandleKey(e);
         DataContextChanged += (_, _) => Attach();
+
+        // Saving by itself (documents only, when the setting is on): also when the text box loses the focus or the window is left.
+        Editor.LostFocus += (_, _) => _ = _viewModel?.AutoSaveNowAsync();
+        AttachedToVisualTree += (_, _) =>
+        {
+            _window = TopLevel.GetTopLevel(this) as Window;
+            if (_window is not null)
+            {
+                _window.Deactivated += OnWindowDeactivated;
+            }
+        };
+        DetachedFromVisualTree += (_, _) =>
+        {
+            if (_window is not null)
+            {
+                _window.Deactivated -= OnWindowDeactivated;
+                _window = null;
+            }
+        };
     }
+
+    private Window? _window;
+
+    private void OnWindowDeactivated(object? sender, EventArgs e) => _ = _viewModel?.AutoSaveNowAsync();
 
     /// <summary>Gives the focus to the text box.</summary>
     public void FocusEditor() => Editor.Focus();

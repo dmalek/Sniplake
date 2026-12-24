@@ -855,8 +855,26 @@ public sealed partial class DocumentEditorViewModel : MarkdownEditingViewModel, 
         OnPropertyChanged(nameof(StatusText));
     }
 
-    /// <summary>Saves the text; false (with a message) when it could not be saved.</summary>
+    /// <summary>Documents are saved by themselves, unless the setting is off.</summary>
+    protected override bool AutoSaveEnabled => HasDocument && _workspace.Current?.Settings.AutoSave == true;
+
+    private readonly SemaphoreSlim _saveGate = new(1, 1);
+
+    /// <summary>Saves the text; false (with a message) when it could not be saved. One save at a time: a save by itself and one by hand must not overlap.</summary>
     public override async Task<bool> TrySaveAsync()
+    {
+        await _saveGate.WaitAsync();
+        try
+        {
+            return await SaveCoreAsync();
+        }
+        finally
+        {
+            _saveGate.Release();
+        }
+    }
+
+    private async Task<bool> SaveCoreAsync()
     {
         if (_document is null || _repository is null)
         {

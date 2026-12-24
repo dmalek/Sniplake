@@ -132,14 +132,37 @@ public sealed partial class HistoryCardViewModel : SideCardViewModel
         }
 
         var keep = SelectedRow?.Version.VersionId;
-        Rows.Clear();
-        foreach (var row in rows)
-        {
-            Rows.Add(row);
-        }
-
+        ShowRows(rows);
         EmptyText = empty;
         SelectedRow = keep is null ? null : Rows.FirstOrDefault(row => row.Version.VersionId == keep);
+    }
+
+    /// <summary>
+    /// Brings the list to <paramref name="rows"/> changing only what differs, so the rows that stay do not disappear and come back
+    /// (a save of the open document reads the list again, and with saving by itself that happens often).
+    /// </summary>
+    private void ShowRows(IReadOnlyList<HistoryRow> rows)
+    {
+        for (var i = 0; i < rows.Count; i++)
+        {
+            var row = rows[i];
+            if (i < Rows.Count && Rows[i].Version.VersionId == row.Version.VersionId)
+            {
+                if (Rows[i].When != row.When || Rows[i].Author != row.Author)
+                {
+                    Rows[i] = row;
+                }
+            }
+            else
+            {
+                Rows.Insert(i, row); // a new version (or one that was merged into another); the ones that went away end up below and are cut
+            }
+        }
+
+        while (Rows.Count > rows.Count)
+        {
+            Rows.RemoveAt(Rows.Count - 1);
+        }
     }
 
     /// <summary>Chooses the version with this id in the list (the list is read again first: the version may be a new one).</summary>

@@ -102,6 +102,125 @@ public sealed class DocumentEditorViewModelTests : IDisposable
         Assert.Equal("Mine, unsaved", editor.Text);
     }
 
+    [Fact]
+    public async Task Changed_text_is_saved_by_itself_after_the_delay()
+    {
+        var (editor, list) = await CreateAsync();
+        await editor.OpenAsync(Item(list, "One"));
+        editor.AutoSaveDelay = TimeSpan.FromMilliseconds(30);
+
+        editor.Text = "Typed";
+        Assert.True(editor.IsDirty);
+        await Eventually(() => !editor.IsDirty);
+
+        Assert.Contains("Typed", File.ReadAllText(FileOf("one")));
+    }
+
+    [Fact]
+    public async Task The_unsaved_banner_is_not_shown_while_the_text_is_saved_by_itself()
+    {
+        var (editor, list) = await CreateAsync();
+        await editor.OpenAsync(Item(list, "One"));
+        editor.IsPreviewMode = false;
+
+        editor.Text = "Typing";
+
+        Assert.True(editor.IsDirty);
+        Assert.False(editor.ShowUnsavedBanner);
+    }
+
+    [Fact]
+    public async Task Reading_the_list_again_after_a_save_keeps_the_rows_that_did_not_change()
+    {
+        var (editor, list) = await CreateAsync();
+        await editor.OpenAsync(Item(list, "One"));
+        var two = Item(list, "Two");
+        var oldOne = Item(list, "One");
+        var rows = list.Rows.ToList();
+
+        editor.Text = "Changed first text";
+        Assert.True(await editor.TrySaveAsync());
+        var changes = new List<System.Collections.Specialized.NotifyCollectionChangedAction>();
+        list.Rows.CollectionChanged += (_, e) => changes.Add(e.Action);
+        await list.RefreshAsync();
+
+        Assert.Same(two, Item(list, "Two")); // the same row, not a new one
+        Assert.NotSame(oldOne, Item(list, "One")); // the saved one shows its new first line
+        Assert.Equal(rows.Count, list.Rows.Count);
+        Assert.DoesNotContain(System.Collections.Specialized.NotifyCollectionChangedAction.Reset, changes); // the list was not cleared
+        Assert.Contains(list.Items, item => item.Preview == "Changed first text");
+    }
+
+    [Fact]
+    public async Task Further_typing_postpones_the_save_by_itself()
+    {
+        var (editor, list) = await CreateAsync();
+        await editor.OpenAsync(Item(list, "One"));
+        editor.AutoSaveDelay = TimeSpan.FromMilliseconds(400);
+
+        editor.Text = "a";
+        await Task.Delay(250);
+        editor.Text = "ab";
+        await Task.Delay(250);
+
+        Assert.True(editor.IsDirty); // 500 ms since the first change, only 250 since the last
+        await Eventually(() => !editor.IsDirty);
+        Assert.Contains("ab", File.ReadAllText(FileOf("one")));
+    }
+
+    [Fact]
+    public async Task AutoSaveNow_saves_without_waiting()
+    {
+        var (editor, list) = await CreateAsync();
+        await editor.OpenAsync(Item(list, "One"));
+
+        editor.Text = "Left the editor";
+        await editor.AutoSaveNowAsync();
+
+        Assert.False(editor.IsDirty);
+        Assert.Contains("Left the editor", File.ReadAllText(FileOf("one")));
+    }
+
+    [Fact]
+    public async Task Nothing_is_saved_by_itself_when_the_setting_is_off()
+    {
+        var (editor, list) = await CreateAsync();
+        await editor.OpenAsync(Item(list, "One"));
+        var context = (WorkspaceContext)typeof(DocumentEditorViewModel)
+            .GetField("_workspace", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(editor)!;
+        context.Current!.Settings.AutoSave = false;
+        editor.AutoSaveDelay = TimeSpan.FromMilliseconds(30);
+
+        editor.Text = "Stays unsaved";
+        await editor.AutoSaveNowAsync();
+        await Task.Delay(200);
+
+        Assert.True(editor.IsDirty);
+        Assert.DoesNotContain("Stays unsaved", File.ReadAllText(FileOf("one")));
+    }
+
+    [Fact]
+    public async Task A_failed_save_by_itself_is_not_repeated_until_the_text_is_saved_by_hand()
+    {
+        var (editor, list) = await CreateAsync();
+        await editor.OpenAsync(Item(list, "One"));
+        editor.AutoSaveDelay = TimeSpan.FromMilliseconds(30);
+        File.WriteAllText(FileOf("one"), "---\n_title: One\n---\nChanged elsewhere"); // the file moved on: a save is a conflict
+        File.SetLastWriteTimeUtc(FileOf("one"), DateTime.UtcNow.AddMinutes(5));
+
+        editor.Text = "Mine";
+        await Eventually(() => editor.Message.Length > 0);
+        Assert.NotEmpty(editor.Message);
+
+        Assert.True(editor.ShowUnsavedBanner); // the save by itself failed: now the text is shown as unsaved
+        editor.Message = string.Empty;
+        editor.Text = "Mine, more";
+        await Task.Delay(300);
+
+        Assert.Empty(editor.Message); // no second attempt
+        Assert.True(editor.IsDirty);
+    }
+
     private static async Task Eventually(Func<bool> condition)
     {
         for (var i = 0; i < 100 && !condition(); i++)

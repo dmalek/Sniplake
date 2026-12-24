@@ -12,6 +12,11 @@ public sealed class DocumentGroupHeader : DocumentRow
         StatusKey = statusKey;
     }
 
+    public override string Key => $"group:{StatusKey}:{Color}:{Name}";
+
+    public override bool ShowsSameAs(DocumentRow other) =>
+        other is DocumentGroupHeader header && header.Key == Key && header.Description == Description && header.Count == Count;
+
     public string Name { get; }
 
     /// <summary>What the group stands for (the purpose of a type, the meaning of a status); shown in the full view.</summary>

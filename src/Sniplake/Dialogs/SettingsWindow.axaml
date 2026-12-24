@@ -71,6 +71,16 @@
             <Border Classes="card">
               <Grid ColumnDefinitions="*,Auto">
                 <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding AutoSaveLabel}" />
+                  <TextBlock Classes="secondary" Text="{Binding AutoSaveHint}" TextWrapping="Wrap" MaxWidth="320" HorizontalAlignment="Left" />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" VerticalAlignment="Center" IsChecked="{Binding AutoSave, Mode=TwoWay}" OnContent="" OffContent=""
+                              AutomationProperties.Name="{Binding AutoSaveLabel}" />
+              </Grid>
+            </Border>
+            <Border Classes="card">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center">
                   <TextBlock Text="{Binding FilterLabel}" />
                   <TextBlock Classes="secondary" Text="{Binding FilterHint}" TextWrapping="Wrap" MaxWidth="320" HorizontalAlignment="Left" />
                 </StackPanel>

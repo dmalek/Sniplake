@@ -54,6 +54,15 @@ public sealed class DocumentItem : DocumentRow
         Preview = item.Location;
     }
 
+    public override string Key => Bin is { } bin ? "bin:" + bin.BinId : "doc:" + Path;
+
+    public override bool ShowsSameAs(DocumentRow other) =>
+        other is DocumentItem item && item.Key == Key
+        && item.Title == Title && item.FolderPath == FolderPath && item.Updated == Updated && item.UpdatedText == UpdatedText
+        && item.Flagged == Flagged && item.Status == Status && item.StatusText == StatusText && item.StatusKey == StatusKey
+        && item.Preview == Preview && item.ExpectReturn == ExpectReturn && item.IsClosed == IsClosed && item.StaleText == StaleText
+        && item.Kind == Kind && item.IsMcpScope == IsMcpScope && item.TagTexts.SequenceEqual(TagTexts) && item.Tags.SequenceEqual(Tags);
+
     /// <summary>The recycle bin item behind a deleted document; null for an ordinary document.</summary>
     public BinItem? Bin { get; }
 

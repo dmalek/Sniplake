@@ -76,11 +76,91 @@ public abstract partial class MarkdownEditingViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     private string _text = string.Empty;
 
-    partial void OnTextChanged(string value) => OnEditingStateChanged();
+    partial void OnTextChanged(string value)
+    {
+        OnEditingStateChanged();
+        ScheduleAutoSave();
+    }
 
     /// <summary>Set when something is opened: the view puts it into the text box (the text box is the one that changes <see cref="Text"/> afterwards).</summary>
     [ObservableProperty]
     private string _loadedText = string.Empty;
+
+    partial void OnLoadedTextChanged(string value) => AutoSaveSuspended = false; // another text was put in: a failed save is no reason to stop any more
+
+    // ---- Saving by itself ------------------------------------------------------------------------------------
+
+    /// <summary>Whether the text is saved by itself (a moment after the last change, and when <see cref="AutoSaveNowAsync"/> is called). Only documents do it.</summary>
+    protected virtual bool AutoSaveEnabled => false;
+
+    /// <summary>How long the text must stay unchanged before it is saved by itself.</summary>
+    public TimeSpan AutoSaveDelay { get; set; } = TimeSpan.FromSeconds(2);
+
+    private CancellationTokenSource? _autoSave;
+
+    // Set when a save by itself failed (e.g. the file was changed elsewhere): it is not tried again until the text is replaced or saved by hand.
+    private bool _autoSaveSuspended;
+
+    private bool AutoSaveSuspended
+    {
+        get => _autoSaveSuspended;
+        set
+        {
+            if (_autoSaveSuspended != value)
+            {
+                _autoSaveSuspended = value;
+                OnPropertyChanged(nameof(ShowUnsavedBanner));
+            }
+        }
+    }
+
+    private void ScheduleAutoSave()
+    {
+        CancelAutoSave();
+        if (!AutoSaveEnabled || AutoSaveSuspended || !IsDirty)
+        {
+            return;
+        }
+
+        var source = _autoSave = new CancellationTokenSource();
+        _ = AutoSaveAfterDelayAsync(source.Token);
+    }
+
+    private void CancelAutoSave()
+    {
+        _autoSave?.Cancel();
+        _autoSave?.Dispose();
+        _autoSave = null;
+    }
+
+    private async Task AutoSaveAfterDelayAsync(CancellationToken token)
+    {
+        try
+        {
+            await Task.Delay(AutoSaveDelay, token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        await AutoSaveNowAsync();
+    }
+
+    /// <summary>Saves the changed text now when saving by itself is on (the editor lost the focus); does nothing otherwise.</summary>
+    public async Task AutoSaveNowAsync()
+    {
+        CancelAutoSave();
+        if (!AutoSaveEnabled || AutoSaveSuspended || !IsDirty)
+        {
+            return;
+        }
+
+        if (!await TrySaveAsync())
+        {
+            AutoSaveSuspended = true;
+        }
+    }
 
     public bool ShowEditor => HasDocument && !IsPreviewMode;
 
@@ -91,8 +171,11 @@ public abstract partial class MarkdownEditingViewModel : ObservableObject
 
     public bool IsDirty => HasDocument && !string.Equals(Text, SavedText, StringComparison.Ordinal);
 
-    /// <summary>The info bar over the editor: the text was changed and not saved yet (while editing, in the editor or by blocks; not in the plain preview).</summary>
-    public bool ShowUnsavedBanner => IsDirty && (ShowEditor || ShowBlockEdit);
+    /// <summary>
+    /// The info bar over the editor: the text was changed and not saved yet (while editing, in the editor or by blocks; not in the plain preview).
+    /// Where the text is saved by itself it appears only when that failed.
+    /// </summary>
+    public bool ShowUnsavedBanner => IsDirty && (ShowEditor || ShowBlockEdit) && (!AutoSaveEnabled || AutoSaveSuspended);
 
     public string CancelLabel { get; } = Loc.T("common.cancel");
 
@@ -355,7 +438,14 @@ public abstract partial class MarkdownEditingViewModel : ObservableObject
     private bool CanSave() => IsDirty;
 
     [RelayCommand(CanExecute = nameof(CanSave))]
-    private async Task SaveAsync() => await TrySaveAsync();
+    private async Task SaveAsync()
+    {
+        CancelAutoSave();
+        if (await TrySaveAsync())
+        {
+            AutoSaveSuspended = false;
+        }
+    }
 
     /// <summary>Saves the text; false (with a message) when it could not be saved.</summary>
     public abstract Task<bool> TrySaveAsync();
