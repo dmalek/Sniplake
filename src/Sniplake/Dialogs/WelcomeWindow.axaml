@@ -1,0 +1,110 @@
+<Window CanMinimize="False" xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ob="using:Sniplake.ViewModels.Onboarding"
+        xmlns:wv="using:Sniplake.ViewModels.Workspaces"
+        x:Class="Sniplake.Dialogs.WelcomeWindow"
+        x:DataType="ob:WelcomeViewModel"
+        Icon="/Assets/sniplake.ico"
+        Title="{Binding Title}"
+        Background="{DynamicResource WindowBackgroundBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
+        Width="660" Height="620" CanResize="False"
+        WindowStartupLocation="CenterScreen">
+  <DockPanel Margin="24">
+    <StackPanel DockPanel.Dock="Top" Spacing="2" Margin="0,0,0,16">
+      <TextBlock Text="{Binding StepText}" Classes="secondary" />
+      <TextBlock Text="{Binding StepTitle}" FontSize="22" FontWeight="SemiBold" />
+    </StackPanel>
+
+    <DockPanel DockPanel.Dock="Bottom" LastChildFill="False" Margin="0,16,0,0">
+      <Button Content="{Binding SkipLabel}" DockPanel.Dock="Left" MinWidth="96" HorizontalContentAlignment="Center" Click="Skip_Click" />
+      <Button Content="{Binding NextLabel}" DockPanel.Dock="Right" Classes="accent" MinWidth="120" HorizontalContentAlignment="Center"
+              IsVisible="{Binding !IsLastStep}" IsDefault="True" Click="Next_Click" />
+      <Button Content="{Binding FinishLabel}" DockPanel.Dock="Right" Classes="accent" MinWidth="120" HorizontalContentAlignment="Center"
+              IsVisible="{Binding IsLastStep}" IsDefault="True" Click="Next_Click" />
+      <Button Content="{Binding BackLabel}" DockPanel.Dock="Right" Margin="0,0,8,0" MinWidth="96" HorizontalContentAlignment="Center"
+              IsVisible="{Binding CanGoBack}" Command="{Binding BackCommand}" />
+    </DockPanel>
+
+    <Grid>
+      <!-- Step 1: choices -->
+      <StackPanel IsVisible="{Binding IsStepChoices}" Spacing="6">
+        <TextBlock Text="{Binding Step1Intro}" TextWrapping="Wrap" Margin="0,0,0,10" />
+        <TextBlock Text="{Binding LanguageLabel}" />
+        <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" HorizontalAlignment="Stretch" Margin="0,0,0,6" />
+        <TextBlock Text="{Binding ThemeLabel}" />
+        <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" HorizontalAlignment="Stretch" Margin="0,0,0,6" />
+        <TextBlock Text="{Binding OpenModeLabel}" />
+        <ComboBox ItemsSource="{Binding OpenModes}" SelectedItem="{Binding SelectedOpenMode}" HorizontalAlignment="Stretch" Margin="0,0,0,6" />
+        <TextBlock Text="{Binding NameLabel}" />
+        <TextBox Text="{Binding Name, Mode=TwoWay}" />
+        <TextBlock Text="{Binding NameHint}" Classes="secondary" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <!-- Step 2: workspace -->
+      <ScrollViewer IsVisible="{Binding IsStepWorkspace}">
+        <StackPanel Spacing="8" Margin="0,0,8,0">
+          <TextBlock Text="{Binding WorkspaceIntro}" TextWrapping="Wrap" Margin="0,0,0,4" />
+
+          <RadioButton GroupName="Workspace" IsChecked="{Binding IsWorkspaceDefault, Mode=TwoWay}" Content="{Binding WorkspaceDefaultLabel}" />
+          <TextBlock Text="{Binding WorkspaceDefaultHint}" Classes="secondary" TextWrapping="Wrap" Margin="28,-6,0,4" />
+
+          <RadioButton GroupName="Workspace" IsChecked="{Binding IsWorkspaceNew, Mode=TwoWay}" Content="{Binding WorkspaceNewLabel}" />
+          <StackPanel Spacing="4" Margin="28,0,0,4" DataContext="{Binding NewWorkspace}" x:DataType="wv:WorkspaceEditViewModel"
+                      IsVisible="{Binding $parent[Window].((ob:WelcomeViewModel)DataContext).IsWorkspaceNew}">
+            <TextBlock Text="{Binding NameLabel}" />
+            <TextBox Text="{Binding Name, Mode=TwoWay}" />
+            <TextBlock Text="{Binding PathLabel}" />
+            <DockPanel LastChildFill="True">
+              <Button DockPanel.Dock="Right" Content="{Binding ChooseLabel}" Command="{Binding BrowseCommand}" Margin="8,0,0,0" />
+              <TextBox Text="{Binding Path, Mode=TwoWay}" />
+            </DockPanel>
+            <TextBlock Text="{Binding Preview}" IsVisible="{Binding HasPreview}" Classes="secondary" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" Foreground="{DynamicResource CautionBrush}" TextWrapping="Wrap" />
+          </StackPanel>
+          <TextBlock Text="{Binding WorkspaceNewHint}" Classes="secondary" TextWrapping="Wrap" Margin="28,-6,0,4"
+                     IsVisible="{Binding !IsWorkspaceNew}" />
+
+          <RadioButton GroupName="Workspace" IsChecked="{Binding IsWorkspaceExisting, Mode=TwoWay}" Content="{Binding WorkspaceExistingLabel}" />
+          <StackPanel Spacing="4" Margin="28,0,0,4" DataContext="{Binding ExistingWorkspace}" x:DataType="wv:WorkspaceEditViewModel"
+                      IsVisible="{Binding $parent[Window].((ob:WelcomeViewModel)DataContext).IsWorkspaceExisting}">
+            <TextBlock Text="{Binding PathLabel}" />
+            <DockPanel LastChildFill="True">
+              <Button DockPanel.Dock="Right" Content="{Binding ChooseLabel}" Command="{Binding BrowseCommand}" Margin="8,0,0,0" />
+              <TextBox Text="{Binding Path, Mode=TwoWay}" />
+            </DockPanel>
+            <TextBlock Text="{Binding NameLabel}" />
+            <TextBox Text="{Binding Name, Mode=TwoWay}" />
+            <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" Foreground="{DynamicResource CautionBrush}" TextWrapping="Wrap" />
+          </StackPanel>
+          <TextBlock Text="{Binding WorkspaceExistingHint}" Classes="secondary" TextWrapping="Wrap" Margin="28,-6,0,4"
+                     IsVisible="{Binding !IsWorkspaceExisting}" />
+
+          <TextBlock Text="{Binding WorkspaceError}" IsVisible="{Binding HasWorkspaceError}" Foreground="{DynamicResource CautionBrush}" TextWrapping="Wrap" />
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- Step 3: how it works + example project -->
+      <StackPanel IsVisible="{Binding IsStepHow}" Spacing="12">
+        <TextBlock Text="{Binding Step2Intro}" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Step2Body}" TextWrapping="Wrap" LineHeight="22" />
+        <StackPanel Spacing="2" Margin="0,8,0,0">
+          <CheckBox IsEnabled="{Binding CanCreateSample}" IsChecked="{Binding CreateSampleProject, Mode=TwoWay}" Content="{Binding SampleLabel}" />
+          <TextBlock Text="{Binding SampleHint}" Classes="secondary" TextWrapping="Wrap" Margin="28,0,0,0" />
+        </StackPanel>
+      </StackPanel>
+
+      <!-- Step 4: connect an AI tool -->
+      <DockPanel IsVisible="{Binding IsStepAi}">
+        <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,10">
+          <TextBlock Text="{Binding Step3Intro}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding Step3How}" TextWrapping="Wrap" />
+          <ComboBox ItemsSource="{Binding Clients}" SelectedItem="{Binding SelectedClient}" MinWidth="200" />
+          <TextBlock Text="{Binding ConfigFileText}" Classes="secondary" TextWrapping="Wrap" />
+        </StackPanel>
+        <Button DockPanel.Dock="Bottom" Content="{Binding CopyLabel}" Margin="0,8,0,0" MinWidth="96" HorizontalContentAlignment="Center" Click="Copy_Click" />
+        <TextBox Text="{Binding ConfigText, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                 FontFamily="Consolas,Menlo,monospace" />
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</Window>

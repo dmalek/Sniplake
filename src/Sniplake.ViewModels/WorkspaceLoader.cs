@@ -20,14 +20,18 @@ public sealed class WorkspaceLoader
         _defaultFolder = defaultFolder;
     }
 
+    /// <summary>True when the person asked (in the welcome dialog) for the example project; it is made once, by the first load, and only when the workspace has no project yet.</summary>
+    public bool CreateSampleProject { get; set; }
+
     public async Task<WorkspaceLoadResult> LoadAsync(CancellationToken cancellationToken = default)
     {
         var settings = await _settings.LoadAsync(cancellationToken);
         WorkspaceCatalog.Normalize(settings);
 
+        var firstRun = settings.RootFolder is null;
         try
         {
-            if (settings.RootFolder is null)
+            if (firstRun)
             {
                 // First run: no questions, the data goes to Documents/Sniplake.
                 try
@@ -58,7 +62,14 @@ public sealed class WorkspaceLoader
             var paths = new RootFolderPaths();
             paths.Set(root);
             paths.Locations.Apply(await WorkspaceMarker.ReadProjectsAsync(root, cancellationToken)); // where the projects are
-            return new(new WorkspaceSession(settings, workspace, paths, _settings), WorkspaceLoadError.None);
+            var session = new WorkspaceSession(settings, workspace, paths, _settings);
+            if (CreateSampleProject)
+            {
+                CreateSampleProject = false; // once only: a later load (another workspace) never adds it
+                await Onboarding.SampleProject.CreateAsync(session, cancellationToken);
+            }
+
+            return new(session, WorkspaceLoadError.None);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

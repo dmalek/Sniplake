@@ -25,10 +25,15 @@ Settings are kept separately in `%AppData%\Sniplake\settings.json`. Because docu
 
 ## 2. First launch
 
-1. Start Sniplake (`Sniplake.App.exe`, or `dotnet run --project src/Sniplake.App` from source).
-2. Choose the **root folder**. The application creates the subfolders and the basic templates.
-3. The icon appears in the tray. Right-click opens a menu: open main window, workspace settings, settings, logs, about, exit.
-4. In **Settings** choose the language (English or Croatian; takes effect after a restart) and the theme (follow Windows / light / dark).
+1. Start Sniplake.
+2. A **welcome dialog** appears (only the very first time; you can skip it):
+   - choose the language (it switches at once), the theme, how documents open and, optionally, your name;
+   - choose the **workspace**: the default one in `Documents/Sniplake` (nothing to set up), your own (name and location) or an existing workspace folder (for example from another computer or a backup);
+   - read how Sniplake works and decide whether to create the **example project** "Welcome" (a few short documents of different types and statuses; delete it whenever you like);
+   - copy the **connection text** for your AI tool (Claude Desktop, Claude Code or VS Code). Access for AI tools is already on for the new workspace; you set its limits in the workspace settings. The text is also under *Tools → AI tool configuration*.
+3. Sniplake prepares the chosen workspace with its subfolders and the basic templates. You can add other workspaces later.
+4. The icon appears in the tray. Right-click opens a menu: open main window, workspace settings, settings, logs, about, exit.
+5. Everything from the dialog can be changed later in **Settings**.
 
 ---
 

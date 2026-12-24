@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
@@ -12,6 +12,8 @@
     <!-- Built-in document kind templates, one folder per UI language (a new language: add its folder and a line here). -->
     <EmbeddedResource Include="Storage\KindTemplates\en\*.md" LogicalName="Sniplake.Core.Storage.KindTemplates.en.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Storage\KindTemplates\hr\*.md" LogicalName="Sniplake.Core.Storage.KindTemplates.hr.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Onboarding\SampleProject\en\*.md" LogicalName="Sniplake.Core.Onboarding.SampleProject.en.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Onboarding\SampleProject\hr\*.md" LogicalName="Sniplake.Core.Onboarding.SampleProject.hr.%(Filename)%(Extension)" />
     <!-- Built-in default actions (first line "# Title", then the prompt), one folder per UI language. -->
   </ItemGroup>
 
