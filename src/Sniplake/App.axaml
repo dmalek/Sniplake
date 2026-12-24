@@ -64,6 +64,9 @@
     <DataTemplate DataType="tv:TemplatesPaneViewModel">
       <tpl:TemplatesPane />
     </DataTemplate>
+    <DataTemplate DataType="prv:WorkbenchHomePaneViewModel">
+      <prj:WorkbenchHomePane />
+    </DataTemplate>
     <DataTemplate DataType="prv:ProjectHomePaneViewModel">
       <prj:ProjectHomePane />
     </DataTemplate>

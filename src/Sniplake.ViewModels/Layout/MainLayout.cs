@@ -98,6 +98,7 @@ public static class MainLayout
         };
         var rail = new SideRailPaneViewModel(sidePanel);
         var projectHome = new Projects.ProjectHomePaneViewModel(workspace, navigation, folders, documents, [documents, editor, sidePanel, rail]) { Commands = commands };
+        var workbenchHome = new Projects.WorkbenchHomePaneViewModel(workspace, navigation, folders, [documents, editor, sidePanel, rail]) { Commands = commands };
         // The search page takes the place of the folders, the list and the editor while the Search section is chosen.
         var search = new SearchPaneViewModel(workspace, navigation, [folders, documents, editor, sidePanel, rail]);
         var templates = new TemplatesPaneViewModel(workspace, navigation, [folders, documents, editor, sidePanel, rail], dialogs ?? new NoDialogs());
@@ -153,6 +154,7 @@ public static class MainLayout
             folders,
             documents,
             projectHome,
+            workbenchHome,
             editor,
             sidePanel,
             rail,

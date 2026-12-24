@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="using:Sniplake.Converters"
+             xmlns:p="using:Sniplake.ViewModels.Projects"
+             x:Class="Sniplake.Projects.WorkbenchHomePane"
+             x:DataType="p:WorkbenchHomePaneViewModel">
+  <UserControl.Styles>
+    <!-- The icons of the projects in the accent colour, like in the tree (set by a style there too) -->
+    <Style Selector="TextBlock.icon.accent"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}" /></Style>
+    <!-- A project that is switched off looks like in the tree: a faded icon and the name in italics -->
+    <Style Selector="Grid.closed > TextBlock.icon"><Setter Property="Opacity" Value="0.35" /></Style>
+    <Style Selector="Grid.closed > TextBlock"><Setter Property="FontStyle" Value="Italic" /></Style>
+  </UserControl.Styles>
+  <Grid Classes="pane">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="32,28" Spacing="20" MaxWidth="820" HorizontalAlignment="Stretch">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+          <TextBlock Grid.Column="0" Classes="icon accent" FontSize="26" VerticalAlignment="Center" Margin="0,0,12,0"
+                     Text="{Binding Source=box-multiple, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock Text="{Binding TitleLabel}" FontSize="20" FontWeight="SemiBold" />
+            <TextBlock Classes="secondary" Text="{Binding Summary}" />
+          </StackPanel>
+          <Button Grid.Column="2" Content="{Binding AddExistingLabel}" Command="{Binding AddExistingCommand}" VerticalAlignment="Center" Margin="0,0,8,0" />
+          <Button Grid.Column="3" Content="{Binding NewProjectLabel}" Command="{Binding NewProjectCommand}" VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- No projects yet -->
+        <Border IsVisible="{Binding IsEmpty}" Padding="24" CornerRadius="{DynamicResource ControlCornerRadius}" BorderThickness="1"
+                BorderBrush="{DynamicResource BorderBrush}">
+          <TextBlock Text="{Binding EmptyText}" TextWrapping="Wrap" Opacity="0.8" />
+        </Border>
+
+        <!-- The projects: a click goes to the project -->
+        <StackPanel IsVisible="{Binding HasProjects}" Spacing="4">
+          <Grid ColumnDefinitions="20,*,90,90,90,100" ColumnSpacing="16" Margin="8,0,8,4">
+            <TextBlock Grid.Column="1" Classes="secondary" Text="{Binding ProjectHeader}" />
+            <TextBlock Grid.Column="2" Classes="secondary" Text="{Binding DocumentsHeader}" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="3" Classes="secondary" Text="{Binding InProgressHeader}" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="4" Classes="secondary" Text="{Binding AwaitingHeader}" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="5" Classes="secondary" Text="{Binding LastChangeHeader}" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Projects}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="p:ProjectRow">
+                <Button Classes="nav" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,6"
+                        Command="{Binding $parent[UserControl].((p:WorkbenchHomePaneViewModel)DataContext).OpenProjectCommand}"
+                        CommandParameter="{Binding}">
+                  <Grid ColumnDefinitions="20,*,90,90,90,100" ColumnSpacing="16" Classes.closed="{Binding IsDisabled}">
+                    <TextBlock Grid.Column="0" Classes="icon accent" VerticalAlignment="Center"
+                               Text="{Binding Source=box, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="2" Text="{Binding Documents}" TextAlignment="Right" />
+                    <TextBlock Grid.Column="3" Text="{Binding InProgress}" TextAlignment="Right" />
+                    <TextBlock Grid.Column="4" Text="{Binding Awaiting}" TextAlignment="Right" />
+                    <TextBlock Grid.Column="5" Classes="secondary" Text="{Binding LastChange}" TextAlignment="Right" />
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>
