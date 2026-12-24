@@ -278,7 +278,8 @@ public sealed class MarkdownPreview : UserControl
         var editingBlocks = blockEdit is not null && _shownBlockEdit is not null;
         var keepPosition = !_loading && _shown is not null && (editingBlocks || key == _shown);
         var dark = ActualThemeVariant == ThemeVariant.Dark;
-        var patch = keepPosition && editingBlocks && marks is null && _shownMarks is null && ghosts is null && _shownGhosts is null && dark == _shownDark;
+        // Not after the preview was hidden: the script of a hidden page may run nowhere and still report "ok", leaving the old text.
+        var patch = !_wasHidden && keepPosition && editingBlocks && marks is null && _shownMarks is null && ghosts is null && _shownGhosts is null && dark == _shownDark;
         // The same text with block editing switched on or off: the open page gets the numbered pieces and the icons (or loses them).
         var toggle = !_wasHidden && !_loading && _shown is not null && key == _shown && marks is null && _shownMarks is null && ghosts is null && _shownGhosts is null
                      && dark == _shownDark && (blockEdit is null) != (_shownBlockEdit is null);
