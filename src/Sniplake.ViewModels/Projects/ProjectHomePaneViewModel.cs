@@ -33,7 +33,7 @@ public sealed record ProjectDocumentGroup(string Title, IReadOnlyList<ProjectDoc
 /// <summary>
 /// The page of a project: it takes the place of the list and the editor while the project's own node is chosen in the tree (the
 /// documents of its root are under "General", the others in their folders, so the project node lists nothing). Shows how many
-/// documents there are, how many are in progress and await a return, and three lists: changed lately, handed off and awaiting a return, forgotten (drafts and documents
+/// documents there are, how many are in progress and await a return, and four lists: flagged, handed off and awaiting a return, forgotten (drafts and documents
 /// being edited that were not touched for a long time). A project without documents offers a first one instead.
 /// </summary>
 public sealed partial class ProjectHomePaneViewModel : PaneViewModel
@@ -115,7 +115,7 @@ public sealed partial class ProjectHomePaneViewModel : PaneViewModel
 
     public ObservableCollection<ProjectNumberTile> Tiles { get; } = [];
 
-    /// <summary>The lists that have something to show, in this order: awaiting a return, forgotten, changed lately.</summary>
+    /// <summary>The lists that have something to show, in this order: flagged, awaiting a return, forgotten, changed lately.</summary>
     public ObservableCollection<ProjectDocumentGroup> Groups { get; } = [];
 
     /// <summary>The page is shown while the project's own node is chosen in the workbench.</summary>
@@ -206,6 +206,11 @@ public sealed partial class ProjectHomePaneViewModel : PaneViewModel
         }
 
         Groups.Clear();
+        AddGroup(Loc.T("main.flagged"), node.Path,
+            project.Where(d => d.Flagged)
+                .OrderBy(d => d.Title, StringComparer.CurrentCultureIgnoreCase)
+                .Select(d => (Document: d, Status: DocumentStatusField.Label(DocumentStatusField.Get(d)),
+                    Detail: (d.Updated ?? d.Created)?.ToLocalTime().ToString("d") ?? string.Empty)));
         AddGroup(Loc.T("overview.awaiting"), node.Path,
             ProjectOverview.AwaitingReturn(project, now).Take(ListCount)
                 .Select(a => (a.Document, Status: OutLabel(a.Document), Detail: a.DaysOut is { } days ? Loc.F("overview.waiting", days) : string.Empty)));
