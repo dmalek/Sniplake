@@ -99,6 +99,11 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void OpenImportLog() => _navigation?.Select(MainSection.ImportLog);
 
+    public string McpCleanupLabel { get; } = Loc.T("menu.mcpCleanup");
+
+    /// <summary>The view model of the Tools dialog that tidies the MCP backup copies and request log.</summary>
+    public McpCleanup.McpCleanupViewModel CreateMcpCleanup(Dialogs.IDialogService dialogs) => new(_workspace, dialogs);
+
     public string HelpMenuTitle { get; } = Loc.T("menu.help");
 
     public string AboutLabel { get; } = Loc.T("menu.about");

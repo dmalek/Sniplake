@@ -9,6 +9,7 @@ New entries go under **Unreleased**; on release, rename that heading to the vers
 
 ### Added
 
+- **Tools → Clean up AI leftovers…**: a dialog that deletes the copies of documents the MCP server keeps before an AI tool replaces a document's text (`mcp-backups`, only those older than a chosen number of days, 30 by default) and clears the AI request log. It shows how many copies there are and how much space they take; deleting asks for confirmation. Documents are never touched.
 - A **welcome dialog** on the very first start, before the main window: choose the language, theme, how documents open and your name, decide where your documents live (the default workspace with nothing to set up, your own workspace with a name and location, or an existing workspace folder), learn how Sniplake works, and copy the connection text for an AI tool (Claude Desktop, Claude Code, VS Code). It can be skipped; existing installations never see it. It also offers to create an **example project** ("Welcome") with a few short documents of different types and statuses (only when the workspace has no project yet).
 - The context menu of a project and of a folder inside a project has a new **Show in File Explorer** entry that opens the folder in the file manager (also for projects from elsewhere).
 - The context menu of the **Projects** node at the top of the project tree has two new entries: **New project…** and **New project from folder…**.

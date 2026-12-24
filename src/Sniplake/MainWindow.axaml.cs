@@ -122,6 +122,14 @@ public partial class MainWindow : Window
 
     private async void OnAiConfigClick(object? sender, RoutedEventArgs e) => await new Dialogs.AiConfigWindow().ShowDialog(this);
 
+    private async void OnMcpCleanupClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is ViewModels.MainViewModel main)
+        {
+            await new Dialogs.McpCleanupWindow(main.CreateMcpCleanup(new Dialogs.DialogService(() => this))).ShowDialog(this);
+        }
+    }
+
     private void OnExitClick(object? sender, RoutedEventArgs e) => Close();
 
     // A choice in the focus menu closes it.
