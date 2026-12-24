@@ -12,7 +12,15 @@ using Sniplake.ViewModels.Navigation;
 namespace Sniplake.ViewModels.Projects;
 
 /// <summary>One number of the project home: a status and how many documents have it.</summary>
-public sealed record ProjectStatusTile(string Label, int Count);
+public sealed record ProjectStatusTile(DocumentStatus Status, string Label, int Count)
+{
+    // The view colours the badge with the class of the status.
+    public bool IsDraft => Status == DocumentStatus.Draft;
+    public bool IsEditing => Status == DocumentStatus.Editing;
+    public bool IsDone => Status == DocumentStatus.Done;
+    public bool IsOut => Status == DocumentStatus.Out;
+    public bool IsObsolete => Status == DocumentStatus.Obsolete;
+}
 
 /// <summary>A document in one of the lists of the project page: where it lies, in what status, and what is worth saying about it (a date, days waiting).</summary>
 public sealed record ProjectDocumentRow(string Path, string FolderPath, string Title, string Place, string StatusLabel, string Detail);
@@ -153,15 +161,31 @@ public sealed partial class ProjectHomePaneViewModel : PaneViewModel
             return;
         }
 
+        Sniplake.Core.Storage.ProjectInfo? info = null;
+        try
+        {
+            info = await session.ProjectInfos.GetAsync(node.ProjectName);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // without its properties the project uses every status
+        }
+
+        if (version != _version)
+        {
+            return;
+        }
+
         var project = ProjectDocumentCounts.DocumentsOf(documents, node.Path).ToList();
         ProjectName = node.Title;
         IsEmpty = project.Count == 0;
         Summary = Loc.F("projectHome.summary", project.Count);
 
         Tiles.Clear();
-        foreach (var count in ProjectDocumentCounts.ByStatus(project))
+        var enabled = ProjectStatuses.EnabledOf(info);
+        foreach (var count in ProjectDocumentCounts.ByStatus(project).Where(c => enabled.Contains(c.Status))) // only the statuses the project uses
         {
-            Tiles.Add(new ProjectStatusTile(Loc.T("status." + count.Status.ToString().ToLowerInvariant()), count.Count));
+            Tiles.Add(new ProjectStatusTile(count.Status, DocumentStatusField.Label(count.Status), count.Count));
         }
 
         var now = DateTime.Now;

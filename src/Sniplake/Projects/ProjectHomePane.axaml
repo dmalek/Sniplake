@@ -39,8 +39,14 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="p:ProjectStatusTile">
               <Border Margin="0,0,8,0" Padding="12,10" CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource HoverBrush}">
-                <StackPanel>
-                  <TextBlock Classes="secondary" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                <StackPanel Spacing="4">
+                  <!-- The status as a coloured badge, like in the document list -->
+                  <Border Classes="pill" HorizontalAlignment="Left" Classes.draft="{Binding IsDraft}" Classes.editing="{Binding IsEditing}"
+                          Classes.done="{Binding IsDone}" Classes.out="{Binding IsOut}" Classes.obsolete="{Binding IsObsolete}">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Text="{Binding Label}" FontSize="11" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                  </Border>
                   <TextBlock Text="{Binding Count}" FontSize="22" FontWeight="SemiBold" />
                 </StackPanel>
               </Border>
