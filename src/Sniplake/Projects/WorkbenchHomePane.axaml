@@ -21,8 +21,18 @@
             <TextBlock Text="{Binding TitleLabel}" FontSize="20" FontWeight="SemiBold" />
             <TextBlock Classes="secondary" Text="{Binding Summary}" />
           </StackPanel>
-          <Button Grid.Column="2" Content="{Binding AddExistingLabel}" Command="{Binding AddExistingCommand}" VerticalAlignment="Center" Margin="0,0,8,0" />
-          <Button Grid.Column="3" Content="{Binding NewProjectLabel}" Command="{Binding NewProjectCommand}" VerticalAlignment="Center" />
+          <Button Classes="link" Grid.Column="2" Command="{Binding AddExistingCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Classes="icon" FontSize="14" Text="{Binding Source=folder-open, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+                <TextBlock Text="{Binding AddExistingLabel}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          <Button Classes="link" Grid.Column="3" Command="{Binding NewProjectCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Classes="icon" FontSize="14" Text="{Binding Source=folder-add, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+                <TextBlock Text="{Binding NewProjectLabel}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
         </Grid>
 
         <!-- No projects yet -->
@@ -33,12 +43,13 @@
 
         <!-- The projects: a click goes to the project -->
         <StackPanel IsVisible="{Binding HasProjects}" Spacing="4">
-          <Grid ColumnDefinitions="20,*,90,90,90,100" ColumnSpacing="16" Margin="8,0,8,4">
+          <Grid ColumnDefinitions="20,*,90,90,90,90,100" ColumnSpacing="16" Margin="8,0,8,4">
             <TextBlock Grid.Column="1" Classes="secondary" Text="{Binding ProjectHeader}" />
             <TextBlock Grid.Column="2" Classes="secondary" Text="{Binding DocumentsHeader}" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
             <TextBlock Grid.Column="3" Classes="secondary" Text="{Binding InProgressHeader}" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
             <TextBlock Grid.Column="4" Classes="secondary" Text="{Binding AwaitingHeader}" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
-            <TextBlock Grid.Column="5" Classes="secondary" Text="{Binding LastChangeHeader}" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="5" Classes="secondary" Text="{Binding ObsoleteHeader}" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="6" Classes="secondary" Text="{Binding LastChangeHeader}" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
           </Grid>
           <ItemsControl ItemsSource="{Binding Projects}">
             <ItemsControl.ItemTemplate>
@@ -46,14 +57,15 @@
                 <Button Classes="nav" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,6"
                         Command="{Binding $parent[UserControl].((p:WorkbenchHomePaneViewModel)DataContext).OpenProjectCommand}"
                         CommandParameter="{Binding}">
-                  <Grid ColumnDefinitions="20,*,90,90,90,100" ColumnSpacing="16" Classes.closed="{Binding IsDisabled}">
+                  <Grid ColumnDefinitions="20,*,90,90,90,90,100" ColumnSpacing="16" Classes.closed="{Binding IsDisabled}">
                     <TextBlock Grid.Column="0" Classes="icon accent" VerticalAlignment="Center"
                                Text="{Binding Source=box, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
                     <TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
                     <TextBlock Grid.Column="2" Text="{Binding Documents}" TextAlignment="Right" />
                     <TextBlock Grid.Column="3" Text="{Binding InProgress}" TextAlignment="Right" />
                     <TextBlock Grid.Column="4" Text="{Binding Awaiting}" TextAlignment="Right" />
-                    <TextBlock Grid.Column="5" Classes="secondary" Text="{Binding LastChange}" TextAlignment="Right" />
+                    <TextBlock Grid.Column="5" Text="{Binding Obsolete}" TextAlignment="Right" />
+                    <TextBlock Grid.Column="6" Classes="secondary" Text="{Binding LastChange}" TextAlignment="Right" />
                   </Grid>
                 </Button>
               </DataTemplate>

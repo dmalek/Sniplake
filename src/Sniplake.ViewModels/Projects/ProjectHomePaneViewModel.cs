@@ -12,7 +12,7 @@ using Sniplake.ViewModels.Navigation;
 namespace Sniplake.ViewModels.Projects;
 
 /// <summary>The colour of a number card of the project page: the statuses' own colours, grey for all documents.</summary>
-public enum TileColor { Neutral, Editing, Out }
+public enum TileColor { Neutral, Editing, Out, Obsolete }
 
 /// <summary>One number of the project page: what it counts, what that means and the count.</summary>
 public sealed record ProjectNumberTile(string Label, string Hint, string Value, TileColor Color)
@@ -21,6 +21,7 @@ public sealed record ProjectNumberTile(string Label, string Hint, string Value, 
     public bool IsNeutral => Color == TileColor.Neutral;
     public bool IsEditing => Color == TileColor.Editing;
     public bool IsOut => Color == TileColor.Out;
+    public bool IsObsolete => Color == TileColor.Obsolete;
 }
 
 /// <summary>A document in one of the lists of the project page: where it lies, in what status, and what is worth saying about it (a date, days waiting).</summary>
@@ -90,6 +91,8 @@ public sealed partial class ProjectHomePaneViewModel : PaneViewModel
     public ContentCommands? Commands { get; set; }
 
     public string NewDocumentLabel { get; } = Loc.T("main.newDocument");
+    public string PropertiesLabel { get; } = Loc.T("menu.projectProperties");
+    public string MaintenanceLabel { get; } = Loc.T("menu.maintenance");
     public string EmptyTitle { get; } = Loc.T("projectHome.emptyTitle");
     public string EmptyText { get; } = Loc.T("projectHome.emptyText");
     public string AiHint { get; } = Loc.T("projectHome.aiHint");
@@ -99,6 +102,10 @@ public sealed partial class ProjectHomePaneViewModel : PaneViewModel
 
     [ObservableProperty]
     private string _summary = string.Empty;
+
+    /// <summary>The project is switched on: only then it can be cleaned up (like the entry of the tree's menu).</summary>
+    [ObservableProperty]
+    private bool _canMaintain;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowContent))]
@@ -179,16 +186,23 @@ public sealed partial class ProjectHomePaneViewModel : PaneViewModel
 
         var project = ProjectDocumentCounts.DocumentsOf(documents, node.Path).ToList();
         ProjectName = node.Title;
+        CanMaintain = node.ShowDisable;
         IsEmpty = project.Count == 0;
-        Summary = Loc.F("projectHome.summary", project.Count);
+        var obsolete = project.Count(d => DocumentStatusField.Get(d) == DocumentStatus.Obsolete);
+        Summary = Loc.F("projectHome.summary", project.Count - obsolete);
 
         var now = DateTime.Now;
         Tiles.Clear();
-        Tiles.Add(new ProjectNumberTile(Loc.T("workbenchHome.documents"), Loc.T("projectHome.hint.documents"), project.Count.ToString(), TileColor.Neutral));
+        Tiles.Add(new ProjectNumberTile(Loc.T("workbenchHome.documents"), Loc.T("projectHome.hint.documents"), (project.Count - obsolete).ToString(), TileColor.Neutral));
         Tiles.Add(new ProjectNumberTile(Loc.T("workbenchHome.inProgress"), Loc.T("projectHome.hint.inProgress"), ProjectOverview.Progress(project).InProgress.ToString(), TileColor.Editing));
         if (ProjectStatuses.IsEnabled(info, DocumentStatus.Out)) // a project that does not hand documents off has nothing to await
         {
             Tiles.Add(new ProjectNumberTile(Loc.T("workbenchHome.awaiting"), Loc.T("projectHome.hint.awaiting"), ProjectOverview.AwaitingReturn(project, now).Count.ToString(), TileColor.Out));
+        }
+
+        if (obsolete > 0 || ProjectStatuses.IsEnabled(info, DocumentStatus.Obsolete)) // the outdated ones are counted apart from the rest
+        {
+            Tiles.Add(new ProjectNumberTile(Loc.T("workbenchHome.obsolete"), Loc.T("projectHome.hint.obsolete"), obsolete.ToString(), TileColor.Obsolete));
         }
 
         Groups.Clear();
@@ -231,6 +245,12 @@ public sealed partial class ProjectHomePaneViewModel : PaneViewModel
         var rest = ProjectOverview.RelativeFolder(document.FolderPath, project);
         return rest.Length == 0 ? Loc.T("unsorted.node") : rest.Replace("/", " › ");
     }
+
+    [RelayCommand]
+    private Task Properties() => Commands?.ProjectPropertiesAsync() ?? Task.CompletedTask;
+
+    [RelayCommand]
+    private Task Maintenance() => Commands?.ProjectMaintenanceAsync() ?? Task.CompletedTask;
 
     [RelayCommand]
     private Task NewDocument() => Commands?.NewDocumentAsync() ?? Task.CompletedTask;

@@ -12,6 +12,8 @@
     <Style Selector="Border.tile.editing TextBlock"><Setter Property="Foreground" Value="{DynamicResource StatusEditingBrush}" /></Style>
     <Style Selector="Border.tile.out"><Setter Property="Background" Value="{DynamicResource StatusOutTintBrush}" /></Style>
     <Style Selector="Border.tile.out TextBlock"><Setter Property="Foreground" Value="{DynamicResource StatusOutBrush}" /></Style>
+    <Style Selector="Border.tile.obsolete"><Setter Property="Background" Value="{DynamicResource StatusObsoleteTintBrush}" /></Style>
+    <Style Selector="Border.tile.obsolete TextBlock"><Setter Property="Foreground" Value="{DynamicResource StatusObsoleteBrush}" /></Style>
   </UserControl.Styles>
   <Grid Classes="pane">
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
@@ -25,7 +27,26 @@
             <TextBlock Text="{Binding ProjectName}" FontSize="20" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
             <TextBlock Classes="secondary" Text="{Binding Summary}" />
           </StackPanel>
-          <Button Grid.Column="2" Content="{Binding NewDocumentLabel}" Command="{Binding NewDocumentCommand}" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+            <Button Classes="link" Command="{Binding PropertiesCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Classes="icon" FontSize="14" Text="{Binding Source=info, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+                <TextBlock Text="{Binding PropertiesLabel}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Classes="link" Command="{Binding MaintenanceCommand}" IsVisible="{Binding CanMaintain}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Classes="icon" FontSize="14" Text="{Binding Source=delete, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+                <TextBlock Text="{Binding MaintenanceLabel}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Classes="link" Command="{Binding NewDocumentCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Classes="icon" FontSize="14" Text="{Binding Source=add, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+                <TextBlock Text="{Binding NewDocumentLabel}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
         </Grid>
 
         <!-- A project without documents: the first one -->
@@ -48,7 +69,7 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="p:ProjectNumberTile">
               <Border Classes="tile" Margin="0,0,8,0" Padding="12,10" CornerRadius="{DynamicResource ControlCornerRadius}"
-                      Classes.neutral="{Binding IsNeutral}" Classes.editing="{Binding IsEditing}" Classes.out="{Binding IsOut}">
+                      Classes.neutral="{Binding IsNeutral}" Classes.editing="{Binding IsEditing}" Classes.out="{Binding IsOut}" Classes.obsolete="{Binding IsObsolete}">
                 <StackPanel Spacing="2">
                   <TextBlock Classes="tileLabel" Text="{Binding Label}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                   <TextBlock Classes="tileHint" Text="{Binding Hint}" FontSize="11" TextWrapping="Wrap" Opacity="0.85" />

@@ -11,7 +11,7 @@ using Sniplake.ViewModels.Navigation;
 namespace Sniplake.ViewModels.Projects;
 
 /// <summary>One project in the list of the Projects page; the numbers are empty for a project that is switched off.</summary>
-public sealed record ProjectRow(string Path, string Title, bool IsDisabled, string Documents, string InProgress, string Awaiting, string LastChange);
+public sealed record ProjectRow(string Path, string Title, bool IsDisabled, string Documents, string InProgress, string Awaiting, string Obsolete, string LastChange);
 
 /// <summary>
 /// The page of the workbench: it takes the place of the list and the editor while the "Projects" node is chosen or nothing is chosen
@@ -83,6 +83,7 @@ public sealed partial class WorkbenchHomePaneViewModel : PaneViewModel
     public string DocumentsHeader { get; } = Loc.T("workbenchHome.documents");
     public string InProgressHeader { get; } = Loc.T("workbenchHome.inProgress");
     public string AwaitingHeader { get; } = Loc.T("workbenchHome.awaiting");
+    public string ObsoleteHeader { get; } = Loc.T("workbenchHome.obsolete");
     public string LastChangeHeader { get; } = Loc.T("workbenchHome.lastChange");
 
     [ObservableProperty]
@@ -149,7 +150,7 @@ public sealed partial class WorkbenchHomePaneViewModel : PaneViewModel
         {
             if (project.IsDisabled)
             {
-                Projects.Add(new ProjectRow(project.Path, project.DisplayTitle, true, string.Empty, string.Empty, string.Empty, string.Empty));
+                Projects.Add(new ProjectRow(project.Path, project.DisplayTitle, true, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty));
                 continue;
             }
 
@@ -159,9 +160,10 @@ public sealed partial class WorkbenchHomePaneViewModel : PaneViewModel
                 project.Path,
                 project.Title,
                 false,
-                own.Count.ToString(),
+                own.Count(d => DocumentStatusField.Get(d) != DocumentStatus.Obsolete).ToString(), // the obsolete ones have a column of their own
                 ProjectOverview.Progress(own).InProgress.ToString(),
                 ProjectOverview.AwaitingReturn(own, now).Count.ToString(),
+                own.Count(d => DocumentStatusField.Get(d) == DocumentStatus.Obsolete).ToString(),
                 changed?.ToLocalTime().ToString("d") ?? string.Empty));
         }
 
