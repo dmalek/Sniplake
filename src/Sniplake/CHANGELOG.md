@@ -26,6 +26,7 @@ New entries go under **Unreleased**; on release, rename that heading to the vers
 
 ### Fixed
 
+- After adding a new block in the inline (block) editor, the text box in the dialog now gets the focus at once, so typing can start without a click (the focus was set too early, before the dialog was open).
 - With editing by blocks on, a newly added (empty) document no longer shows the text of the previously opened document: after the preview had been hidden, its page was patched in place without effect instead of being drawn again.
 - **Show in file manager** and **Open in external app** now work for documents of linked projects (projects from elsewhere); the file was looked for in the workspace's `projects/` folder instead of the project's own folder. The same fix applies to exporting such documents as Markdown files.
 - The block preview no longer shows stray footnote marks (`[^2] [^3] …`) under the block, and link definitions from the rest of the document are appended to it again.

@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Sniplake.Core.Localization;
 using Sniplake.Core.Markdown;
 
@@ -39,11 +40,22 @@ public sealed class BlockEditWindow : Window
             FontSize = 14,
             VerticalContentAlignment = VerticalAlignment.Top,
         };
-        _box.AttachedToVisualTree += (_, _) =>
+        // Focusing on attach is too early: the window is not active yet (and a closing menu hands focus back to the page), so the
+        // focus is set once the window is open and again when it becomes active, only until the box really has it.
+        var focused = false;
+        void FocusBox()
         {
-            _box.Focus();
+            if (focused)
+            {
+                return;
+            }
+
+            focused = _box.Focus();
             _box.CaretIndex = _box.Text?.Length ?? 0; // typing continues after the template (a marker, a fence...)
-        };
+        }
+
+        Opened += (_, _) => Dispatcher.UIThread.Post(FocusBox, DispatcherPriority.Input);
+        Activated += (_, _) => Dispatcher.UIThread.Post(FocusBox, DispatcherPriority.Input);
 
         var ok = new Button { Content = Loc.T("common.ok"), IsDefault = false, MinWidth = 80, HorizontalContentAlignment = HorizontalAlignment.Center };
         ok.Click += (_, _) => Close(_box.Text ?? string.Empty);
