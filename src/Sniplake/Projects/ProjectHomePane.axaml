@@ -4,6 +4,15 @@
              xmlns:p="using:Sniplake.ViewModels.Projects"
              x:Class="Sniplake.Projects.ProjectHomePane"
              x:DataType="p:ProjectHomePaneViewModel">
+  <UserControl.Styles>
+    <!-- The number cards: the colours of the statuses (grey for all documents), like the badges of the document list -->
+    <Style Selector="Border.tile.neutral"><Setter Property="Background" Value="{DynamicResource StatusDraftTintBrush}" /></Style>
+    <Style Selector="Border.tile.neutral TextBlock"><Setter Property="Foreground" Value="{DynamicResource StatusDraftBrush}" /></Style>
+    <Style Selector="Border.tile.editing"><Setter Property="Background" Value="{DynamicResource StatusEditingTintBrush}" /></Style>
+    <Style Selector="Border.tile.editing TextBlock"><Setter Property="Foreground" Value="{DynamicResource StatusEditingBrush}" /></Style>
+    <Style Selector="Border.tile.out"><Setter Property="Background" Value="{DynamicResource StatusOutTintBrush}" /></Style>
+    <Style Selector="Border.tile.out TextBlock"><Setter Property="Foreground" Value="{DynamicResource StatusOutBrush}" /></Style>
+  </UserControl.Styles>
   <Grid Classes="pane">
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
       <StackPanel Margin="32,28" Spacing="20" MaxWidth="820" HorizontalAlignment="Stretch">
@@ -29,7 +38,7 @@
           </StackPanel>
         </Border>
 
-        <!-- The number of documents with each status -->
+        <!-- The numbers of the project, like the columns of the list of projects -->
         <ItemsControl IsVisible="{Binding ShowContent}" ItemsSource="{Binding Tiles}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
@@ -37,17 +46,13 @@
             </ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="p:ProjectStatusTile">
-              <Border Margin="0,0,8,0" Padding="12,10" CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource HoverBrush}">
-                <StackPanel Spacing="4">
-                  <!-- The status as a coloured badge, like in the document list -->
-                  <Border Classes="pill" HorizontalAlignment="Left" Classes.draft="{Binding IsDraft}" Classes.editing="{Binding IsEditing}"
-                          Classes.done="{Binding IsDone}" Classes.out="{Binding IsOut}" Classes.obsolete="{Binding IsObsolete}">
-                    <StackPanel Orientation="Horizontal">
-                      <TextBlock Text="{Binding Label}" FontSize="11" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
-                  </Border>
-                  <TextBlock Text="{Binding Count}" FontSize="22" FontWeight="SemiBold" />
+            <DataTemplate x:DataType="p:ProjectNumberTile">
+              <Border Classes="tile" Margin="0,0,8,0" Padding="12,10" CornerRadius="{DynamicResource ControlCornerRadius}"
+                      Classes.neutral="{Binding IsNeutral}" Classes.editing="{Binding IsEditing}" Classes.out="{Binding IsOut}">
+                <StackPanel Spacing="2">
+                  <TextBlock Classes="tileLabel" Text="{Binding Label}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="tileHint" Text="{Binding Hint}" FontSize="11" TextWrapping="Wrap" Opacity="0.85" />
+                  <TextBlock Classes="tileValue" Text="{Binding Value}" FontSize="22" FontWeight="SemiBold" Margin="0,4,0,0" />
                 </StackPanel>
               </Border>
             </DataTemplate>

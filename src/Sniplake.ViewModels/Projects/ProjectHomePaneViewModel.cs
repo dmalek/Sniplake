@@ -11,15 +11,16 @@ using Sniplake.ViewModels.Navigation;
 
 namespace Sniplake.ViewModels.Projects;
 
-/// <summary>One number of the project home: a status and how many documents have it.</summary>
-public sealed record ProjectStatusTile(DocumentStatus Status, string Label, int Count)
+/// <summary>The colour of a number card of the project page: the statuses' own colours, grey for all documents.</summary>
+public enum TileColor { Neutral, Editing, Out }
+
+/// <summary>One number of the project page: what it counts, what that means and the count.</summary>
+public sealed record ProjectNumberTile(string Label, string Hint, string Value, TileColor Color)
 {
-    // The view colours the badge with the class of the status.
-    public bool IsDraft => Status == DocumentStatus.Draft;
-    public bool IsEditing => Status == DocumentStatus.Editing;
-    public bool IsDone => Status == DocumentStatus.Done;
-    public bool IsOut => Status == DocumentStatus.Out;
-    public bool IsObsolete => Status == DocumentStatus.Obsolete;
+    // The view colours the card with the class of its colour.
+    public bool IsNeutral => Color == TileColor.Neutral;
+    public bool IsEditing => Color == TileColor.Editing;
+    public bool IsOut => Color == TileColor.Out;
 }
 
 /// <summary>A document in one of the lists of the project page: where it lies, in what status, and what is worth saying about it (a date, days waiting).</summary>
@@ -31,7 +32,7 @@ public sealed record ProjectDocumentGroup(string Title, IReadOnlyList<ProjectDoc
 /// <summary>
 /// The page of a project: it takes the place of the list and the editor while the project's own node is chosen in the tree (the
 /// documents of its root are under "General", the others in their folders, so the project node lists nothing). Shows how many
-/// documents there are by status and three lists: changed lately, handed off and awaiting a return, forgotten (drafts and documents
+/// documents there are, how many are in progress and await a return, and three lists: changed lately, handed off and awaiting a return, forgotten (drafts and documents
 /// being edited that were not touched for a long time). A project without documents offers a first one instead.
 /// </summary>
 public sealed partial class ProjectHomePaneViewModel : PaneViewModel
@@ -105,7 +106,7 @@ public sealed partial class ProjectHomePaneViewModel : PaneViewModel
 
     public bool ShowContent => !IsEmpty;
 
-    public ObservableCollection<ProjectStatusTile> Tiles { get; } = [];
+    public ObservableCollection<ProjectNumberTile> Tiles { get; } = [];
 
     /// <summary>The lists that have something to show, in this order: awaiting a return, forgotten, changed lately.</summary>
     public ObservableCollection<ProjectDocumentGroup> Groups { get; } = [];
@@ -181,14 +182,15 @@ public sealed partial class ProjectHomePaneViewModel : PaneViewModel
         IsEmpty = project.Count == 0;
         Summary = Loc.F("projectHome.summary", project.Count);
 
+        var now = DateTime.Now;
         Tiles.Clear();
-        var enabled = ProjectStatuses.EnabledOf(info);
-        foreach (var count in ProjectDocumentCounts.ByStatus(project).Where(c => enabled.Contains(c.Status))) // only the statuses the project uses
+        Tiles.Add(new ProjectNumberTile(Loc.T("workbenchHome.documents"), Loc.T("projectHome.hint.documents"), project.Count.ToString(), TileColor.Neutral));
+        Tiles.Add(new ProjectNumberTile(Loc.T("workbenchHome.inProgress"), Loc.T("projectHome.hint.inProgress"), ProjectOverview.Progress(project).InProgress.ToString(), TileColor.Editing));
+        if (ProjectStatuses.IsEnabled(info, DocumentStatus.Out)) // a project that does not hand documents off has nothing to await
         {
-            Tiles.Add(new ProjectStatusTile(count.Status, DocumentStatusField.Label(count.Status), count.Count));
+            Tiles.Add(new ProjectNumberTile(Loc.T("workbenchHome.awaiting"), Loc.T("projectHome.hint.awaiting"), ProjectOverview.AwaitingReturn(project, now).Count.ToString(), TileColor.Out));
         }
 
-        var now = DateTime.Now;
         Groups.Clear();
         AddGroup(Loc.T("overview.awaiting"), node.Path,
             ProjectOverview.AwaitingReturn(project, now).Take(ListCount)
