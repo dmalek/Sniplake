@@ -160,6 +160,9 @@ public sealed partial class FolderNode : ObservableObject
 
     public bool IsProject => Kind == FolderNodeKind.Project;
 
+    /// <summary>A project can be made (new, or from an existing folder) on the "Projects" node.</summary>
+    public bool CanCreateProjectIn => IsProjectsRoot;
+
     /// <summary>A project whose folder is outside the workspace: it can be taken out of the workspace or renamed (only the name it is used under), not deleted.</summary>
     public bool IsExternal { get; set; }
 

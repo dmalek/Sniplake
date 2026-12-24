@@ -89,6 +89,10 @@ public sealed partial class FolderTreePaneViewModel : PaneViewModel
 
     public string NewFolderLabel { get; } = Loc.T("menu.newFolderItem");
 
+    public string NewProjectLabel { get; } = Loc.T("menu.newProjectItem");
+
+    public string ExistingProjectLabel { get; } = Loc.T("menu.existingProjectItem");
+
     public string RenameLabel { get; } = Loc.T("common.rename");
 
     public string ProjectPropertiesLabel { get; } = Loc.T("menu.projectProperties");

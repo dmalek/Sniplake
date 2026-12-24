@@ -89,6 +89,8 @@
           <MenuItem Header="{Binding SetScopeLabel}" Command="{Binding Commands.NarrowFocusCommand}" IsVisible="{Binding SelectedNode.ShowSetScope}" mi:MenuIcon.Name="target" />
           <MenuItem Header="{Binding RemoveScopeLabel}" Command="{Binding Commands.WidenFocusCommand}" IsVisible="{Binding SelectedNode.ShowRemoveScope}" mi:MenuIcon.Name="dismiss" />
           <Separator IsVisible="{Binding SelectedNode.ShowFocusItems}" />
+          <MenuItem Header="{Binding NewProjectLabel}" Command="{Binding Commands.NewRootCommand}" IsVisible="{Binding SelectedNode.CanCreateProjectIn}" mi:MenuIcon.Name="folder-add" />
+          <MenuItem Header="{Binding ExistingProjectLabel}" Command="{Binding Commands.AddExistingProjectCommand}" IsVisible="{Binding SelectedNode.CanCreateProjectIn}" mi:MenuIcon.Name="folder-open" />
           <MenuItem Header="{Binding NewDocumentLabel}" Command="{Binding Commands.NewDocumentCommand}" InputGesture="Ctrl+N" IsVisible="{Binding SelectedNode.CanCreateDocumentIn}" mi:MenuIcon.Name="note" />
           <MenuItem Header="{Binding Commands.EmptyBinLabel}" Command="{Binding Commands.EmptyBinCommand}" IsVisible="{Binding SelectedNode.IsBin}" mi:MenuIcon.Name="delete" />
           <MenuItem Header="{Binding NewFolderLabel}" Command="{Binding Commands.NewFolderCommand}" IsVisible="{Binding SelectedNode.CanCreateFolderIn}" mi:MenuIcon.Name="folder-add" />
