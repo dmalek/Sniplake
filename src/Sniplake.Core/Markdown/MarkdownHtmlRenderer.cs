@@ -192,7 +192,8 @@ public sealed class MarkdownHtmlRenderer
 
     /// <summary>
     /// Prefix of the messages of the block-editing page: <c>be:e:N</c> (edit piece N), <c>be:d:N</c> (delete it) and <c>be:a:N</c>
-    /// (add a piece after piece N; -1 is before the first; it also carries the place of the click: <c>be:a:N:x:y</c>). N is the number of the piece in <see cref="MarkdownBlockSplitter"/>.
+    /// (add a piece after piece N; -1 is before the first; it also carries the place of the click: <c>be:a:N:x:y</c>) and <c>be:p:0</c>
+    /// (Ctrl+V: the app writes the clipboard text after the last piece). N is the number of the piece in <see cref="MarkdownBlockSplitter"/>.
     /// </summary>
     public const string BlockMessagePrefix = "be:";
 
@@ -247,7 +248,9 @@ public sealed class MarkdownHtmlRenderer
             "if(best){gapAfter=best.after;plus.style.display='block';plus.style.top=(best.y+sy-10)+'px';" +
             "var left=els.length?Math.min.apply(null,rects.map(function(r){return r.left;}))+sx:sx+8;var right=els.length?Math.max.apply(null,rects.map(function(r){return r.right;}))+sx:sx+400;" +
             "plus.style.left=Math.max(left-24,sx)+'px';plus.style.width=(right-left+24)+'px';}else{plus.style.display='none';gapAfter=null;}};document.addEventListener('mousemove',mm);" +
-            "window.__be={off:function(){document.removeEventListener('mousemove',mm);document.removeEventListener('mouseleave',hide);hide();bar.remove();plus.remove();" +
+            // Ctrl+V (Cmd+V) on the page: the app reads the clipboard and writes it after the last piece ("be:p:0").
+            "var kd=function(ev){if((ev.ctrlKey||ev.metaKey)&&!ev.altKey&&!ev.shiftKey&&(ev.key==='v'||ev.key==='V')){ev.preventDefault();post(P+'p:0');}};document.addEventListener('keydown',kd);" +
+            "window.__be={off:function(){document.removeEventListener('mousemove',mm);document.removeEventListener('mouseleave',hide);document.removeEventListener('keydown',kd);hide();bar.remove();plus.remove();" +
             "var s=document.getElementById('bestyle');if(s){s.remove();}window.__be=null;}};" +
             "})();";
     }

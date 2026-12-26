@@ -133,6 +133,21 @@ public partial class MarkdownEditorView : UserControl
             case 'a':
                 await AddBlockAsync(owner, action.Index, action.At);
                 break;
+
+            case 'p':
+                // Ctrl+V on the page, without choosing a place: the clipboard text goes after the last block.
+                if (owner.Clipboard is { } clipboard && await clipboard.TryGetDataAsync() is { } data)
+                {
+                    using (data)
+                    {
+                        if (await data.TryGetTextAsync() is { } pasted && !string.IsNullOrWhiteSpace(pasted))
+                        {
+                            _viewModel.AppendBlocks(pasted);
+                        }
+                    }
+                }
+
+                break;
         }
     }
 

@@ -119,7 +119,7 @@ public sealed class MarkdownPreview : UserControl
             {
                 // "be:<e|d|a>:<piece number>" from the block-editing page.
                 var parts = message[MarkdownHtmlRenderer.BlockMessagePrefix.Length..].Split(':');
-                if (parts.Length is 2 or 4 && parts[0] is "e" or "d" or "a" && int.TryParse(parts[1], out var index))
+                if (parts.Length is 2 or 4 && parts[0] is "e" or "d" or "a" or "p" && int.TryParse(parts[1], out var index))
                 {
                     var at = parts.Length == 4
                         && double.TryParse(parts[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var x)

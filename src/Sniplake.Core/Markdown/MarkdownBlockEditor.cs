@@ -116,6 +116,10 @@ public static class MarkdownBlockEditor
         return markdown[..end] + newline + newline + text + newline + (after.Length == 0 ? string.Empty : newline + after);
     }
 
+    /// <summary>The text with <paramref name="newText"/> (any amount of Markdown, e.g. a pasted document) written after the last piece; into an empty document it becomes the whole text.</summary>
+    public static string? Append(string markdown, string newText) =>
+        Insert(markdown, Units(markdown).Count - 1, newText);
+
     private sealed record Piece(MarkdownUnit Unit, int Start, int End, bool IsListItem);
 
     private static IReadOnlyList<MarkdownUnit> Units(string markdown) =>

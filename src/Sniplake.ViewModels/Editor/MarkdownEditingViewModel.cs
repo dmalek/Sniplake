@@ -368,6 +368,9 @@ public abstract partial class MarkdownEditingViewModel : ObservableObject
     /// <summary>Writes a new block after block <paramref name="afterIndex"/> (-1: at the start); the change is not saved yet.</summary>
     public bool InsertBlock(int afterIndex, string markdown) => Apply(MarkdownBlockEditor.Insert(Text, afterIndex, markdown));
 
+    /// <summary>Writes <paramref name="markdown"/> after the last block (it fills an empty document); the change is not saved yet.</summary>
+    public bool AppendBlocks(string markdown) => Apply(MarkdownBlockEditor.Append(Text, markdown));
+
     private bool Apply(string? changed)
     {
         if (changed is null || !HasDocument)

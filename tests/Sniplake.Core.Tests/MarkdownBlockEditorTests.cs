@@ -75,6 +75,14 @@ public class MarkdownBlockEditorTests
     }
 
     [Fact]
+    public void Append_fills_an_empty_document_and_goes_after_the_last_piece()
+    {
+        Assert.Equal("# Pasted\n\nText.\n", MarkdownBlockEditor.Append(string.Empty, "# Pasted\n\nText."));
+        Assert.Equal(Doc + "\nTail.\n", MarkdownBlockEditor.Append(Doc, "Tail."));
+        Assert.Null(MarkdownBlockEditor.Append(Doc, "  "));
+    }
+
+    [Fact]
     public void Insert_of_a_list_item_after_an_item_makes_the_next_item()
     {
         Assert.Equal("# Title\n\nFirst paragraph.\n\n- one\n- new\n- two\n- three\n\nLast paragraph.\n", MarkdownBlockEditor.Insert(Doc, 2, "- new"));
