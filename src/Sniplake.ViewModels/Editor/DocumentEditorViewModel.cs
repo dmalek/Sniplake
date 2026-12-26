@@ -828,21 +828,28 @@ public sealed partial class DocumentEditorViewModel : MarkdownEditingViewModel, 
         ShowOptions(document, info);
         ShowMarks(document);
         // The default mode of the settings: every document opens in it; a switch by hand lasts until the next document.
-        IsPreviewMode = session.Settings.DocumentOpenMode switch
+        // Not on a reload of the same document (after our own save, an external change), nor when the document that was open comes back
+        // (refreshing the tree and the list after a save empties the selection for a moment): the mode chosen by hand stays.
+        var sameDocument = string.Equals(_lastOpenedPath, path, StringComparison.OrdinalIgnoreCase);
+        _lastOpenedPath = path;
+        if (!reload && !sameDocument)
         {
-            DocumentOpenMode.Edit => false,
-            DocumentOpenMode.Preview or DocumentOpenMode.BlockEdit => true,
-            _ => IsPreviewMode,
-        };
-        switch (session.Settings.DocumentOpenMode)
-        {
-            case DocumentOpenMode.Preview:
-                IsBlockEditOn = false;
-                break;
-            case DocumentOpenMode.BlockEdit:
-                IsAuthorshipOn = false; // both put their marks on the same blocks
-                IsBlockEditOn = true;
-                break;
+            IsPreviewMode = session.Settings.DocumentOpenMode switch
+            {
+                DocumentOpenMode.Edit => false,
+                DocumentOpenMode.Preview or DocumentOpenMode.BlockEdit => true,
+                _ => IsPreviewMode,
+            };
+            switch (session.Settings.DocumentOpenMode)
+            {
+                case DocumentOpenMode.Preview:
+                    IsBlockEditOn = false;
+                    break;
+                case DocumentOpenMode.BlockEdit:
+                    IsAuthorshipOn = false; // both put their marks on the same blocks
+                    IsBlockEditOn = true;
+                    break;
+            }
         }
 
         IsPeekOpen = false; // another document: the block preview goes away
@@ -859,6 +866,8 @@ public sealed partial class DocumentEditorViewModel : MarkdownEditingViewModel, 
     protected override bool AutoSaveEnabled => HasDocument && _workspace.Current?.Settings.AutoSave == true;
 
     private readonly SemaphoreSlim _saveGate = new(1, 1);
+
+    private string? _lastOpenedPath;
 
     /// <summary>Saves the text; false (with a message) when it could not be saved. One save at a time: a save by itself and one by hand must not overlap.</summary>
     public override async Task<bool> TrySaveAsync()

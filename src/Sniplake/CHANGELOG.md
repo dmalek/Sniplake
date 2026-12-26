@@ -33,6 +33,7 @@ New entries go under **Unreleased**; on release, rename that heading to the vers
 
 ### Fixed
 
+- After an autosave the editor no longer jumps back to the default document mode: reading the document again after a save or an external change, and the document list refreshing after a save, keep the mode chosen by hand (editor, blocks, preview).
 - The **History** card no longer empties and refills its list after every save (which was clearly visible with saving by itself): only the versions that changed are added or replaced. The **document list** is read again after a save the same way: the rows that did not change stay where they are.
 - After adding a new block in the inline (block) editor, the text box in the dialog now gets the focus at once, so typing can start without a click (the focus was set too early, before the dialog was open).
 - With editing by blocks on, a newly added (empty) document no longer shows the text of the previously opened document: after the preview had been hidden, its page was patched in place without effect instead of being drawn again.

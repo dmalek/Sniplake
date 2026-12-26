@@ -24,15 +24,37 @@ public sealed class EditorPaneViewModel : PaneViewModel
             {
                 if (_documents.SelectedItem is { IsBin: true } deleted)
                 {
+                    _selectionVersion++;
                     // A deleted document is not opened: the editor only says what it is and how to get it back.
                     _ = Editor.ShowMessageAsync(Loc.F("bin.previewBanner", deleted.Title, deleted.Preview, deleted.UpdatedText));
                 }
                 else
                 {
-                    _ = Editor.OpenAsync(_documents.SelectedItem);
+                    _ = OpenSelectedAsync();
                 }
             }
         };
+    }
+
+    private int _selectionVersion;
+
+    /// <summary>
+    /// An empty selection is acted on only if it lasts: refreshing the list after a save replaces the row of the open document, so the
+    /// selection is empty for a moment and then comes back. Closing and reading the document again would make the editor stutter.
+    /// </summary>
+    private async Task OpenSelectedAsync()
+    {
+        var version = ++_selectionVersion;
+        if (_documents.SelectedItem is null)
+        {
+            await Task.Delay(150);
+            if (version != _selectionVersion)
+            {
+                return;
+            }
+        }
+
+        await Editor.OpenAsync(_documents.SelectedItem);
     }
 
     /// <summary>The editor of the main window.</summary>
