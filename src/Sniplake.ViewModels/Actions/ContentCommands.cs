@@ -64,6 +64,18 @@ public sealed partial class ContentCommands : ObservableObject
 
     public string ShowInExplorerLabel { get; } = Loc.T("menu.showInExplorer");
 
+    public string CopyNameLabel { get; } = Loc.T("menu.copyName");
+
+    /// <summary>Copies the selected document's name to the clipboard.</summary>
+    [RelayCommand]
+    private async Task CopyName()
+    {
+        if (_list.SelectedItem is { IsBin: false } item)
+        {
+            await _dialogs.CopyToClipboardAsync(item.Title);
+        }
+    }
+
     public string StatusMenuLabel { get; } = Loc.T("status.field");
 
     public string StatusSetToLabel { get; } = Loc.T("status.setTo");

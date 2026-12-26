@@ -85,6 +85,9 @@ public interface IDialogService
     /// <summary>Shows a read-only text the person copies elsewhere (the prompt of an action), with buttons to copy it.</summary>
     Task ShowCopyTextAsync(string title, string description, string text) => Task.CompletedTask;
 
+    /// <summary>Puts the text on the system clipboard.</summary>
+    Task CopyToClipboardAsync(string text) => Task.CompletedTask;
+
     /// <summary>Tells the person that something went wrong.</summary>
     Task ShowErrorAsync(string message);
 }

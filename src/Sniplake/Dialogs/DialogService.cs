@@ -238,6 +238,15 @@ public sealed class DialogService : IDialogService
         await clipboard.SetDataAsync(data);
     }
 
+    /// <summary>Puts the text on the clipboard of the main window.</summary>
+    public async Task CopyToClipboardAsync(string text)
+    {
+        if (_owner()?.Clipboard is { } clipboard)
+        {
+            await CopyAsync(clipboard, text);
+        }
+    }
+
     /// <summary>The prompt of an action: read-only text with "Copy" (stays open, says "Copied"), "Copy and close" and "OK".</summary>
     public async Task ShowCopyTextAsync(string title, string description, string text)
     {

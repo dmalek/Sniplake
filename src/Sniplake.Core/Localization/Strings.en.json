@@ -73,6 +73,7 @@
   "menu.newFolderItem": "Folder",
   "menu.openExternal": "Open in external app",
   "menu.showInExplorer": "Show in File Explorer",
+  "menu.copyName": "Copy name to clipboard",
   "menu.openExternalFailed": "The file could not be opened in an external app.",
   "menu.openInWindow": "Open in new window",
   "editorWindow.closeTitle": "Unsaved changes",

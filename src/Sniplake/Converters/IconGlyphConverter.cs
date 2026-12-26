@@ -57,6 +57,7 @@ public sealed class IconGlyphConverter : IValueConverter
         ["more"] = 0xE825,        // MoreHorizontal24
         ["open"] = 0xF583,        // Open24 (in a window of its own)
         ["rename"] = 0xF66A,      // Rename24
+        ["copy"] = 0xF32C,        // Copy24
         ["export"] = 0xE0CC,      // ArrowExportUp24 (a document as a file)
         ["move"] = 0xF169,        // ArrowMove24
         ["checkmark"] = 0xF295,   // Checkmark24 (Done)

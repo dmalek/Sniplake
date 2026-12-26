@@ -41,6 +41,7 @@
               <doc:StatusQuickBar />
             </MenuItem.Header>
           </MenuItem>
+          <Separator IsVisible="{Binding ShowDocumentMenu}" />
           <MenuItem Header="{Binding NarrowToDocumentLabel}" Command="{Binding Commands.NarrowFocusToDocumentCommand}"
                     IsVisible="{Binding ShowNarrowToDocument}" mi:MenuIcon.Name="target" />
           <MenuItem Header="{Binding WidenLabel}" Command="{Binding Commands.NarrowFocusToDocumentCommand}" IsVisible="{Binding ShowWidenDocument}" mi:MenuIcon.Name="dismiss" />
@@ -51,6 +52,7 @@
           <MenuItem IsVisible="{Binding ShowSingleDocumentMenu}" Header="{Binding Commands.Editor.AiTagLabel}" ToggleType="CheckBox" IsChecked="{Binding Commands.Editor.HasAiTag, Mode=OneWay}"
                     Command="{Binding Commands.Editor.ToggleAiTagCommand}" mi:MenuIcon.Name="sparkle" />
           <Separator IsVisible="{Binding ShowSingleDocumentMenu}" />
+          <MenuItem IsVisible="{Binding ShowSingleDocumentMenu}" Header="{Binding Commands.CopyNameLabel}" Command="{Binding Commands.CopyNameCommand}" mi:MenuIcon.Name="copy" />
           <MenuItem IsVisible="{Binding ShowDocumentMenu}" Header="{Binding Commands.ExportLabel}" Command="{Binding Commands.ExportDocumentCommand}" mi:MenuIcon.Name="export" />
           <MenuItem IsVisible="{Binding ShowSingleDocumentMenu}" Header="{Binding RenameLabel}" Command="{Binding Commands.RenameDocumentCommand}" InputGesture="F2" mi:MenuIcon.Name="rename" />
           <MenuItem IsVisible="{Binding ShowDocumentMenu}" Header="{Binding MoveLabel}" Command="{Binding Commands.MoveDocumentCommand}" mi:MenuIcon.Name="move" />

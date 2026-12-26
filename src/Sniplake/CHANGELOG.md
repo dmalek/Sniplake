@@ -26,6 +26,8 @@ New entries go under **Unreleased**; on release, rename that heading to the vers
 
 ### Changed
 
+- The context menu of a document has a new item, **Copy name to clipboard**, which copies the document's name so it can be pasted elsewhere.
+- The **document context menu** in the list now has a separator under the status badges, so they are set apart from the commands below.
 - **MCP:** `create_document` and `import_document` can now save into the **top level (root) of a project**: leaving `folder` out or empty no longer fails; the descriptions of the tools say so (the assistant is still told to ask the user when they did not say where).
 - New defaults: documents open in **Edit blocks (inline)** mode and the document list and search start with the **Open and finished** filter. Saved choices are kept; only installations that never chose a filter get the new filter.
 - Switching the **authorship view** (who wrote what) off now returns the editor to the mode it was in before (the editor, the preview or editing by blocks) instead of leaving it in the preview.

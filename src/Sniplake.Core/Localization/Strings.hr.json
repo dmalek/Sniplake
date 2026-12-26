@@ -73,6 +73,7 @@
   "menu.newFolderItem": "Mapa",
   "menu.openExternal": "Otvori u vanjskoj aplikaciji",
   "menu.showInExplorer": "Prikaži u File Exploreru",
+  "menu.copyName": "Kopiraj naziv u međuspremnik",
   "menu.openExternalFailed": "Datoteku nije moguće otvoriti u vanjskoj aplikaciji.",
   "menu.openInWindow": "Otvori u novom prozoru",
   "editorWindow.closeTitle": "Nespremljene promjene",
