@@ -36,9 +36,9 @@ public sealed class McpAutoTag
     public void Apply(AppSettings settings)
     {
         var workspace = WorkspaceCatalog.GetActive(settings);
-        _switchTag = workspace is { McpEnabled: true } ? McpSettingsRules.NormalizeTag(settings.McpDocumentTag) : null;
+        _switchTag = workspace is { McpEnabled: true } ? McpSettingsRules.DocumentTag : null;
         _tag = workspace is { McpEnabled: true, McpAllowEdit: true, McpTagNewDocuments: true }
-            ? McpSettingsRules.NormalizeTag(settings.McpDocumentTag)
+            ? McpSettingsRules.DocumentTag
             : null;
     }
 }

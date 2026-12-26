@@ -38,7 +38,7 @@ public sealed record McpAccessInfo(
             scopeKind is null ? string.Empty : active!.McpFocusedScope,
             active is { McpAllowCreate: true },
             active is { McpAllowEdit: true },
-            settings.McpDocumentTag,
+            McpSettingsRules.DocumentTag,
             scopeKind);
     }
 

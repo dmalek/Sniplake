@@ -64,8 +64,7 @@ public sealed class ImportDocumentTools
         {
             throw new McpException("Importing files is switched off. The user can allow it in Sniplake settings (MCP server).");
         }
-        var tag = session.WriteTag
-                  ?? throw new McpException("Importing needs a tag, and none is set. The user can set it in Sniplake settings (MCP server).");
+        var tag = session.WriteTag;
 
         if (files is null || files.Count == 0)
         {

@@ -41,13 +41,13 @@ public class CreateDocumentToolsTests
         Assert.True(result.GetProperty("created").GetBoolean());
         Assert.Equal("SQL/MSSQL/upit-po-tablici.md", result.GetProperty("path").GetString());
         Assert.Equal("SQL/MSSQL", result.GetProperty("folder").GetString());
-        Assert.Equal(["mcp"], Strings(result.GetProperty("tags")));
+        Assert.Equal(["AI"], Strings(result.GetProperty("tags")));
 
         var document = Parse(await new DocumentTools(env.Context).GetDocument("SQL/MSSQL/upit-po-tablici.md"));
         Assert.Equal("Upit po tablici", document.GetProperty("title").GetString());
         Assert.Contains("{{tablica}}", document.GetProperty("content").GetString());
         Assert.Equal(["tablica", "id"], Strings(document.GetProperty("placeholders")));
-        Assert.Contains("mcp", Strings(document.GetProperty("tags")));
+        Assert.Contains("AI", Strings(document.GetProperty("tags")));
     }
 
     [Fact]
@@ -64,16 +64,15 @@ public class CreateDocumentToolsTests
     }
 
     [Fact]
-    public async Task The_tag_comes_from_the_settings_and_extra_tags_are_added_once()
+    public async Task The_tag_is_added_and_extra_tags_are_added_once()
     {
         using var env = NewEnvironment();
         AddFolder(env, "SQL");
-        env.WriteSettings(s => s.McpDocumentTag = "  ai ");
 
         var result = Parse(await new CreateDocumentTools(env.Context).CreateDocument(
             "Upit", "tekst", folder: "SQL", tags: ["izvjestaji", "IZVJESTAJI", "AI", " ", "sql"]));
 
-        Assert.Equal(["ai", "izvjestaji", "sql"], Strings(result.GetProperty("tags")));
+        Assert.Equal(["AI", "izvjestaji", "sql"], Strings(result.GetProperty("tags")));
     }
 
     [Fact]
@@ -132,22 +131,6 @@ public class CreateDocumentToolsTests
         var ex = await Assert.ThrowsAsync<McpException>(() => new CreateDocumentTools(env.Context).CreateDocument("Upit", "tekst", folder: "SQL"));
 
         Assert.Contains("disabled", ex.Message);
-        Assert.Empty(DocumentFiles(env));
-    }
-
-    [Theory]
-    [InlineData("")]
-    [InlineData("   ")]
-    [InlineData("a,b")]
-    public async Task Is_refused_without_a_usable_tag(string tag)
-    {
-        using var env = NewEnvironment();
-        AddFolder(env, "SQL");
-        env.WriteSettings(s => s.McpDocumentTag = tag);
-
-        var ex = await Assert.ThrowsAsync<McpException>(() => new CreateDocumentTools(env.Context).CreateDocument("Upit", "tekst", folder: "SQL"));
-
-        Assert.Contains("needs a tag", ex.Message);
         Assert.Empty(DocumentFiles(env));
     }
 
@@ -344,7 +327,7 @@ public class CreateDocumentToolsTests
         Assert.True(result.GetProperty("created").GetBoolean());
         var document = Parse(await new DocumentTools(env.Context).GetDocument(result.GetProperty("path").GetString()!));
         Assert.Contains("drugi dio", document.GetProperty("content").GetString());
-        Assert.Equal(["mcp"], Strings(document.GetProperty("tags")));
+        Assert.Equal(["AI"], Strings(document.GetProperty("tags")));
     }
 
     [Theory]

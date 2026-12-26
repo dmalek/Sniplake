@@ -545,7 +545,7 @@ public sealed partial class DocumentListPaneViewModel : PaneViewModel
             return;
         }
 
-        var loaded = await LoadAsync(session.ProjectDocuments, folder, McpSettingsRules.NormalizeTag(session.Settings.McpDocumentTag));
+        var loaded = await LoadAsync(session.ProjectDocuments, folder, McpSettingsRules.DocumentTag);
         // An "Out" view lists what is out whatever the status filter says (the filter would hide all of it).
         var rows = await GroupedAsync(session, folder.Kind is FolderNodeKind.Out or FolderNodeKind.OutGroup ? loaded : Filtered(loaded));
         var items = await MarkFocusAsync(session, rows.OfType<DocumentItem>().ToList());

@@ -30,7 +30,7 @@ public sealed record OpenModeChoice(DocumentOpenMode Value, string Name);
 
 /// <summary>
 /// The application settings, laid out like the Windows app but only with what this version has: the language, the theme and the
-/// tag of the documents the AI may change. Nothing is written until <see cref="SaveAsync"/>.
+/// other choices. Nothing is written until <see cref="SaveAsync"/>.
 /// </summary>
 public sealed partial class SettingsViewModel : ObservableObject
 {
@@ -43,7 +43,6 @@ public sealed partial class SettingsViewModel : ObservableObject
         _selectedLanguage = Languages.First(language => language.Code == Loc.Normalize(settings.Language));
         _selectedTheme = Themes.First(theme => theme.Value == settings.Theme);
         _selectedPreviewTheme = MarkdownThemes.First(choice => choice.Value == settings.PreviewTheme);
-        _mcpTag = settings.McpDocumentTag;
         var filter = StatusFilters.Resolve(settings.DefaultStatusFilter, settings.DefaultFilterAnyStatus);
         // A single status saved by an earlier version is no longer offered: it counts as the open documents.
         _selectedFilter = Filters.FirstOrDefault(choice => choice.Value == filter) ?? Filters[0];
@@ -133,23 +132,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private bool _autoSave;
 
-    public string McpTagLabel { get; } = Loc.T("mcp.tag");
-
-    public string McpTagHint { get; } = Loc.T("mcp.tagDesc");
-
     public string McpPrivacyNote { get; } = Loc.T("mcp.privacyNote");
-
-    /// <summary>The tag of the documents the AI creates and may change; empty means it may not write at all.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(McpTagWarning), nameof(HasMcpTagWarning), nameof(CanSave))]
-    private string _mcpTag;
-
-    /// <summary>Why the tag cannot be used (a comma or a line break in it); empty while it can.</summary>
-    public string McpTagWarning => McpSettingsRules.IsRejectedTag(McpTag) ? Loc.T("mcp.tagInvalid") : string.Empty;
-
-    public bool HasMcpTagWarning => McpTagWarning.Length > 0;
-
-    public bool CanSave => !HasMcpTagWarning;
 
     public string SaveLabel { get; } = Loc.T("common.save");
 
@@ -171,7 +154,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     /// </summary>
     public async Task<bool> SaveAsync()
     {
-        if (!CanSave || _session.SettingsService is not { } service)
+        if (_session.SettingsService is not { } service)
         {
             return false;
         }
@@ -196,7 +179,6 @@ public sealed partial class SettingsViewModel : ObservableObject
         settings.Language = SelectedLanguage.Code;
         settings.Theme = SelectedTheme.Value;
         settings.PreviewTheme = SelectedPreviewTheme.Value;
-        settings.McpDocumentTag = McpTag.Trim();
         settings.DefaultStatusFilter = SelectedFilter.Value;
         settings.DocumentOpenMode = SelectedOpenMode.Value;
         settings.AutoSave = AutoSave;

@@ -39,6 +39,10 @@ New entries go under **Unreleased**; on release, rename that heading to the vers
 - The block preview no longer shows stray footnote marks (`[^2] [^3] …`) under the block, and link definitions from the rest of the document are appended to it again.
 - Changes made outside Sniplake (a new folder or document, or text changed by an AI tool) now show up on their own: the folder tree, the document list, the open document and its history are refreshed. Unsaved text in the editor is never replaced.
 
+### Removed
+
+- The **AI tag setting** is gone from Settings. The tag that marks the documents the AI may edit is now always `AI`, the same in every workspace; the "set the tag first" warning in the workspace dialog is gone with it. A tag changed in an earlier version is ignored (documents carrying only the old tag must be given the `AI` tag to stay editable by AI).
+
 ## [0.9.0] - 2026-12-23
 
 ### Added

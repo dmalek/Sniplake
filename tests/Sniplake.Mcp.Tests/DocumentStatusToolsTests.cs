@@ -113,9 +113,9 @@ public class DocumentStatusToolsTests
     public async Task Editing_an_editing_document_keeps_it_editing_and_a_draft_becomes_editing()
     {
         using var env = NewEnvironment();
-        var working = await AddAsync(env, "Moj", DocumentStatus.Editing, null, "mcp");
-        var draft = await AddAsync(env, "Nacrt", DocumentStatus.Draft, null, "mcp");
-        var tagged = await AddAsync(env, "Samo tag", DocumentStatus.Draft, null, "mcp");
+        var working = await AddAsync(env, "Moj", DocumentStatus.Editing, null, "AI");
+        var draft = await AddAsync(env, "Nacrt", DocumentStatus.Draft, null, "AI");
+        var tagged = await AddAsync(env, "Samo tag", DocumentStatus.Draft, null, "AI");
         await FocusedAsync(env);
         var update = new UpdateDocumentTools(env.Context);
 
@@ -136,7 +136,7 @@ public class DocumentStatusToolsTests
     public async Task A_closed_document_cannot_be_changed(DocumentStatus status)
     {
         using var env = NewEnvironment();
-        var closed = await AddAsync(env, "Zatvoren", status, status == DocumentStatus.Out ? new HandOff("Review", "Marko", true) : null, "mcp");
+        var closed = await AddAsync(env, "Zatvoren", status, status == DocumentStatus.Out ? new HandOff("Review", "Marko", true) : null, "AI");
         await FocusedAsync(env);
         var update = new UpdateDocumentTools(env.Context);
 

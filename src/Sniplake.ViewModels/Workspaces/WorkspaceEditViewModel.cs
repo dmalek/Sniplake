@@ -220,16 +220,9 @@ public sealed partial class WorkspaceEditViewModel : ObservableObject
             return null;
         }
 
-        // Creating, editing and importing work through the shared tag, so they need a usable one.
         var create = McpAllowCreate && McpEnabled;
         var edit = McpAllowEdit && McpEnabled;
         var import = McpAllowImport && McpEnabled;
-        if ((create || edit || import) && McpSettingsRules.NormalizeTag(_settings.McpDocumentTag) is null)
-        {
-            Error = Loc.T("mcp.tagRequiredInSettings");
-            return null;
-        }
-
         return new WorkspaceEditResult(name, path, McpEnabled, create, edit, McpTagNewDocuments && CanTagNew, import);
     }
 

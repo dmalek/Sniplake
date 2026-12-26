@@ -183,7 +183,7 @@ public class ProjectFocusTests
         Assert.Equal("Analyses/analiza-tablica.md", result.GetProperty("path").GetString());
         var file = Path.Combine(env.Root, "projects", "CRM", "Analyses", "analiza-tablica.md");
         Assert.True(File.Exists(file));
-        Assert.Contains("mcp", await File.ReadAllTextAsync(file));
+        Assert.Contains("AI", await File.ReadAllTextAsync(file));
     }
 
     [Fact]
@@ -205,7 +205,7 @@ public class ProjectFocusTests
     {
         using var env = NewEnvironment(allowEdit: true);
         await AddDocumentAsync(env, "CRM", "", "Svoj", "tuđi tekst");
-        var own = await AddDocumentAsync(env, "CRM", "", "Označen", "stari tekst", "mcp");
+        var own = await AddDocumentAsync(env, "CRM", "", "Označen", "stari tekst", "AI");
         await new ProjectFocusTools(env.Context).FocusProject("CRM");
 
         await Assert.ThrowsAsync<McpException>(() => new UpdateDocumentTools(env.Context).UpdateDocument(

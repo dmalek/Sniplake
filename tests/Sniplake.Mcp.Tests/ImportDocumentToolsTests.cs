@@ -68,7 +68,7 @@ public class ImportDocumentToolsTests
         Assert.DoesNotContain("vrlo tajni", json);
 
         var document = (await f.Env.Repository.LoadAsync("Docs/pravilnik.md"))!;
-        Assert.Contains("mcp", document.Tags);
+        Assert.Contains("AI", document.Tags);
         Assert.Equal("claude-code (import)", document.CreatedBy);
         Assert.Contains("vrlo tajni tekst pravilnika", document.Content);
         Assert.Equal(bytes, File.ReadAllBytes(path)); // the source is untouched

@@ -26,7 +26,7 @@ public class ProjectScopeTests
         var repository = new DocumentRepository(FolderPathResolver.ForProjects(env.Paths), new DocumentSerializer());
         foreach (var (folder, title) in new[] { ("CRM/Plans/Payment", "Platni plan"), ("CRM/Plans", "Opci plan"), ("CRM/Analyses", "Analiza") })
         {
-            await repository.SaveAsync(new Document { FolderPath = folder, Title = title, Content = "tekst " + title, Tags = ["mcp"] });
+            await repository.SaveAsync(new Document { FolderPath = folder, Title = title, Content = "tekst " + title, Tags = ["AI"] });
         }
         return env;
     }
@@ -248,7 +248,7 @@ public class ProjectScopeTests
                      ("CRM/Plans/Payment", "Plan placanja"), ("CRM/Plans", "Opci plan"),
                  })
         {
-            await repository.SaveAsync(new Document { FolderPath = folder, Title = title, Content = "tekst " + title, Tags = ["mcp"] });
+            await repository.SaveAsync(new Document { FolderPath = folder, Title = title, Content = "tekst " + title, Tags = ["AI"] });
         }
         return env;
     }

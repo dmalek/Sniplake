@@ -282,7 +282,7 @@ public sealed partial class DocumentEditorViewModel : MarkdownEditingViewModel, 
     public string AiTagLabel { get; } = Loc.T("menu.mcpTag");
 
     /// <summary>The tag of the settings, or null when it is not usable.</summary>
-    private string? AiTag => McpSettingsRules.NormalizeTag(_workspace.Current?.Settings.McpDocumentTag);
+    private string? AiTag => McpSettingsRules.DocumentTag;
 
     /// <summary>Whether the document can be tagged: there is a tag to use.</summary>
     public bool CanToggleAiTag => HasDocument && AiTag is not null;

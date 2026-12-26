@@ -61,7 +61,7 @@ internal sealed class McpTestEnvironment : IDisposable
 
     public void WriteSettings(Action<AppSettings> change)
     {
-        var settings = new AppSettings { McpDocumentTag = "mcp" };
+        var settings = new AppSettings();
         if (File.Exists(SettingsPath))
         {
             settings = System.Text.Json.JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(SettingsPath), Options)!;

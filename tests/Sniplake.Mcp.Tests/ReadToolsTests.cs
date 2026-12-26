@@ -219,18 +219,12 @@ public class ReadToolsTests
 
         var off = Parse(await tools.GetWorkspace()).GetProperty("state");
         Assert.Equal("off", off.GetProperty("createDocuments").GetString());
-        Assert.Equal("mcp", off.GetProperty("documentTag").GetString());
+        Assert.Equal("AI", off.GetProperty("documentTag").GetString());
 
         env.WriteWorkspace(s => { s.McpAllowCreate = true; s.McpAllowEdit = true; });
-        env.WriteSettings(s => s.McpDocumentTag = "ai");
         var on = Parse(await tools.GetWorkspace()).GetProperty("state");
         Assert.Equal("on", on.GetProperty("createDocuments").GetString());
         Assert.Equal("on", on.GetProperty("editDocuments").GetString());
-        Assert.Equal("ai", on.GetProperty("documentTag").GetString());
-
-        env.WriteSettings(s => s.McpDocumentTag = "  ");
-        var noTag = Parse(await tools.GetWorkspace()).GetProperty("state");
-        Assert.Equal("off (no tag set)", noTag.GetProperty("createDocuments").GetString());
-        Assert.Equal(JsonValueKind.Undefined, noTag.TryGetProperty("documentTag", out var tag) ? tag.ValueKind : JsonValueKind.Undefined);
+        Assert.Equal("AI", on.GetProperty("documentTag").GetString());
     }
 }

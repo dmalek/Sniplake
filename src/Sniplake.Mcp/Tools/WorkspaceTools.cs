@@ -30,9 +30,9 @@ public sealed class WorkspaceTools
         {
             enabled = session.Refusal is null,
             workspaceAllowed = session.WorkspaceAllowed,
-            createDocuments = Permission(workspace.McpAllowCreate, tag),
-            editDocuments = Permission(workspace.McpAllowEdit, tag),
-            importDocuments = Permission(workspace.McpAllowImport, tag),
+            createDocuments = Permission(workspace.McpAllowCreate),
+            editDocuments = Permission(workspace.McpAllowEdit),
+            importDocuments = Permission(workspace.McpAllowImport),
             importExtensions = Sniplake.Core.Import.ImportService.CreateDefault().SupportedExtensions,
             importMaxFileMb = Math.Max(1, (int)(session.Settings.ImportMaxFileBytes / (1024 * 1024))),
             documentTag = tag,
@@ -96,6 +96,5 @@ public sealed class WorkspaceTools
         });
     }
 
-    private static string Permission(bool allowed, string? tag) =>
-        !allowed ? "off" : tag is null ? "off (no tag set)" : "on";
+    private static string Permission(bool allowed) => allowed ? "on" : "off";
 }

@@ -60,7 +60,7 @@ public class DocumentSignatureToolsTests
     public async Task A_document_saved_by_a_person_has_no_mcp_signature_on_it()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("", "Moj", "tekst", "mcp");
+        var document = await env.AddDocumentAsync("", "Moj", "tekst", "AI");
 
         var read = Parse(await new DocumentTools(env.Context).GetDocument(document.RelativePath!));
 

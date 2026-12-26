@@ -72,7 +72,7 @@
           <tr><td>Allow create</td><td>Permits <code>create_document</code> and <code>create_folder</code>.</td></tr>
           <tr><td>Allow importing files</td><td>Permits <code>import_document</code>: the agent may read Markdown files from anywhere on your computer and save them as new documents. The files are only read, never changed. Every import is listed in the import log.</td></tr>
           <tr><td>Allow edit</td><td>Permits <code>update_document</code>.</td></tr>
-          <tr><td>Tag new documents</td><td>Documents created by an agent get an access tag from your settings. The agent cannot add or invent this tag itself. <code>update_document</code> only changes documents that have the tag, so with this setting off the agent cannot edit the documents it created.</td></tr>
+          <tr><td>Tag new documents</td><td>Documents created by an agent get the access tag <code>AI</code>. The agent cannot add or invent this tag itself. <code>update_document</code> only changes documents that have the tag, so with this setting off the agent cannot edit the documents it created.</td></tr>
         </tbody>
       </table>
       <p>Every tool call is written to a request log (without document text) that you can open from the settings.</p>

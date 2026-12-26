@@ -48,8 +48,7 @@ public sealed class CreateDocumentTools
         {
             throw new McpException("Creating documents is switched off. The user can allow it in Sniplake settings (MCP server).");
         }
-        var tag = session.WriteTag
-                  ?? throw new McpException("Creating documents needs a tag, and none is set. The user can set it in Sniplake settings (MCP server).");
+        var tag = session.WriteTag;
 
         var info = await services.ReadProjectInfoAsync(cancellationToken);
         var folderPath = await ResolveDestinationAsync(services, wantedKind, folder, cancellationToken);

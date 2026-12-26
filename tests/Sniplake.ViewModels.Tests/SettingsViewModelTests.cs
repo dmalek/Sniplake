@@ -31,28 +31,13 @@ public sealed class SettingsViewModelTests : IDisposable
 
         settings.SelectedLanguage = settings.Languages.Single(language => language.Code == "hr");
         settings.SelectedTheme = settings.Themes.Single(theme => theme.Value == AppTheme.Dark);
-        settings.McpTag = "  Assistant ";
         Assert.True(await settings.SaveAsync());
 
         var saved = await service.LoadAsync();
         Assert.Equal("hr", saved.Language);
         Assert.Equal(AppTheme.Dark, saved.Theme);
-        Assert.Equal("Assistant", saved.McpDocumentTag);
         Assert.Equal(2, saved.ListViewMode); // what the window does not show is kept
         Assert.Equal(AppTheme.Dark, session.Settings.Theme);
-    }
-
-    [Fact]
-    public async Task A_tag_with_a_comma_cannot_be_saved()
-    {
-        var (settings, service, _) = await CreateAsync();
-
-        settings.McpTag = "a,b";
-
-        Assert.True(settings.HasMcpTagWarning);
-        Assert.False(settings.CanSave);
-        Assert.False(await settings.SaveAsync());
-        Assert.Equal("AI", (await service.LoadAsync()).McpDocumentTag);
     }
 
     [Fact]

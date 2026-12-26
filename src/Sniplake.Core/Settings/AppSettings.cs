@@ -95,12 +95,6 @@ public sealed class AppSettings
     /// <summary>Widths the user gave the resizable panes of the main window by dragging a splitter, by pane id.</summary>
     public Dictionary<string, double> PaneWidths { get; set; } = [];
 
-    /// <summary>
-    /// Tag of the documents the MCP server creates and may change; empty means it may not write at all. Shared by all
-    /// workspaces; whether the server may use, create in or edit a workspace is stored on the <see cref="Workspace"/>.
-    /// </summary>
-    public string McpDocumentTag { get; set; } = "AI";
-
     /// <summary>The largest file an import accepts, in MB; one setting for the application and the MCP server. Zero or less means the default.</summary>
     public int ImportMaxFileMb { get; set; } = 10;
 

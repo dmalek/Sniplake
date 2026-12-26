@@ -37,7 +37,7 @@ public class UpdateDocumentToolsTests
     public async Task Replaces_part_of_the_text_and_keeps_a_backup()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("SQL", "Upit", "prvi tekst\ndrugi redak", "mcp");
+        var document = await env.AddDocumentAsync("SQL", "Upit", "prvi tekst\ndrugi redak", "AI");
         var tools = new UpdateDocumentTools(env.Context);
 
         var result = Parse(await tools.UpdateDocument(document.RelativePath!, replace: new UpdateDocumentTools.TextReplacement { Old = "drugi", New = "treci" }));
@@ -54,7 +54,7 @@ public class UpdateDocumentToolsTests
     public async Task Replace_needs_a_unique_match_unless_all_is_set()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("", "Upit", "a b a", "mcp");
+        var document = await env.AddDocumentAsync("", "Upit", "a b a", "AI");
         var tools = new UpdateDocumentTools(env.Context);
 
         var ex = await Assert.ThrowsAsync<McpException>(() =>
@@ -72,7 +72,7 @@ public class UpdateDocumentToolsTests
     public async Task Replace_cannot_be_combined_with_append_and_refuses_secrets()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("", "Upit", "tekst", "mcp");
+        var document = await env.AddDocumentAsync("", "Upit", "tekst", "AI");
         var tools = new UpdateDocumentTools(env.Context);
         var patch = new UpdateDocumentTools.TextReplacement { Old = "tekst", New = "novo" };
 
@@ -86,7 +86,7 @@ public class UpdateDocumentToolsTests
     public async Task Get_document_without_meta_returns_only_path_version_and_content()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("", "Upit", "tekst", "mcp");
+        var document = await env.AddDocumentAsync("", "Upit", "tekst", "AI");
 
         var result = Parse(await new DocumentTools(env.Context).GetDocument(document.RelativePath!, meta: false));
 
@@ -102,7 +102,7 @@ public class UpdateDocumentToolsTests
     public async Task Appends_text_and_keeps_everything_else()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("SQL", "Upit", "prvi tekst", "mcp", "sql");
+        var document = await env.AddDocumentAsync("SQL", "Upit", "prvi tekst", "AI", "sql");
         var tools = new UpdateDocumentTools(env.Context);
         var before = await VersionOf(env, document.RelativePath!);
 
@@ -114,7 +114,7 @@ public class UpdateDocumentToolsTests
         Assert.Contains("prvi tekst", saved.Content);
         Assert.EndsWith("dopisano na kraju", saved.Content.TrimEnd());
         Assert.Equal("Upit", saved.Title);
-        Assert.Equal(["mcp", "sql"], saved.Tags);
+        Assert.Equal(["AI", "sql"], saved.Tags);
         Assert.Empty(Backups(env)); // nothing is lost by appending, so no copy
     }
 
@@ -122,7 +122,7 @@ public class UpdateDocumentToolsTests
     public async Task Appending_without_a_version_is_allowed_but_a_wrong_one_is_not()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("", "Upit", "prvi", "mcp");
+        var document = await env.AddDocumentAsync("", "Upit", "prvi", "AI");
         var tools = new UpdateDocumentTools(env.Context);
 
         await tools.UpdateDocument(document.RelativePath!, append: "drugi");
@@ -136,7 +136,7 @@ public class UpdateDocumentToolsTests
     public async Task The_version_in_the_answer_is_the_one_get_document_gives_next_so_changes_can_follow_each_other()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("", "Upit", "prvi", "mcp");
+        var document = await env.AddDocumentAsync("", "Upit", "prvi", "AI");
         var tools = new UpdateDocumentTools(env.Context);
 
         var first = Parse(await tools.UpdateDocument(document.RelativePath!, append: "drugi"));
@@ -151,13 +151,13 @@ public class UpdateDocumentToolsTests
     public async Task Appended_dashes_cannot_make_a_second_header()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("", "Upit", "prvi", "mcp");
+        var document = await env.AddDocumentAsync("", "Upit", "prvi", "AI");
 
         await new UpdateDocumentTools(env.Context).UpdateDocument(document.RelativePath!, append: "---\n_tags: [tajni]\n_title: Zamijenjen\n---\nostatak");
 
         var saved = await Reload(env, document);
         Assert.Equal("Upit", saved.Title);
-        Assert.Equal(["mcp"], saved.Tags);
+        Assert.Equal(["AI"], saved.Tags);
         Assert.Contains("_tags: [tajni]", saved.Content);
     }
 
@@ -167,7 +167,7 @@ public class UpdateDocumentToolsTests
     public async Task Replaces_the_text_after_keeping_a_copy_of_the_old_document_outside_the_workspace()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("SQL", "Upit", "stari tekst koji se ne smije izgubiti", "mcp");
+        var document = await env.AddDocumentAsync("SQL", "Upit", "stari tekst koji se ne smije izgubiti", "AI");
         var version = await VersionOf(env, document.RelativePath!);
 
         var result = Parse(await new UpdateDocumentTools(env.Context).UpdateDocument(document.RelativePath!, version: version, content: "novi tekst"));
@@ -187,7 +187,7 @@ public class UpdateDocumentToolsTests
     public async Task Only_the_last_ten_copies_of_a_document_are_kept()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("", "Upit", "tekst 0", "mcp");
+        var document = await env.AddDocumentAsync("", "Upit", "tekst 0", "AI");
         var tools = new UpdateDocumentTools(env.Context);
 
         for (var i = 1; i <= 13; i++)
@@ -207,8 +207,8 @@ public class UpdateDocumentToolsTests
     public async Task Copies_of_different_documents_are_kept_apart()
     {
         using var env = NewEnvironment();
-        var a = await env.AddDocumentAsync("A", "Upit", "tekst a", "mcp");
-        var b = await env.AddDocumentAsync("B", "Upit", "tekst b", "mcp");
+        var a = await env.AddDocumentAsync("A", "Upit", "tekst a", "AI");
+        var b = await env.AddDocumentAsync("B", "Upit", "tekst b", "AI");
         var tools = new UpdateDocumentTools(env.Context);
 
         await tools.UpdateDocument(a.RelativePath!, version: await VersionOf(env, a.RelativePath!), content: "novi a");
@@ -222,7 +222,7 @@ public class UpdateDocumentToolsTests
     public async Task Replacing_needs_the_version()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("", "Upit", "stari", "mcp");
+        var document = await env.AddDocumentAsync("", "Upit", "stari", "AI");
 
         var ex = await Assert.ThrowsAsync<McpException>(() => new UpdateDocumentTools(env.Context).UpdateDocument(document.RelativePath!, content: "novi"));
 
@@ -235,7 +235,7 @@ public class UpdateDocumentToolsTests
     public async Task A_document_that_changed_after_it_was_read_is_not_overwritten()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("", "Upit", "stari", "mcp");
+        var document = await env.AddDocumentAsync("", "Upit", "stari", "AI");
         var version = await VersionOf(env, document.RelativePath!);
 
         // The user edits the document in Sniplake after the assistant read it.
@@ -255,7 +255,7 @@ public class UpdateDocumentToolsTests
     public async Task A_document_longer_than_get_document_shows_cannot_be_replaced_but_can_be_appended_to()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("", "Dugacka", new string('x', ToolOutput.MaxContentChars + 100), "mcp");
+        var document = await env.AddDocumentAsync("", "Dugacka", new string('x', ToolOutput.MaxContentChars + 100), "AI");
         var tools = new UpdateDocumentTools(env.Context);
         var version = await VersionOf(env, document.RelativePath!);
 
@@ -273,7 +273,7 @@ public class UpdateDocumentToolsTests
     public async Task Replacement_text_that_starts_like_a_header_is_refused(string content)
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("", "Upit", "stari", "mcp");
+        var document = await env.AddDocumentAsync("", "Upit", "stari", "AI");
         var version = await VersionOf(env, document.RelativePath!);
 
         var ex = await Assert.ThrowsAsync<McpException>(() => new UpdateDocumentTools(env.Context).UpdateDocument(document.RelativePath!, version: version, content: content));
@@ -286,7 +286,7 @@ public class UpdateDocumentToolsTests
     public async Task Dashes_further_down_are_fine_when_replacing()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("", "Upit", "stari", "mcp");
+        var document = await env.AddDocumentAsync("", "Upit", "stari", "AI");
         var version = await VersionOf(env, document.RelativePath!);
 
         await new UpdateDocumentTools(env.Context).UpdateDocument(document.RelativePath!, version: version, content: "prvi dio\n\n---\n\ndrugi dio");
@@ -298,7 +298,7 @@ public class UpdateDocumentToolsTests
     public async Task Nothing_is_changed_when_the_safety_copy_cannot_be_made()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("", "Upit", "stari", "mcp");
+        var document = await env.AddDocumentAsync("", "Upit", "stari", "AI");
         var version = await VersionOf(env, document.RelativePath!);
         // A folder that can never be created: its parent is a file.
         var context = new McpContext(new McpOptions(null, env.SettingsPath, BackupPath: Path.Combine(env.SettingsPath, "copies")));
@@ -319,7 +319,7 @@ public class UpdateDocumentToolsTests
 
         var ex = await Assert.ThrowsAsync<McpException>(() => new UpdateDocumentTools(env.Context).UpdateDocument(document.RelativePath!, append: "dopis"));
 
-        Assert.Contains("does not carry the tag 'mcp'", ex.Message);
+        Assert.Contains("does not carry the tag 'AI'", ex.Message);
         Assert.Contains("add that tag", ex.Message);
         Assert.Equal("moj tekst", (await Reload(env, document)).Content.Trim());
     }
@@ -333,18 +333,17 @@ public class UpdateDocumentToolsTests
         await Assert.ThrowsAsync<McpException>(() => tools.UpdateDocument(document.RelativePath!, append: "dopis"));
 
         var tagged = (await env.Repository.LoadAsync(document.RelativePath!))!;
-        tagged.Tags.Add("MCP");
+        tagged.Tags.Add("ai");
         await env.Repository.SaveAsync(tagged);
 
         Assert.True(Parse(await tools.UpdateDocument(document.RelativePath!, append: "dopis")).GetProperty("updated").GetBoolean());
     }
 
     [Fact]
-    public async Task The_tag_comes_from_the_settings()
+    public async Task Only_documents_with_the_ai_tag_can_be_changed()
     {
         using var env = NewEnvironment();
-        env.WriteSettings(s => s.McpDocumentTag = "ai");
-        var withMcp = await env.AddDocumentAsync("", "Stara", "tekst", "mcp");
+        var withMcp = await env.AddDocumentAsync("", "Stara", "tekst", "old");
         var withAi = await env.AddDocumentAsync("", "Nova", "tekst", "ai");
         var tools = new UpdateDocumentTools(env.Context);
 
@@ -358,34 +357,18 @@ public class UpdateDocumentToolsTests
     public async Task Is_refused_when_editing_is_switched_off()
     {
         using var env = NewEnvironment(allowEdit: false);
-        var document = await env.AddDocumentAsync("", "Upit", "tekst", "mcp");
+        var document = await env.AddDocumentAsync("", "Upit", "tekst", "AI");
 
         var ex = await Assert.ThrowsAsync<McpException>(() => new UpdateDocumentTools(env.Context).UpdateDocument(document.RelativePath!, append: "x"));
 
         Assert.Contains("switched off", ex.Message);
     }
 
-    [Theory]
-    [InlineData("")]
-    [InlineData("   ")]
-    [InlineData("a,b")]
-    public async Task Without_a_usable_tag_no_document_can_be_changed_not_even_one_that_has_the_tag_mcp(string tag)
-    {
-        using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("", "Upit", "tekst", "mcp");
-        env.WriteSettings(s => s.McpDocumentTag = tag);
-
-        var ex = await Assert.ThrowsAsync<McpException>(() => new UpdateDocumentTools(env.Context).UpdateDocument(document.RelativePath!, append: "x"));
-
-        Assert.Contains("needs a tag", ex.Message);
-        Assert.Equal("tekst", (await Reload(env, document)).Content.Trim());
-    }
-
     [Fact]
     public async Task Is_refused_when_the_server_is_off_or_the_workspace_is_not_allowed()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("", "Upit", "tekst", "mcp");
+        var document = await env.AddDocumentAsync("", "Upit", "tekst", "AI");
         var tools = new UpdateDocumentTools(env.Context);
 
         env.WriteWorkspace(s => s.McpEnabled = false);
@@ -403,7 +386,7 @@ public class UpdateDocumentToolsTests
     public async Task Switching_editing_on_applies_to_the_next_call()
     {
         using var env = NewEnvironment(allowEdit: false);
-        var document = await env.AddDocumentAsync("", "Upit", "tekst", "mcp");
+        var document = await env.AddDocumentAsync("", "Upit", "tekst", "AI");
         var tools = new UpdateDocumentTools(env.Context);
 
         await Assert.ThrowsAsync<McpException>(() => tools.UpdateDocument(document.RelativePath!, append: "x"));
@@ -418,12 +401,12 @@ public class UpdateDocumentToolsTests
     public async Task Adds_tags_without_a_version_and_the_tag_is_never_lost()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("", "Upit", "tekst", "mcp", "sql");
+        var document = await env.AddDocumentAsync("", "Upit", "tekst", "AI", "sql");
 
         var result = Parse(await new UpdateDocumentTools(env.Context).UpdateDocument(document.RelativePath!, tags: ["izvjestaji", "SQL", " "]));
 
         Assert.Equal(["tags added"], Strings(result.GetProperty("changed")));
-        Assert.Equal(["mcp", "sql", "izvjestaji"], Strings(result.GetProperty("tags")));
+        Assert.Equal(["AI", "sql", "izvjestaji"], Strings(result.GetProperty("tags")));
         Assert.Equal("tekst", (await Reload(env, document)).Content.Trim());
     }
 
@@ -431,26 +414,26 @@ public class UpdateDocumentToolsTests
     public async Task Text_and_tags_can_change_together_and_the_tag_stays_whatever_is_sent()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("", "Upit", "tekst", "mcp");
+        var document = await env.AddDocumentAsync("", "Upit", "tekst", "AI");
 
         var result = Parse(await new UpdateDocumentTools(env.Context).UpdateDocument(document.RelativePath!, append: "dopis", tags: ["novi"]));
 
         Assert.Equal(["text appended", "tags added"], Strings(result.GetProperty("changed")));
-        Assert.Equal(["mcp", "novi"], (await Reload(env, document)).Tags);
+        Assert.Equal(["AI", "novi"], (await Reload(env, document)).Tags);
     }
 
     [Fact]
     public async Task Bad_tags_are_refused_and_nothing_changes()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("", "Upit", "tekst", "mcp");
+        var document = await env.AddDocumentAsync("", "Upit", "tekst", "AI");
         var tools = new UpdateDocumentTools(env.Context);
 
         await Assert.ThrowsAsync<McpException>(() => tools.UpdateDocument(document.RelativePath!, tags: ["a,b"]));
         await Assert.ThrowsAsync<McpException>(() => tools.UpdateDocument(document.RelativePath!, tags: [new string('t', 101)]));
         await Assert.ThrowsAsync<McpException>(() => tools.UpdateDocument(document.RelativePath!, tags: Enumerable.Range(0, 21).Select(i => "t" + i).ToArray()));
 
-        Assert.Equal(["mcp"], (await Reload(env, document)).Tags);
+        Assert.Equal(["AI"], (await Reload(env, document)).Tags);
     }
 
     // ---- What is asked ----------------------------------------------------------------------------------------
@@ -459,7 +442,7 @@ public class UpdateDocumentToolsTests
     public async Task Asking_for_nothing_or_for_two_kinds_of_text_is_refused()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("", "Upit", "tekst", "mcp");
+        var document = await env.AddDocumentAsync("", "Upit", "tekst", "AI");
         var tools = new UpdateDocumentTools(env.Context);
         var version = await VersionOf(env, document.RelativePath!);
 
@@ -478,7 +461,7 @@ public class UpdateDocumentToolsTests
     public async Task Empty_text_is_refused(string? content, string? append)
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("", "Upit", "tekst", "mcp");
+        var document = await env.AddDocumentAsync("", "Upit", "tekst", "AI");
         var version = await VersionOf(env, document.RelativePath!);
 
         await Assert.ThrowsAsync<McpException>(
@@ -491,7 +474,7 @@ public class UpdateDocumentToolsTests
     public async Task Text_that_would_make_the_document_too_long_is_refused()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("", "Upit", new string('x', 150_000), "mcp");
+        var document = await env.AddDocumentAsync("", "Upit", new string('x', 150_000), "AI");
         var tools = new UpdateDocumentTools(env.Context);
         var version = await VersionOf(env, document.RelativePath!);
 
@@ -508,7 +491,7 @@ public class UpdateDocumentToolsTests
     public async Task A_secret_is_refused_and_the_document_is_not_touched(string where, string text)
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("", "Upit", "tekst", "mcp");
+        var document = await env.AddDocumentAsync("", "Upit", "tekst", "AI");
         var version = await VersionOf(env, document.RelativePath!);
         var tools = new UpdateDocumentTools(env.Context);
 
@@ -523,7 +506,7 @@ public class UpdateDocumentToolsTests
         Assert.DoesNotContain("hunter2", ex.Message);
         var saved = await Reload(env, document);
         Assert.Equal("tekst", saved.Content.Trim());
-        Assert.Equal(["mcp"], saved.Tags);
+        Assert.Equal(["AI"], saved.Tags);
         Assert.Empty(Backups(env));
     }
 
@@ -531,7 +514,7 @@ public class UpdateDocumentToolsTests
     public async Task Ordinary_sql_that_mentions_passwords_is_accepted()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("", "Upit", "tekst", "mcp");
+        var document = await env.AddDocumentAsync("", "Upit", "tekst", "AI");
 
         var result = Parse(await new UpdateDocumentTools(env.Context).UpdateDocument(
             document.RelativePath!, append: "```sql\nSELECT Ime FROM Korisnici WHERE password IS NULL;\n```"));
@@ -545,7 +528,7 @@ public class UpdateDocumentToolsTests
     public async Task Title_folder_file_name_dates_and_all_fields_including_unknown_ones_stay()
     {
         using var env = NewEnvironment();
-        var document = new Document { FolderPath = "SQL/MSSQL", Title = "Moj naslov", Content = "prvi", Tags = ["mcp"] };
+        var document = new Document { FolderPath = "SQL/MSSQL", Title = "Moj naslov", Content = "prvi", Tags = ["AI"] };
         document.Fields["projekt"] = "alpha";
         document.Fields["nepoznato"] = new List<object?> { "a", "b" };
         document.Fields["lozinka"] = "SuperTajna123";
@@ -571,7 +554,7 @@ public class UpdateDocumentToolsTests
     public async Task The_rest_of_the_workspace_and_the_settings_stay_as_they_were()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("", "Upit", "tekst", "mcp");
+        var document = await env.AddDocumentAsync("", "Upit", "tekst", "AI");
         Directory.CreateDirectory(Path.Combine(env.Root, "actions", "Posao"));
         File.WriteAllText(Path.Combine(env.Root, "actions", "Posao", "a3f9c2e1.bin"), "binary");
         var settings = File.ReadAllBytes(env.SettingsPath);
@@ -612,7 +595,7 @@ public class UpdateDocumentToolsTests
     public async Task A_document_that_cannot_be_saved_gives_a_plain_message_and_is_left_as_it_was()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("SQL", "Upit", "tekst", "mcp");
+        var document = await env.AddDocumentAsync("SQL", "Upit", "tekst", "AI");
         // The temporary file the save writes to is held open, so the save cannot happen.
         using var hold = new FileStream(Path.Combine(env.ProjectFolder, document.FolderPath, document.FileName + ".tmp"),
             FileMode.Create, FileAccess.ReadWrite, FileShare.None);
@@ -628,7 +611,7 @@ public class UpdateDocumentToolsTests
     public async Task Answers_and_refusals_never_contain_a_physical_path()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("SQL", "Upit", "tekst", "mcp");
+        var document = await env.AddDocumentAsync("SQL", "Upit", "tekst", "AI");
         var other = await env.AddDocumentAsync("SQL", "Tudja", "tekst", "sql");
         var tools = new UpdateDocumentTools(env.Context);
         var texts = new List<string>
@@ -661,7 +644,7 @@ public class UpdateDocumentToolsTests
     public async Task Every_change_is_recorded_without_the_text_and_a_refusal_leaves_no_record()
     {
         using var env = NewEnvironment();
-        var document = await env.AddDocumentAsync("SQL", "Upit", "tekst", "mcp");
+        var document = await env.AddDocumentAsync("SQL", "Upit", "tekst", "AI");
         var other = await env.AddDocumentAsync("SQL", "Tudja", "tekst", "sql");
         var tools = new UpdateDocumentTools(env.Context);
         var log = Path.Combine(Path.GetDirectoryName(env.SettingsPath)!, "mcp.log");

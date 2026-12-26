@@ -104,8 +104,7 @@ public sealed class UpdateDocumentTools
         {
             throw new McpException("Editing documents is switched off. The user can allow it in Sniplake settings (MCP server).");
         }
-        var tag = session.WriteTag
-                  ?? throw new McpException("Editing documents needs a tag, and none is set. The user can set it in Sniplake settings (MCP server).");
+        var tag = session.WriteTag;
 
         var document = await DocumentAccess.LoadAsync(services, path, cancellationToken);
         if (!document.Tags.Contains(tag, StringComparer.CurrentCultureIgnoreCase))

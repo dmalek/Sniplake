@@ -67,8 +67,8 @@ public sealed class McpSession
         return ProjectServices ?? throw new McpException(NoProjectMessage());
     }
 
-    /// <summary>The tag of the documents the assistant may create and change; null when none is set.</summary>
-    public string? WriteTag => McpSettingsRules.NormalizeTag(Settings.McpDocumentTag);
+    /// <summary>The tag of the documents the assistant may create and change.</summary>
+    public string WriteTag => McpSettingsRules.DocumentTag;
 
     private string NoProjectMessage()
     {

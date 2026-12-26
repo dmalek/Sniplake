@@ -60,7 +60,7 @@ public class McpActivityTests
     [Fact]
     public void Focus_text_is_the_project_and_the_scope_path()
     {
-        var info = new McpAccessInfo("Default", true, "SMIVen", "Analyses/Prijedlog Pravilnika.md", true, false, "mcp");
+        var info = new McpAccessInfo("Default", true, "SMIVen", "Analyses/Prijedlog Pravilnika.md", true, false, "AI");
 
         Assert.Equal("SMIVen › Analyses › Prijedlog Pravilnika.md", info.FocusText);
         Assert.Equal("SMIVen", (info with { Scope = "" }).FocusText);
@@ -71,7 +71,7 @@ public class McpActivityTests
     public void Access_follows_the_workspace_switch()
     {
         var workspace = new Workspace("Default", Path.GetTempPath()) { McpEnabled = true, McpAllowCreate = false, McpAllowEdit = true };
-        var settings = new AppSettings { McpDocumentTag = "ai", Workspaces = [workspace], ActiveWorkspace = "Default" };
+        var settings = new AppSettings { Workspaces = [workspace], ActiveWorkspace = "Default" };
 
         var on = McpAccessInfo.From(settings);
         workspace.McpEnabled = false;
@@ -80,7 +80,7 @@ public class McpActivityTests
         Assert.True(on.Enabled);
         Assert.True(on.AllowEdit);
         Assert.False(on.AllowCreate);
-        Assert.Equal("ai", on.Tag);
+        Assert.Equal("AI", on.Tag);
         Assert.False(off.Enabled);
     }
 }
