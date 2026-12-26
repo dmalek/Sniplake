@@ -249,7 +249,6 @@ Workspace je **naziv + root mapa**. Možeš ih imati više (npr. „Posao" i „
 |---|---|
 | General | jezik, tema, start s Windowsima, zatvaranje u tray ili izlaz, zadani filter dokumenata (samo trenutni / bilo koji status), ime profila |
 | Appearance | širina uz rub zaslona (Win+←/→), drag and drop, izgled dokumenta u pregledu (Zadano, Papir, Dokumentacija, Kompaktno); izgled HTML izvoza bira se u dijalogu za izvoz i u dijalogu za predaju |
-| AI integracija (MCP) | povezivanje asistenta, dnevnik zahtjeva, Održavanje, Akcije |
 | Sharing | dijeljenje u mreži, istek linkova |
 
 Dnevnici se otvaraju iz traya. Sadržaj dokumenata nikad se ne logira.

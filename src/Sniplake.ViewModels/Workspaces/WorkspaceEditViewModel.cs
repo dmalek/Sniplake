@@ -76,6 +76,8 @@ public sealed partial class WorkspaceEditViewModel : ObservableObject
 
     public string McpTitle { get; } = Loc.T("settings.mcp");
 
+    public string McpPrivacyNote { get; } = Loc.T("mcp.privacyNote");
+
     public string McpEnableLabel { get; } = Loc.T("mcp.enable");
 
     public string McpEnableHint { get; } = Loc.T("mcp.enableDesc");

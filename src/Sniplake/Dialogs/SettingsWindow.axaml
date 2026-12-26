@@ -133,12 +133,6 @@
             </Border>
           </StackPanel>
 
-          <!-- AI integration -->
-          <StackPanel x:Name="SecMcp">
-            <TextBlock Classes="sectionTitle" Text="{Binding SectionMcp}" />
-            <TextBlock Classes="secondary" Text="{Binding McpPrivacyNote}" TextWrapping="Wrap" Margin="0,4,0,0" />
-          </StackPanel>
-
           <!-- Pushes the last section up so a click on it can scroll it to the top -->
           <Border x:Name="SettingsSpacer" Height="400" />
         </StackPanel>

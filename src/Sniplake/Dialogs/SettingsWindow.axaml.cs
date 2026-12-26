@@ -30,7 +30,6 @@ public partial class SettingsWindow : Window
         [
             new(this.FindControl<Control>("SecGeneral")!, viewModel.SectionGeneral),
             new(this.FindControl<Control>("SecAppearance")!, viewModel.SectionAppearance),
-            new(this.FindControl<Control>("SecMcp")!, viewModel.SectionMcp),
         ];
         var list = this.FindControl<ListBox>("SectionList")!;
         list.ItemsSource = _sections;

@@ -41,6 +41,7 @@ New entries go under **Unreleased**; on release, rename that heading to the vers
 
 ### Removed
 
+- The **AI integration** section of Settings is gone (it only held a privacy note once the tag setting was removed). The note now sits in the workspace dialog, under the AI access switches.
 - The **AI tag setting** is gone from Settings. The tag that marks the documents the AI may edit is now always `AI`, the same in every workspace; the "set the tag first" warning in the workspace dialog is gone with it. A tag changed in an earlier version is ignored (documents carrying only the old tag must be given the `AI` tag to stay editable by AI).
 
 ## [0.9.0] - 2026-12-23

@@ -56,8 +56,6 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public string SectionAppearance { get; } = Loc.T("settings.appearance");
 
-    public string SectionMcp { get; } = Loc.T("settings.mcp");
-
     public string LanguageLabel { get; } = Loc.T("settings.language");
 
     public string LanguageHint { get; } = Loc.T("settings.languageDesc");
@@ -131,8 +129,6 @@ public sealed partial class SettingsViewModel : ObservableObject
     /// <summary>Documents are saved by themselves while they are edited.</summary>
     [ObservableProperty]
     private bool _autoSave;
-
-    public string McpPrivacyNote { get; } = Loc.T("mcp.privacyNote");
 
     public string SaveLabel { get; } = Loc.T("common.save");
 
