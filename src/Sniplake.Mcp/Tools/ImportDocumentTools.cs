@@ -37,7 +37,7 @@ public sealed class ImportDocumentTools
     }
 
     [McpServerTool(Name = "import_document", ReadOnly = false, Destructive = false, Idempotent = false)]
-    [Description("Saves ready-made files (Markdown, .md) from this computer as new documents, like create_document does with text: use it for large documents, which you cannot send as text. "
+    [Description("Saves ready-made files (Markdown, .md, or web pages, .html and .htm, which are converted to Markdown) from this computer as new documents, like create_document does with text: use it for large documents, which you cannot send as text. "
                  + "Write the file with your own file tools first, then give its absolute path. Needs the user's permission for importing in Sniplake settings. "
                  + "Same rules as create_document: made from a template (the folder's default or the one you name), gets the settings' tag, never replaces an existing document, "
                  + "the folder must already exist (create_folder), secrets are refused (that file only), there is no status. "

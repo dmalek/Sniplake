@@ -26,7 +26,7 @@ public sealed class ImportService
     /// <summary>The extensions that can be imported, from the registered converters.</summary>
     public IReadOnlyList<string> SupportedExtensions => _converters.SupportedExtensions;
 
-    /// <summary>Phase 1: Markdown files only.</summary>
+    /// <summary>Markdown and HTML files.</summary>
     public static ImportService CreateDefault(IImportLog? log = null) => new(ImportConverters.Default(), log);
 
     public async Task<ImportResult> ImportAsync(ImportRequest request, CancellationToken cancellationToken = default)

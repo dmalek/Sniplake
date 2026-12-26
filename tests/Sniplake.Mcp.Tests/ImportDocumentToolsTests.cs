@@ -261,7 +261,7 @@ public class ImportDocumentToolsTests
         var state = Parse(await new WorkspaceTools(f.Env.Context).GetWorkspace()).GetProperty("state");
 
         Assert.Equal("on", state.GetProperty("importDocuments").GetString());
-        Assert.Equal([".md"], state.GetProperty("importExtensions").EnumerateArray().Select(e => e.GetString()));
+        Assert.Equal([".htm", ".html", ".md"], state.GetProperty("importExtensions").EnumerateArray().Select(e => e.GetString()));
         Assert.Equal(10, state.GetProperty("importMaxFileMb").GetInt32());
 
         f.Env.WriteWorkspace(w => w.McpAllowImport = false);

@@ -67,8 +67,8 @@ public sealed class ImportConverters
         _converters = converters.ToList();
     }
 
-    /// <summary>Phase 1: only Markdown files.</summary>
-    public static ImportConverters Default() => new([new MarkdownPassthroughConverter()]);
+    /// <summary>Markdown and HTML files.</summary>
+    public static ImportConverters Default() => new([new MarkdownPassthroughConverter(), new HtmlImportConverter()]);
 
     public IReadOnlyList<string> SupportedExtensions =>
         _converters.SelectMany(c => c.Extensions).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToList();

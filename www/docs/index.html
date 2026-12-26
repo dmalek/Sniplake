@@ -70,7 +70,7 @@
         <tbody>
           <tr><td>MCP enabled</td><td>Without it the agent can only ask <code>get_workspace</code> what is switched off.</td></tr>
           <tr><td>Allow create</td><td>Permits <code>create_document</code> and <code>create_folder</code>.</td></tr>
-          <tr><td>Allow importing files</td><td>Permits <code>import_document</code>: the agent may read Markdown files from anywhere on your computer and save them as new documents. The files are only read, never changed. Every import is listed in the import log.</td></tr>
+          <tr><td>Allow importing files</td><td>Permits <code>import_document</code>: the agent may read Markdown and HTML files from anywhere on your computer and save them as new documents. The files are only read, never changed. Every import is listed in the import log.</td></tr>
           <tr><td>Allow edit</td><td>Permits <code>update_document</code>.</td></tr>
           <tr><td>Tag new documents</td><td>Documents created by an agent get the access tag <code>AI</code>. The agent cannot add or invent this tag itself. <code>update_document</code> only changes documents that have the tag, so with this setting off the agent cannot edit the documents it created.</td></tr>
         </tbody>
@@ -128,7 +128,7 @@
           <tr><td><code>list_actions</code>, <code>get_action</code></td><td>Lists your actions (ready-made prompts from the <code>actions/</code> folder), or reads one with its instructions. Read only: the agent can never add or change an action.</td><td>No</td></tr>
           <tr><td><code>render_document</code></td><td>Fills <code>{{placeholders}}</code> and returns the finished text.</td><td>No</td></tr>
           <tr><td><code>create_document</code></td><td>Saves a new document.</td><td>Allow create</td></tr>
-          <tr><td><code>import_document</code></td><td>Saves up to 20 Markdown files from this computer as documents, for documents too large to send as text.</td><td>Allow importing files</td></tr>
+          <tr><td><code>import_document</code></td><td>Saves up to 20 Markdown or HTML files (web pages are converted to Markdown) from this computer as documents, for documents too large to send as text.</td><td>Allow importing files</td></tr>
           <tr><td><code>create_folder</code></td><td>Creates a folder, with missing parents.</td><td>Allow create</td></tr>
           <tr><td><code>update_document</code></td><td>Changes an existing document. It must have the access tag and be Draft or Editing.</td><td>Allow edit</td></tr>
         </tbody>

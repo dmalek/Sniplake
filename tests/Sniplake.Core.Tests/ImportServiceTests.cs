@@ -590,8 +590,8 @@ public class ImportServiceTests
     }
 
     [Fact]
-    public void Only_markdown_is_supported_by_default()
+    public void Markdown_and_html_are_supported_by_default()
     {
-        Assert.Equal([".md"], ImportService.CreateDefault().SupportedExtensions);
+        Assert.Equal([".htm", ".html", ".md"], ImportService.CreateDefault().SupportedExtensions);
     }
 }

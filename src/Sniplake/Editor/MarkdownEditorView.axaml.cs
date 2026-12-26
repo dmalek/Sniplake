@@ -39,6 +39,7 @@ public partial class MarkdownEditorView : UserControl
         Editor.TextArea.Caret.PositionChanged += (_, _) => UpdatePeek();
         Editor.TextArea.SelectionChanged += (_, _) => UpdatePeek();
         KeyDown += (_, e) => HandleKey(e);
+        Editor.AddHandler(KeyDownEvent, (_, e) => HandlePasteKey(e), Avalonia.Interactivity.RoutingStrategies.Tunnel);
         DataContextChanged += (_, _) => Attach();
 
         // Saving by itself (documents only, when the setting is on): also when the text box loses the focus or the window is left.
@@ -136,18 +137,44 @@ public partial class MarkdownEditorView : UserControl
 
             case 'p':
                 // Ctrl+V on the page, without choosing a place: the clipboard text goes after the last block.
-                if (owner.Clipboard is { } clipboard && await clipboard.TryGetDataAsync() is { } data)
+                if (owner.Clipboard is { } clipboard && await ClipboardMarkdown.ReadAsync(clipboard) is { } pasted && !string.IsNullOrWhiteSpace(pasted))
                 {
-                    using (data)
-                    {
-                        if (await data.TryGetTextAsync() is { } pasted && !string.IsNullOrWhiteSpace(pasted))
-                        {
-                            _viewModel.AppendBlocks(pasted);
-                        }
-                    }
+                    _viewModel.AppendBlocks(pasted);
                 }
 
                 break;
+        }
+    }
+
+    /// <summary>
+    /// Ctrl+V (Cmd+V, Shift+Insert) in the text editor: HTML on the clipboard (a web page, Word, an AI chat) is pasted as Markdown.
+    /// Ctrl+Shift+V pastes the plain text. Without HTML the clipboard text is inserted as usual.
+    /// </summary>
+    private void HandlePasteKey(KeyEventArgs e)
+    {
+        var primary = e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta);
+        var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+        var isPaste = (e.Key == Key.V && primary) || (e.Key == Key.Insert && shift && !primary);
+        if (!isPaste || Editor.IsReadOnly)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        _ = PasteAsync(plainTextOnly: e.Key == Key.V && shift);
+    }
+
+    private async Task PasteAsync(bool plainTextOnly)
+    {
+        if (TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard)
+        {
+            return;
+        }
+
+        var text = await ClipboardMarkdown.ReadAsync(clipboard, plainTextOnly);
+        if (!string.IsNullOrEmpty(text))
+        {
+            Editor.TextArea.Selection.ReplaceSelectionWithText(text);
         }
     }
 
