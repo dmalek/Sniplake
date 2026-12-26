@@ -98,15 +98,15 @@ public class ImportDocumentToolsTests
     }
 
     [Fact]
-    public async Task Needs_the_area_and_an_existing_folder_and_creates_none()
+    public async Task Needs_an_existing_folder_and_creates_none_but_no_folder_means_the_project_top_level()
     {
         using var f = new Fixture();
         var path = f.Source("a.md", "text");
 
         await Assert.ThrowsAsync<McpException>(() => f.Tool.ImportItem(Fixture.Files(path), folder: "Nope"));
-        var noFolder = await Assert.ThrowsAsync<McpException>(() => f.Tool.ImportItem(Fixture.Files(path)));
+        await f.Tool.ImportItem(Fixture.Files(path));
 
-        Assert.Contains("No folder", noFolder.Message);
+        Assert.Single(Directory.GetFiles(f.Env.ProjectFolder, "*.md"));
         Assert.False(Directory.Exists(Path.Combine(f.Env.ProjectFolder, "Nope")));
     }
 

@@ -56,7 +56,7 @@ public sealed class ImportService
                 new ImportException(
                     ImportFailure.FolderMissing,
                     folder.Length == 0
-                        ? "No folder was given. Documents are saved in a folder of a project, never in its top level; name an existing folder."
+                        ? "The top level of the target does not exist."
                         : $"The folder '{folder}' does not exist, and folders are never created by an import."));
         }
 
@@ -203,14 +203,9 @@ public sealed class ImportService
 
     private static bool FolderExists(IItemTarget target, string folder)
     {
-        if (folder.Length == 0)
-        {
-            return false; // a document is never saved at the top level of a project (the caller picks a folder)
-        }
-
         try
         {
-            // The top level of a target without a project is a place for documents (the MCP tools name a folder themselves).
+            // An empty folder is the top level of the target (the project folder), which is a place for documents.
             return Directory.Exists(target.Resolver.ResolveFolder(folder));
         }
         catch (ArgumentException)

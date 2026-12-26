@@ -47,7 +47,7 @@ public sealed class ImportDocumentTools
                  + "The answer lists every file (path of the new document, title, size, warnings or error), never the text of the documents.")]
     public async Task<string> ImportItem(
         [Description("The files to import, each with its absolute path and optionally its own title and tags. At most 20.")] List<ImportFileArgument> files,
-        [Description("Existing folder, e.g. SQL/MSSQL. Omit if the user did not say. Project documents need a folder inside the project: never the project itself.")] string? folder = null,
+        [Description("Existing folder, e.g. SQL/MSSQL. Omit or leave empty to save in the top level (root) of the project. If the user did not say where, ask (list_folders shows the folders; the top level has an empty path).")] string? folder = null,
         [Description("Project documents only: a kind the focused project uses (get_workspace focus.kinds lists them; the key or label works). Written into every document, and the kind's template is used when you name none.")] string? kind = null,
         [Description("Template name or file name (list_templates). Omit for the folder's default.")] string? template = null,
         [Description("true: each file is the complete body of its document and the template only gives its header ({{title}}, {{now}}, {{date}} and {{folder}} are still filled in). Use it for finished documents. Omit for a template that is only {{content}}.")] bool? complete = null,

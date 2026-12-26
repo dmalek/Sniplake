@@ -101,7 +101,6 @@ public class NoPathLeakTests
             await ErrorOf(() => new DocumentTools(env.Context).GetDocument(Path.Combine(env.ProjectFolder, "SQL", "upit.md"))),
             await ErrorOf(() => new DocumentTools(env.Context).SearchDocuments("x", folder: env.Root)),
             await ErrorOf(() => new RenderDocumentTools(env.Context).RenderDocument("nema.md")),
-            await ErrorOf(() => new CreateDocumentTools(env.Context).CreateDocument("Upit", "tekst")),
             await ErrorOf(() => new CreateDocumentTools(env.Context).CreateDocument("Upit", "tekst", folder: "Nema/Nista")),
             await ErrorOf(() => new CreateDocumentTools(env.Context).CreateDocument("Upit", "tekst", folder: env.Root)),
             await ErrorOf(() => new CreateDocumentTools(env.Context).CreateDocument("Upit", "tekst", folder: "SQL", template: "Nepostojeci")),

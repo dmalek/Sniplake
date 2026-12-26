@@ -169,15 +169,15 @@ public class DocumentKindToolsTests
     }
 
     [Fact]
-    public async Task A_document_cannot_be_created_directly_in_the_project_folder()
+    public async Task A_document_can_be_created_directly_in_the_project_folder()
     {
         using var env = NewEnvironment();
         await KindsAsync(env, DocumentKind.Plan);
         await FocusAsync(env);
 
-        var ex = await Assert.ThrowsAsync<McpException>(() => new CreateDocumentTools(env.Context).CreateDocument("Bez mape", "x"));
-        Assert.Contains("folder", ex.Message);
-        Assert.Empty(Directory.GetFiles(Path.Combine(env.Root, "projects", "CRM"), "*.md"));
+        await new CreateDocumentTools(env.Context).CreateDocument("Bez mape", "x");
+
+        Assert.Single(Directory.GetFiles(Path.Combine(env.Root, "projects", "CRM"), "*.md"));
     }
 
     [Fact]

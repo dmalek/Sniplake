@@ -25,6 +25,7 @@ New entries go under **Unreleased**; on release, rename that heading to the vers
 
 ### Changed
 
+- **MCP:** `create_document` and `import_document` can now save into the **top level (root) of a project**: leaving `folder` out or empty no longer fails; the descriptions of the tools say so (the assistant is still told to ask the user when they did not say where).
 - New defaults: documents open in **Edit blocks (inline)** mode and the document list and search start with the **Open and finished** filter. Saved choices are kept; only installations that never chose a filter get the new filter.
 - Switching the **authorship view** (who wrote what) off now returns the editor to the mode it was in before (the editor, the preview or editing by blocks) instead of leaving it in the preview.
 - The document's Properties card now always shows the creation and last-change dates: when the document's header has no `_created` / `_updated`, the file's dates from the file system are shown instead.

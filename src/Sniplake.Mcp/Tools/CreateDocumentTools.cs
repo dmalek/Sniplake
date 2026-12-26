@@ -29,7 +29,7 @@ public sealed class CreateDocumentTools
         [Description("Title.")] string title,
         [Description("Text: a fenced code block for code, plain text otherwise. Variables are written {{name}}; they stay as written until render_document. "
                      + "Link another document with [Title](path.md), the path relative to the folder of THIS document (same folder: other.md; sibling folder: ../other-folder/other.md), taken from the path field of search_documents/get_document, never invented; spaces in it are written %20. If the template has no {{content}} place, the text goes after its body.")] string content,
-        [Description("Existing folder, e.g. SQL/MSSQL. Omit if the user did not say. Project documents need a folder inside the project: never the project itself.")] string? folder = null,
+        [Description("Existing folder, e.g. SQL/MSSQL. Omit or leave empty to save in the top level (root) of the project. If the user did not say where, ask (list_folders shows the folders; the top level has an empty path).")] string? folder = null,
         [Description("Template name or file name (list_templates). Omit for the folder's default.")] string? template = null,
         [Description("Extra tags about the content. The access tag from the user's settings is reserved: the server adds it itself, so never add it (or invent a tag meant to mark AI access); it is ignored if given.")] string[]? tags = null,
         [Description("Project documents only: a kind the focused project uses (get_workspace focus.kinds lists them; the key or label works). Written into the document, and the kind's template is used when you name none. Fails if the project does not use the kind.")] string? kind = null,
@@ -112,13 +112,7 @@ public sealed class CreateDocumentTools
 
         folder = ScopeDefaultFolder(services, folder);
 
-        if (McpPathGuard.NormalizeFolderPath(folder).Length == 0)
-        {
-            throw new McpException(
-                $"No folder was given, and a document cannot be created directly in the project '{services.Project}'. "
-                + "Ask the user which folder to save in (use list_folders).");
-        }
-
+        // No folder means the top level (root) of the focused project.
         return await ResolveProjectFolderAsync(services, folder, cancellationToken);
     }
 

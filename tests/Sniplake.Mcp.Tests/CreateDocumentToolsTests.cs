@@ -170,15 +170,15 @@ public class CreateDocumentToolsTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
-    public async Task Without_a_folder_and_without_a_default_it_asks_and_never_saves_at_the_top_level(string? folder)
+    public async Task Without_a_folder_and_without_a_default_it_saves_at_the_top_level_of_the_project(string? folder)
     {
         using var env = NewEnvironment();
 
-        var ex = await Assert.ThrowsAsync<McpException>(() => new CreateDocumentTools(env.Context).CreateDocument("Plan", "tekst", folder: folder));
+        var result = Parse(await new CreateDocumentTools(env.Context).CreateDocument("Plan", "tekst", folder: folder));
 
-        Assert.Contains("Ask the user", ex.Message);
-        Assert.Contains("list_folders", ex.Message);
-        Assert.Empty(DocumentFiles(env));
+        Assert.True(result.GetProperty("created").GetBoolean());
+        Assert.Equal(string.Empty, result.GetProperty("folder").GetString());
+        Assert.Single(DocumentFiles(env));
     }
 
     [Fact]

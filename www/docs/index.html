@@ -141,7 +141,7 @@
       </ul>
 
       <h3>create_document</h3>
-      <p>Takes <code>title</code> and <code>content</code>. <code>folder</code> must be a folder inside the project, never the project root; <code>kind</code> is written into the document and its template is used when you name none. <code>template</code> fills the template; <code>tags</code> add content tags. Variables written as <code>{{name}}</code> stay as written until <code>render_document</code>.</p>
+      <p>Takes <code>title</code> and <code>content</code>. <code>folder</code> is an existing folder inside the project; omitted or empty it is the project root; <code>kind</code> is written into the document and its template is used when you name none. <code>template</code> fills the template; <code>tags</code> add content tags. Variables written as <code>{{name}}</code> stay as written until <code>render_document</code>.</p>
       <p>Kind templates already contain a heading skeleton, so the agent should not repeat those headings in the content. With <code>complete=true</code> the content is the whole body written from the template (read it with <code>get_template</code>) instead of being put in the template's content place.</p>
 
       <h3>update_document</h3>
