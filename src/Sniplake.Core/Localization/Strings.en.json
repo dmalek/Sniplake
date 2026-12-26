@@ -1050,6 +1050,7 @@
   "block_kind_mermaid": "Mermaid diagram",
   "block_kind_table": "Table",
   "block_kind_rule": "Horizontal line",
+  "block_kind_notetoai": "Note to AI",
   "welcome.title": "Welcome to Sniplake",
   "welcome.step": "Step {0} of {1}",
   "welcome.step1.title": "Make yourself at home",

@@ -86,6 +86,7 @@ public sealed class UpdateDocumentTools
     [Description("Changes an existing document (a document of the focused project). Needs the user's permission in Sniplake settings and a document with the settings' tag (the ones create_document made have it). "
                  + "Text change, one of: replace {old, new} (like the Edit tool: smallest change, works on long documents, no version needed), append (add at the end), "
                  + "content (whole new text; needs the version from get_document; a copy of the old text is kept). Also: add tags. The status of a project document is never set here (only the user sets it, in Sniplake); only draft and editing documents can be changed, and a changed draft becomes working. "
+                 + "When you have worked a [!TOAI] note into the text, remove the whole note (marker and text) in the same change. "
                  + "Title, folder, file name and the tag stay. Fails if the document changed after you read it (pass version to check). Secrets are refused.")]
     public async Task<string> UpdateDocument(
         [Description("Path as returned by search_documents.")] string path,

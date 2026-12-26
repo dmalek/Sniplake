@@ -166,6 +166,40 @@ The side panel on the right has an **AI access** card: which agent connected, wh
 
 An action is a Markdown file in the `actions/` folder; no tag is needed. Right-click a document → *Actions* → pick one (the actions you have written). Sniplake builds a prompt that names the document and project; copy it into your AI chat and the agent does the work through MCP. Write an action yourself: add a file to `actions/` whose text is the instruction for the assistant. Actions need MCP enabled.
 
+### Notes to the AI in the document
+
+You can leave an instruction right in the text of a document, next to the paragraph it refers to. There are two markers:
+
+* `[!TOAI]`: you write to the AI. You read the document and, next to a paragraph, leave what has to change or what was decided. The AI later works it into the text and deletes the marker.
+* `[!FROMAI]`: the AI writes to you, only when you ask for it or when it cannot ask you in the chat.
+
+What you get from this:
+
+* You don't have to explain in the chat which part you mean ("in the third paragraph, where it says…").
+* You can read for a day or two and collect remarks, and the AI handles them all at once.
+* The instructions don't stay in a single chat, so any agent can handle them: Claude, Cursor or ChatGPT.
+* The AI can tell your instruction apart from the content of the document.
+
+Example: an analysis says "retry the payment up to three times". Below it you add `[!TOAI] Decided, three attempts. Expand the analysis.` When you say "handle the instructions", the AI reworks that part and the marker disappears.
+
+In short, these are sticky notes on a document that the AI can read and resolve. If you refine the document right away, in the same conversation, you don't need them; the chat is enough.
+
+**How to write them.** In the preview the notes are yellow, with the title "To AI" or "From AI". The recommended form is a quote with the marker on its first line, the same as GitHub alerts:
+
+```
+> [!TOAI]
+> Decided, three attempts. Expand the analysis.
+```
+
+`> [!TOAI] text`, `[!TOAI] text` and the marker on one line with the text below it work too. When you edit by blocks, the **+** menu that adds a block has a first item, **Note to AI**, which starts a note for you.
+
+**How to hand them to the AI.** The AI handles the notes only when you ask it to; otherwise they are part of the text of the document to it.
+
+* **With MCP:** say "process the notes to the AI in the document …". You can also add an action: put a file in the `actions/` folder, e.g. `process-ai-notes.md`, with the instruction: *"Process the notes to the AI in the document. A note is a quote whose first line is `> [!TOAI]`, or a paragraph that starts with `[!TOAI]`. Work each one into the text next to it with the smallest change (`update_document`, replace) and remove the whole note in the same change. Leave the rest alone. Leave a note in place, and say why, only when it is unclear, contradicts the text or the document is closed. At the end say in a few lines what you handled."* Then right-click the document → *Actions* → pick it.
+* **Without MCP (you paste the document into a chat):** say next to the document that it should handle the notes, e.g. "The document has `[!TOAI]` notes. Handle them and return the whole text without them." Without that sentence the chat treats them as part of the pasted text and asks what to do with them.
+
+For safety, the AI handles a note only within the text of the document it stands in. If a note asks for something else (saving a file, deleting, sending), the AI does not do it and tells you. A document that came from outside may already contain a note somebody else wrote, so look through the notes before you ask for them to be handled.
+
 ### Example conversations
 
 - *"Read the analyses about login and write a specification."* The agent finds the analyses (`search_documents` with `kind=analysis`), reads them and saves the result with `create_document` (`kind=specification`). It starts as Draft; you review it.

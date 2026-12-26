@@ -28,7 +28,88 @@ public class MarkdownHtmlRendererTests
         Assert.Contains("checkbox", html);
     }
 
-    private const string Diagram = "```mermaid\ngraph TD\n  A[\"<b>x</b>\"] --> B\n```\n";
+    [Fact]
+    public void ToAiNote_BecomesANoteWithoutTheMarker()
+    {
+        var html = Body("Prije.\n\n[!TOAI] Odlučeno, **tri** pokušaja.\n\nPoslije.\n");
+
+        Assert.Contains("class=\"note note-toai\"", html);
+        Assert.Contains("Odlučeno, <strong>tri</strong> pokušaja.", html);
+        Assert.DoesNotContain("TOAI", html);
+        Assert.Contains("<p>Prije.</p>", html);
+    }
+
+    [Fact]
+    public void FromAiNote_IsRecognisedInAnyCase()
+    {
+        var html = Body("[!fromai] Što misliš o ovome?\n");
+
+        Assert.Contains("class=\"note note-fromai\"", html);
+        Assert.Contains("<p class=\"note note-fromai\">Što misliš o ovome?</p>", html);
+    }
+
+    [Fact]
+    public void Note_MarkerAloneOnItsLine_KeepsTheLinesBelow()
+    {
+        var html = Body("[!TOAI]\nPrva crta\nDruga crta\n");
+
+        Assert.Contains("class=\"note note-toai\"", html);
+        Assert.StartsWith("<p class=\"note note-toai\">Prva crta", html);
+        Assert.Contains("Druga crta", html);
+    }
+
+    [Fact]
+    public void Note_InsideAQuote_MarksTheQuote()
+    {
+        var html = Body("> [!TOAI] Dopuni analizu.\n> Još jedna crta.\n");
+
+        Assert.Contains("note note-toai", html);
+        Assert.DoesNotContain("TOAI", html);
+        Assert.Contains("Dopuni analizu.", html);
+        Assert.Contains("Još jedna crta.", html);
+    }
+
+    [Theory]
+    [InlineData("> [!TOAI]\n> Ovo je sada ok", "markdown-alert-toai")]
+    [InlineData("> [!FROMAI]\n> Pitanje?", "markdown-alert-fromai")]
+    public void Note_MarkerAloneInAQuote_IsStyledThroughTheAlertClass(string markdown, string cssClass)
+    {
+        var page = new MarkdownHtmlRenderer().RenderPage(markdown);
+
+        Assert.Contains("<div class=\"markdown-alert " + cssClass + "\">", page);
+        Assert.Contains("." + cssClass + ":before", page);
+        Assert.DoesNotContain("TOAI]", page);
+    }
+
+    [Theory]
+    [InlineData("Običan tekst s [!TOAI] usred rečenice.")]
+    [InlineData("[!TODO] nešto drugo")]
+    [InlineData("```\n[!TOAI] u kodu\n```")]
+    public void Note_OnlyAtTheStartOfABlock(string markdown)
+    {
+        Assert.DoesNotContain("class=\"note", Body(markdown));
+    }
+
+    [Fact]
+    public void Note_StaysInsideTheBlockNumbersOfBlockEditing()
+    {
+        var html = new MarkdownHtmlRenderer().RenderEditableBody("[!TOAI] Bilješka\n");
+
+        Assert.Contains("note-toai", html);
+        Assert.Contains("data-i=\"0\"", html);
+    }
+
+    [Fact]
+    public void Page_CarriesTheNoteStylesInLightAndDark()
+    {
+        var renderer = new MarkdownHtmlRenderer();
+
+        Assert.Contains(".note-toai:before", renderer.RenderPage("x"));
+        Assert.Contains("#2c2a1c", renderer.RenderPage("x", dark: true));
+        Assert.Contains(".note-fromai:before", renderer.RenderExportPage("t", "x"));
+    }
+
+    private const string Diagram ="```mermaid\ngraph TD\n  A[\"<b>x</b>\"] --> B\n```\n";
 
     [Fact]
     public void MermaidBlock_IsWrittenEncodedAndNotHighlighted()

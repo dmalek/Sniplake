@@ -40,7 +40,7 @@ public sealed class MarkdownHtmlRenderer
         table { border-collapse: collapse; margin: .6em 0; } th, td { border: 1px solid #ccc; padding: 4px 10px; }
         th { background: #f0f0f0; } a { color: #0b61c4; } img { max-width: 100%; } hr { border: 0; border-top: 1px solid #ddd; }
         @media print { body { margin: 0; } pre { white-space: pre-wrap; word-wrap: break-word; } pre, table, blockquote, img { break-inside: avoid; } }
-        """;
+        """ + AiNoteMarkers.Css;
 
     // Overrides appended after the light CSS for the dark theme.
     internal const string DarkCss = """
@@ -51,7 +51,7 @@ public sealed class MarkdownHtmlRenderer
         blockquote { color: #aaa; border-left-color: #555; }
         th, td { border-color: #555; } th { background: #333; }
         a { color: #6cb2ff; } hr { border-top-color: #444; }
-        """;
+        """ + AiNoteMarkers.DarkCss;
 
     // The dark theme of the app itself (Styles/Theme.axaml): the preview has the colours of the editor next to it, the dark blue of the panes,
     // not the grey of DarkCss, which the shared pages keep. Appended after DarkCss.
@@ -108,6 +108,8 @@ public sealed class MarkdownHtmlRenderer
         {
             ApplyBlockNumbers(MarkdownBlockSplitter.Units(document, markdown));
         }
+
+        AiNoteMarkers.Apply(document);
 
         NeutralizeUnsafeLinks(document); // after the ghosts came in: their links are checked too
 

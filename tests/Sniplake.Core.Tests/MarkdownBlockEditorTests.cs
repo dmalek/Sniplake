@@ -104,6 +104,24 @@ public class MarkdownBlockEditorTests
     }
 }
 
+public class MarkdownBlockMenuTests
+{
+    [Fact]
+    public void NoteToAi_IsTheFirstItemOfTheMenuAndAppearsOnce()
+    {
+        Assert.Equal(MarkdownBlockKind.NoteToAi, MarkdownBlockTemplates.All[0]);
+        Assert.Single(MarkdownBlockTemplates.All, k => k == MarkdownBlockKind.NoteToAi);
+        Assert.Equal(Enum.GetValues<MarkdownBlockKind>().Length, MarkdownBlockTemplates.All.Count);
+    }
+
+    [Fact]
+    public void NoteToAi_StartsAsTheGitHubAlertForm()
+    {
+        Assert.Equal("> [!TOAI]\n> ", MarkdownBlockTemplates.For(MarkdownBlockKind.NoteToAi));
+        Assert.Equal("sparkle", MarkdownBlockTemplates.IconName(MarkdownBlockKind.NoteToAi));
+    }
+}
+
 public class MarkdownBlockEditPageTests
 {
     [Fact]

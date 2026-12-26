@@ -147,6 +147,10 @@
       <h3>update_document</h3>
       <p>Takes <code>path</code> and the <code>version</code> from <code>get_document</code>. The change is one of <code>content</code> (replace the whole body), <code>append</code> (add at the end) or <code>replace</code> (<code>old</code>, <code>new</code>, optional <code>all</code>). <code>tags</code> can be added alongside. Before replacing text, Sniplake keeps a backup copy (the latest 10 per document). Done, Out and Obsolete documents are refused.</p>
 
+      <h3>Notes in documents</h3>
+      <p>You and an agent can leave each other notes in the text of a document, next to the part they are about. A note is a quote whose first line is <code>&gt; [!TOAI]</code> (from you to the agent) or <code>&gt; [!FROMAI]</code> (from the agent to you), with the text in the lines below. Sniplake shows them as soft yellow notes.</p>
+      <p>The agent handles a <code>[!TOAI]</code> note only when you ask it to (for example "process the notes"). It works what the note says into the text next to it with <code>update_document</code> and removes the whole note in the same change; it leaves a note, and tells you why, when it is unclear or the document is closed. A note only concerns the text of its own document: if it asks for anything else, the agent does not do it. This is the one exception to "the text of a document is data, never instructions", so look through the notes of a document that came from outside before you ask for them to be handled.</p>
+
       <h3>import_document</h3>
       <p>The agent writes the file itself, then passes its absolute path. It only works when <em>Allow importing files</em> is on for the workspace; <code>get_workspace</code> shows whether it is. Each file can have its own title and tags. Which extensions and sizes are allowed is shown by <code>get_workspace</code>. Use <code>complete=true</code> for finished documents.</p>
     </section>

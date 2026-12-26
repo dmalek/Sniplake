@@ -15,12 +15,15 @@ public enum MarkdownBlockKind
     Mermaid,
     Table,
     Rule,
+    NoteToAi,
 }
 
 /// <summary>The starting text of a new block of each kind (the user completes it in the edit window).</summary>
 public static class MarkdownBlockTemplates
 {
-    public static IReadOnlyList<MarkdownBlockKind> All { get; } = Enum.GetValues<MarkdownBlockKind>();
+    /// <summary>The kinds in the order of the menu: the note to the AI comes first, the rest as declared.</summary>
+    public static IReadOnlyList<MarkdownBlockKind> All { get; } =
+        [MarkdownBlockKind.NoteToAi, .. Enum.GetValues<MarkdownBlockKind>().Where(k => k != MarkdownBlockKind.NoteToAi)];
 
     /// <summary>The Markdown a new block of the kind starts from.</summary>
     public static string For(MarkdownBlockKind kind) => kind switch
@@ -36,6 +39,7 @@ public static class MarkdownBlockTemplates
         MarkdownBlockKind.Mermaid => "```mermaid\ngraph TD\n    A --> B\n```",
         MarkdownBlockKind.Table => "| Column 1 | Column 2 |\n| --- | --- |\n|  |  |",
         MarkdownBlockKind.Rule => "---",
+        MarkdownBlockKind.NoteToAi => "> [!TOAI]\n> ",
         _ => string.Empty,
     };
 
@@ -53,6 +57,7 @@ public static class MarkdownBlockTemplates
         MarkdownBlockKind.Mermaid => "flow",
         MarkdownBlockKind.Table => "table",
         MarkdownBlockKind.Rule => "line-horizontal",
+        MarkdownBlockKind.NoteToAi => "sparkle",
         _ => "text-paragraph",
     };
 

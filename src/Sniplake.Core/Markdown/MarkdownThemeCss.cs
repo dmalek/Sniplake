@@ -37,6 +37,7 @@ internal static class MarkdownThemeCss
         h1, h2, h3 { margin: .7em 0 .25em; } h1 { font-size: 1.4em; } h2 { font-size: 1.2em; } h3 { font-size: 1.05em; }
         p, ul, ol { margin: .35em 0; }
         blockquote { margin: .35em 0; padding: 0 8px; border-left-width: 3px; }
+        .note, .markdown-alert-toai, .markdown-alert-fromai { margin: .35em 0; padding: 3px 8px 4px; border-left-width: 3px; }
         pre { padding: 5px 8px; } pre, code { font-size: 12px; }
         th, td { padding: 2px 7px; }
         """;

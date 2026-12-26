@@ -1050,6 +1050,7 @@
   "block_kind_mermaid": "Mermaid dijagram",
   "block_kind_table": "Tablica",
   "block_kind_rule": "Vodoravna crta",
+  "block_kind_notetoai": "Bilješka za AI",
   "welcome.title": "Dobrodošli u Sniplake",
   "welcome.step": "Korak {0} od {1}",
   "welcome.step1.title": "Postavite se kao kod kuće",

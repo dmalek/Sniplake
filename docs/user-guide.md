@@ -166,6 +166,40 @@ Desni side panel ima karticu **AI pristup**: koji se agent spojio, što vidi, nj
 
 Akcija je Markdown datoteka u mapi `actions/`; oznaka nije potrebna. Desni klik na dokument → *Akcije* → odaberi (akcije koje si sam napisao). Sniplake sastavi prompt s nazivom dokumenta i projekta; kopiraš ga u AI chat i agent radi preko MCP-a. Akciju napišeš sam: dodaj u `actions/` datoteku čiji je tekst uputa za asistenta. Akcije traže uključen MCP.
 
+### Bilješke za AI u dokumentu
+
+Uputu možeš ostaviti izravno u tekstu dokumenta, uz odlomak na koji se odnosi. Postoje dvije oznake:
+
+* `[!TOAI]`: ti pišeš AI-ju. Čitaš dokument i uz odlomak ostaviš što treba promijeniti ili što je odlučeno. AI to kasnije uvrsti u tekst i obriše oznaku.
+* `[!FROMAI]`: AI piše tebi, samo kad to zatražiš ili kad te ne može pitati u chatu.
+
+Što time dobivaš:
+
+* Ne moraš u chatu objašnjavati na koji dio misliš („u trećem odlomku, gdje piše…”).
+* Možeš čitati dan-dva i skupljati primjedbe, a AI ih obradi sve odjednom.
+* Upute ne ostaju u jednom chatu, pa ih može obraditi bilo koji agent: Claude, Cursor ili ChatGPT.
+* AI razlikuje tvoju uputu od sadržaja dokumenta.
+
+Primjer: u analizi piše „ponoviti plaćanje do tri puta”. Ispod dodaš `[!TOAI] Odlučeno, tri pokušaja. Dopuni analizu.` Kad kažeš „obradi upute”, AI preradi taj dio, a oznaka nestane.
+
+Ukratko, to su ljepljivi papirići na dokumentu koje AI zna pročitati i riješiti. Ako dokument doradiš odmah, u istom razgovoru, ne trebaju ti, dovoljan je chat.
+
+**Kako ih napisati.** U pregledu su bilješke žute, s naslovom „To AI” ili „From AI”. Preporučeni oblik je citat s oznakom u prvom retku, isti kao GitHubovi alerti:
+
+```
+> [!TOAI]
+> Odlučeno, tri pokušaja. Dopuni analizu.
+```
+
+Radi i `> [!TOAI] tekst`, `[!TOAI] tekst` te oznaka u jednom retku s tekstom ispod. Pri uređivanju po blokovima izbornik **+** za dodavanje bloka ima prvu stavku **Bilješka za AI**, koja započne bilješku umjesto tebe.
+
+**Kako ih predati AI-ju.** AI bilješke obrađuje samo kad ga to zatražiš; inače su za njega dio teksta dokumenta.
+
+* **S MCP-om:** reci „obradi bilješke za AI u dokumentu …”. Možeš i dodati akciju: u mapu `actions/` stavi datoteku, npr. `process-ai-notes.md`, s uputom: *„Obradi bilješke za AI u dokumentu. Bilješka je citat čiji je prvi redak `> [!TOAI]`, ili odlomak koji počinje s `[!TOAI]`. Svaku uvrsti u tekst uz sebe najmanjom izmjenom (`update_document`, replace) i u istoj izmjeni obriši cijelu bilješku. Ostalo ne diraj. Bilješku ostavi, uz objašnjenje, samo ako je nejasna, protuslovi tekstu ili je dokument zatvoren. Na kraju u par redaka reci što si obradio.”* Zatim desni klik na dokument → *Akcije* → odabir.
+* **Bez MCP-a (zalijepiš dokument u chat):** uz dokument napiši da obradi bilješke, npr. „U dokumentu su bilješke `[!TOAI]`. Obradi ih i vrati cijeli tekst bez njih.” Bez te rečenice chat ih drži dijelom zalijepljenog teksta i pita što s njima.
+
+Iz sigurnosnih razloga AI obrađuje bilješku samo u okviru teksta dokumenta u kojem stoji. Ako bilješka traži nešto drugo (spremanje u datoteku, brisanje, slanje), AI to ne radi nego ti javi. Dokument koji je došao izvana mogao je već sadržavati tuđu bilješku, pa pregledaj bilješke prije nego zatražiš obradu.
+
 ### Primjeri razgovora
 
 - *„Pročitaj analize o prijavi i napiši specifikaciju."* Agent nađe analize (`search_documents` s `kind=analysis`), pročita ih i spremi rezultat s `create_document` (`kind=specification`). Kreće kao Draft; ti ga pregledaš.
