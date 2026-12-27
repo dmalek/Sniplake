@@ -13,6 +13,37 @@ public static class MarkdownBlockEditor
     public static string? GetText(string markdown, int index) =>
         Find(markdown, index) is { } piece ? piece.Unit.Text : null;
 
+    /// <summary>
+    /// Where the piece <paramref name="index"/> of <paramref name="seen"/> is in <paramref name="current"/>, a later state of the same
+    /// text (e.g. an AI tool wrote in the document while the piece was being edited). The piece is recognized by its text; null when it was
+    /// changed or deleted, or when the same text occurs more than once, so it is not certain which one is meant.
+    /// </summary>
+    public static int? Locate(string seen, int index, string current)
+    {
+        var before = Units(seen);
+        if (index < 0 || index >= before.Count)
+        {
+            return null;
+        }
+
+        if (string.Equals(seen, current, StringComparison.Ordinal))
+        {
+            return index;
+        }
+
+        var wanted = Comparable(before[index]);
+        if (before.Count(unit => Comparable(unit) == wanted) > 1)
+        {
+            return null;
+        }
+
+        var found = Units(current).Select((unit, i) => (Text: Comparable(unit), Index: i)).Where(unit => unit.Text == wanted).ToList();
+        return found.Count == 1 ? found[0].Index : null;
+    }
+
+    // Another program may have written the file with other line breaks; the piece is still the same.
+    private static string Comparable(MarkdownUnit unit) => unit.Text.Replace("\r\n", "\n", StringComparison.Ordinal);
+
     /// <summary>The text with the piece written as <paramref name="newText"/> (an empty text deletes it).</summary>
     public static string? Replace(string markdown, int index, string newText)
     {

@@ -359,14 +359,27 @@ public abstract partial class MarkdownEditingViewModel : ObservableObject
     /// <summary>The Markdown of block <paramref name="index"/> (a piece in the sense of <see cref="MarkdownBlockSplitter"/>); null if there is none.</summary>
     public string? GetBlockText(int index) => MarkdownBlockEditor.GetText(Text, index);
 
-    /// <summary>Writes block <paramref name="index"/> as <paramref name="markdown"/> (empty text deletes it); the change is not saved yet. False if there is no such block.</summary>
-    public bool EditBlock(int index, string markdown) => Apply(MarkdownBlockEditor.Replace(Text, index, markdown));
+    // The text can change while a dialog about a block is open (an AI tool wrote in the document and it was read again), so the block is
+    // looked up again: the number alone would then point to another block.
 
-    /// <summary>Deletes block <paramref name="index"/>; the change is not saved yet.</summary>
-    public bool DeleteBlock(int index) => Apply(MarkdownBlockEditor.Delete(Text, index));
+    /// <summary>
+    /// Writes block <paramref name="index"/> of <paramref name="seen"/> (the text when the block was chosen) as <paramref name="markdown"/>
+    /// (empty text deletes it); the change is not saved yet. False, and nothing changes, when that block is not there any more.
+    /// </summary>
+    public bool EditBlock(string seen, int index, string markdown) =>
+        MarkdownBlockEditor.Locate(seen, index, Text) is { } now && Apply(MarkdownBlockEditor.Replace(Text, now, markdown));
 
-    /// <summary>Writes a new block after block <paramref name="afterIndex"/> (-1: at the start); the change is not saved yet.</summary>
-    public bool InsertBlock(int afterIndex, string markdown) => Apply(MarkdownBlockEditor.Insert(Text, afterIndex, markdown));
+    /// <summary>Deletes block <paramref name="index"/> of <paramref name="seen"/>; the change is not saved yet. False when that block is not there any more.</summary>
+    public bool DeleteBlock(string seen, int index) =>
+        MarkdownBlockEditor.Locate(seen, index, Text) is { } now && Apply(MarkdownBlockEditor.Delete(Text, now));
+
+    /// <summary>
+    /// Writes a new block after block <paramref name="afterIndex"/> of <paramref name="seen"/> (-1: at the start); the change is not saved yet.
+    /// False when that block is not there any more.
+    /// </summary>
+    public bool InsertBlock(string seen, int afterIndex, string markdown) =>
+        (afterIndex < 0 ? afterIndex : MarkdownBlockEditor.Locate(seen, afterIndex, Text)) is { } now
+        && Apply(MarkdownBlockEditor.Insert(Text, now, markdown));
 
     /// <summary>Writes <paramref name="markdown"/> after the last block (it fills an empty document); the change is not saved yet.</summary>
     public bool AppendBlocks(string markdown) => Apply(MarkdownBlockEditor.Append(Text, markdown));

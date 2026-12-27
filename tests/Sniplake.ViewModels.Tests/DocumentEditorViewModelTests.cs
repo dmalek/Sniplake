@@ -445,4 +445,39 @@ public sealed class DocumentEditorViewModelTests : IDisposable
         Assert.False(editor.ShowOutRow);
         Assert.Equal(string.Empty, editor.OutTo);
     }
+
+    [Fact]
+    public async Task Block_edits_find_their_block_after_an_external_change()
+    {
+        var (editor, list) = await CreateAsync();
+        File.WriteAllText(FileOf("one"), "---\n_title: One\n---\nAAA\n\nBBB\n\nCCC\n");
+        await editor.OpenAsync(Item(list, "One"));
+        await Eventually(() => editor.Text.Contains("BBB"));
+        var seen = editor.Text; // the dialog of block BBB opens now
+
+        File.WriteAllText(FileOf("one"), "---\n_title: One\n---\nAAA\n\nAGENT\n\nBBB\n\nCCC\n");
+        await Eventually(() => editor.Text.Contains("AGENT"));
+
+        Assert.True(editor.EditBlock(seen, 1, "BBB mine"));
+        Assert.Equal("AAA\n\nAGENT\n\nBBB mine\n\nCCC", editor.Text.TrimEnd());
+        Assert.True(editor.InsertBlock(seen, 0, "Added"));
+        Assert.True(editor.DeleteBlock(seen, 2));
+        Assert.Equal("AAA\n\nAdded\n\nAGENT\n\nBBB mine", editor.Text.TrimEnd());
+        Assert.True(await editor.TrySaveAsync());
+    }
+
+    [Fact]
+    public async Task Block_edits_of_a_block_that_is_gone_change_nothing()
+    {
+        var (editor, list) = await CreateAsync();
+        await editor.OpenAsync(Item(list, "One"));
+        editor.Text = "AAA\n\nBBB changed\n\nCCC\n";
+        var text = editor.Text;
+        const string seen = "AAA\n\nBBB\n\nCCC\n";
+
+        Assert.False(editor.EditBlock(seen, 1, "mine"));
+        Assert.False(editor.DeleteBlock(seen, 1));
+        Assert.False(editor.InsertBlock(seen, 1, "mine"));
+        Assert.Equal(text, editor.Text);
+    }
 }

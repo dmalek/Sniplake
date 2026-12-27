@@ -152,4 +152,24 @@ public class MarkdownBlockEditPageTests
         Assert.DoesNotContain("data-i=", html);
         Assert.DoesNotContain("bebar", html);
     }
+
+    [Theory]
+    [InlineData("A\n\nB\n\nC\n", "A\n\nB\n\nC\n", 1)] // nothing changed
+    [InlineData("A\n\nB\n\nC\n", "A\n\nNew\n\nB\n\nC\n", 2)] // a block was added above
+    [InlineData("A\n\nB\n\nC\n", "B\n\nC\n", 0)] // a block above was deleted
+    [InlineData("A\n\nB\nb\n\nC\n", "New\r\n\r\nA\r\n\r\nB\r\nb\r\n", 2)] // other line breaks
+    [InlineData("A\n\nB\n\nC\n", "A\n\nB changed\n\nC\n", null)]
+    [InlineData("A\n\nB\n\nC\n", "A\n\nC\n", null)]
+    [InlineData("A\n\nB\n\nC\n", "B\n\nA\n\nB\n", null)] // two of them now
+    [InlineData("A\n\nB\n\nB\n", "A\n\nB\n", null)] // two of them before
+    [InlineData("A\n\nB\n\nB\n", "A\n\nB\n\nB\n", 1)] // the same text twice, but nothing changed
+    public void Locate_finds_the_block_after_the_text_changed(string seen, string current, int? expected) =>
+        Assert.Equal(expected, MarkdownBlockEditor.Locate(seen, 1, current));
+
+    [Fact]
+    public void Locate_refuses_a_wrong_index()
+    {
+        Assert.Null(MarkdownBlockEditor.Locate("A\n", -1, "A\n"));
+        Assert.Null(MarkdownBlockEditor.Locate("A\n", 1, "A\n"));
+    }
 }

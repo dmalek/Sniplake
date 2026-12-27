@@ -36,6 +36,7 @@ New entries go under **Unreleased**; on release, rename that heading to the vers
 
 ### Fixed
 
+- Editing by blocks no longer writes over the wrong block when the document changes while the dialog is open (e.g. an AI tool added a paragraph above): the block is found again by its text, also when deleting or adding a block. When it was changed or deleted meanwhile, or its text occurs more than once, nothing is overwritten and the typed text can be added at the end of the document.
 - After an autosave the editor no longer jumps back to the default document mode: reading the document again after a save or an external change, and the document list refreshing after a save, keep the mode chosen by hand (editor, blocks, preview).
 - The **History** card no longer empties and refills its list after every save (which was clearly visible with saving by itself): only the versions that changed are added or replaced. The **document list** is read again after a save the same way: the rows that did not change stay where they are.
 - After adding a new block in the inline (block) editor, the text box in the dialog now gets the focus at once, so typing can start without a click (the focus was set too early, before the dialog was open).

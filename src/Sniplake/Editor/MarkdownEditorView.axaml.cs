@@ -110,29 +110,31 @@ public partial class MarkdownEditorView : UserControl
             return;
         }
 
+        var seen = _viewModel.Text; // the text the block was chosen in; it may change while a dialog is open
         switch (action.Action)
         {
             case 'e' when _viewModel.GetBlockText(action.Index) is { } text:
             {
                 var edited = await new BlockEditWindow(Loc.T("blockEdit.editTitle"), text).ShowDialog<string?>(owner);
-                if (edited is not null)
+                if (edited is not null && edited != text && !_viewModel.EditBlock(seen, action.Index, edited))
                 {
-                    _viewModel.EditBlock(action.Index, edited);
+                    await KeepTextAsync(owner, edited);
                 }
 
                 break;
             }
 
             case 'd':
-                if (await new DialogService(() => owner).ConfirmAsync(Loc.T("blockEdit.deleteTitle"), Loc.T("blockEdit.deleteBody")))
+                if (await new DialogService(() => owner).ConfirmAsync(Loc.T("blockEdit.deleteTitle"), Loc.T("blockEdit.deleteBody"))
+                    && !_viewModel.DeleteBlock(seen, action.Index))
                 {
-                    _viewModel.DeleteBlock(action.Index);
+                    await new DialogService(() => owner).ShowInfoAsync(Loc.T("blockEdit.movedTitle"), Loc.T("blockEdit.notDeleted"));
                 }
 
                 break;
 
             case 'a':
-                await AddBlockAsync(owner, action.Index, action.At);
+                await AddBlockAsync(owner, seen, action.Index, action.At);
                 break;
 
             case 'p':
@@ -178,7 +180,7 @@ public partial class MarkdownEditorView : UserControl
         }
     }
 
-    private async Task AddBlockAsync(Window owner, int afterIndex, Avalonia.Point? at)
+    private async Task AddBlockAsync(Window owner, string seen, int afterIndex, Avalonia.Point? at)
     {
         var chosen = new TaskCompletionSource<MarkdownBlockKind?>();
         var menu = new ContextMenu();
@@ -208,9 +210,23 @@ public partial class MarkdownEditorView : UserControl
         }
 
         var text = await new BlockEditWindow(Loc.T("blockEdit.newTitle"), MarkdownBlockTemplates.For(choice)).ShowDialog<string?>(owner);
-        if (!string.IsNullOrWhiteSpace(text))
+        if (!string.IsNullOrWhiteSpace(text) && !_viewModel.InsertBlock(seen, afterIndex, text))
         {
-            _viewModel.InsertBlock(afterIndex, text);
+            await KeepTextAsync(owner, text);
+        }
+    }
+
+    // The block was changed or deleted while its dialog was open: what the user typed is never written over another block, but it is not lost either.
+    private async Task KeepTextAsync(Window owner, string text)
+    {
+        var dialogs = new DialogService(() => owner);
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            await dialogs.ShowInfoAsync(Loc.T("blockEdit.movedTitle"), Loc.T("blockEdit.notDeleted"));
+        }
+        else if (await dialogs.ConfirmAsync(Loc.T("blockEdit.movedTitle"), Loc.T("blockEdit.movedBody")))
+        {
+            _viewModel?.AppendBlocks(text);
         }
     }
 
