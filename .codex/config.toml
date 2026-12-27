@@ -1,0 +1,2 @@
+[mcp_servers.sniplake]
+command = 'D:\Source\GitHub\Sniplake2\src\Sniplake.Mcp\bin\Release\net11.0\sniplake-mcp.exe'
