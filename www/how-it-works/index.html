@@ -47,6 +47,7 @@
       <a href="#statuses">Statuses</a>
       <a href="#example">From idea to plan</a>
       <a href="#agents">AI agents</a>
+      <a href="#together">Notes and authorship</a>
       <a href="#actions">Actions</a>
       <a href="#templates">Templates</a>
       <a href="#tidy">Keeping it tidy</a>
@@ -144,6 +145,43 @@
         <figure class="hiw-side">
           <img src="../images/sniplake-scope.png" width="597" height="637" alt="Sniplake project tree with the focus narrowed to the Search folder, marked with an AI badge" loading="lazy">
           <figcaption>The focus narrowed to a single folder, marked with an AI badge.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="hiw-section" id="together">
+      <h2>Notes to the AI and who wrote what</h2>
+      <p>Two features help when you and an agent work on the same document: you can leave instructions right in the text, and you can see afterwards who wrote which part.</p>
+      <div class="hiw-split">
+        <div>
+        <h3 class="hiw-sub">Leave a note to the AI</h3>
+        <p>Instead of explaining everything in a chat, write the instruction next to the text it is about. A <strong>To AI</strong> note is shown as a soft yellow box in the document, and it stays there until it has been handled.</p>
+        <ul class="hiw-list">
+          <li><strong>It travels with the document.</strong> The instruction is not lost in a long conversation, and any agent can pick it up.</li>
+          <li><strong>The agent tells it apart from the content.</strong> A note is an instruction, the rest of the text is just text.</li>
+          <li><strong>Only when you ask.</strong> The agent handles the notes when you say so, for example &ldquo;process the notes&rdquo;. It works each one into the text next to it and removes the note. If a note is unclear, it stays and the agent tells you why.</li>
+          <li><strong>Easy to add.</strong> When you edit by blocks, the <strong>+</strong> menu starts a note for you. An agent can leave a <strong>From AI</strong> note for you the same way.</li>
+        </ul>
+        </div>
+        <figure class="hiw-side">
+          <img src="../images/sniplake-note-to-ai.png" width="1582" height="816" alt="A To AI note in the Cart implementation plan: Implement the Cart API supporting guest and logged-in users" loading="lazy">
+          <figcaption>A To AI note inside a plan.</figcaption>
+        </figure>
+      </div>
+      <div class="hiw-split">
+        <div>
+        <h3 class="hiw-sub">See who wrote what</h3>
+        <p>After an agent has worked on a document, the <strong>Show authors</strong> button on the toolbar colours the left edge of every block by whoever wrote or changed it last: you, an individual AI client, or a change made outside Sniplake.</p>
+        <ul class="hiw-list">
+          <li><strong>A share for each author.</strong> The legend above the text shows how many blocks each one wrote. Click an author to dim their blocks.</li>
+          <li><strong>Details on hover.</strong> The tooltip says who changed a block and when. A click opens that version in the history.</li>
+          <li><strong>Deleted text too.</strong> You can bring back deleted blocks, faded and struck through, where they used to stand.</li>
+        </ul>
+        <p>It works for documents of projects with version history on.</p>
+        </div>
+        <figure class="hiw-side">
+          <img src="../images/sniplake-who-wrote.png" width="1117" height="827" alt="A decision document with colored bars at the left edge of the blocks and a legend showing the share of blocks written by you and by the AI" loading="lazy">
+          <figcaption>Blue blocks are yours, orange ones were written by the AI.</figcaption>
         </figure>
       </div>
     </section>
