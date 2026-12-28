@@ -293,3 +293,56 @@ public class EditorAssistTests
         Assert.Null(BracketPairing.TypeChar("don", 3, '`'));
     }
 }
+
+public class MarkdownInlineFormattingTests
+{
+    [Fact]
+    public void Bold_wraps_the_selected_words() =>
+        Assert.Equal("a **big** dog", MarkdownInlineFormatting.Toggle("a big dog", "big", InlineFormat.Bold));
+
+    [Fact]
+    public void Italic_and_strikethrough_use_their_markers()
+    {
+        Assert.Equal("a *big* dog", MarkdownInlineFormatting.Toggle("a big dog", "big", InlineFormat.Italic));
+        Assert.Equal("a ~~big~~ dog", MarkdownInlineFormatting.Toggle("a big dog", "big", InlineFormat.Strikethrough));
+    }
+
+    [Fact]
+    public void Toggling_again_takes_the_format_off() =>
+        Assert.Equal("a big dog", MarkdownInlineFormatting.Toggle("a **big** dog", "big", InlineFormat.Bold));
+
+    [Fact]
+    public void Italic_inside_bold_is_added_not_mistaken_for_bold() =>
+        Assert.Equal("***big***", MarkdownInlineFormatting.Toggle("**big**", "big", InlineFormat.Italic));
+
+    [Fact]
+    public void A_selection_found_twice_changes_nothing()
+    {
+        Assert.Null(MarkdownInlineFormatting.Toggle("big big", "big", InlineFormat.Bold));
+        Assert.False(MarkdownInlineFormatting.CanFormat("big big", "big"));
+    }
+
+    [Fact]
+    public void A_selection_that_is_not_there_changes_nothing() =>
+        Assert.Null(MarkdownInlineFormatting.Toggle("a dog", "cat", InlineFormat.Bold));
+
+    [Fact]
+    public void A_line_break_in_the_source_matches_a_space_in_the_selection() =>
+        Assert.Equal("a **big\ndog**", MarkdownInlineFormatting.Toggle("a big\ndog", "big dog", InlineFormat.Bold));
+
+    [Fact]
+    public void Trailing_white_space_of_the_selection_is_ignored() =>
+        Assert.Equal("a **big** dog", MarkdownInlineFormatting.Toggle("a big dog", "big ", InlineFormat.Bold));
+
+    [Fact]
+    public void Clear_takes_off_every_format_around_the_selection()
+    {
+        Assert.Equal("a big dog", MarkdownInlineFormatting.Clear("a ~~**big**~~ dog", "big"));
+        Assert.Equal("a big dog", MarkdownInlineFormatting.Clear("a ***big*** dog", "big"));
+        Assert.Equal("a big dog", MarkdownInlineFormatting.Clear("a *big* dog", "big"));
+    }
+
+    [Fact]
+    public void Clear_leaves_a_text_without_formats_as_it_is() =>
+        Assert.Equal("a big dog", MarkdownInlineFormatting.Clear("a big dog", "big"));
+}

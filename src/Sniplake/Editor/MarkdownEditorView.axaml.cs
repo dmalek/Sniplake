@@ -5,6 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Threading;
 using Sniplake.Core.Localization;
 using Sniplake.Core.Markdown;
+using Sniplake.Core.Markdown.Editing;
 using Sniplake.Dialogs;
 using Sniplake.Preview;
 using Sniplake.ViewModels.Editor;
@@ -213,12 +214,16 @@ public partial class MarkdownEditorView : UserControl
         Edit,
         Delete,
         Paste,
+        Bold,
+        Italic,
+        Strikethrough,
+        ClearFormat,
     }
 
     /// <summary>
     /// The two menus of the block-editing page. The "+" line opens the one for adding after block <paramref name="index"/> (-1: at the
     /// start): a row of icon tiles for the kinds of blocks (Note to AI first) and Paste (the clipboard text as new block(s)). A right click on a block (<paramref name="forBlock"/>)
-    /// opens the one for that block: Edit, Copy, Copy selected text and Delete.
+    /// opens the one for that block: a row of icon tiles that format the selected text (Bold, Italic, Strikethrough, Clear formatting), then Edit, Copy, Copy selected text and Delete.
     /// </summary>
     private async Task ShowBlockMenuAsync(Window owner, string seen, int index, Avalonia.Point? at, string? selection, bool forBlock)
     {
@@ -234,6 +239,21 @@ public partial class MarkdownEditorView : UserControl
             menu.Items.Add(item);
         }
 
+        // A row of icon tiles; a row of its own, never drawn as a chosen entry: the tiles in it are what is chosen.
+        void AddTiles(string heading, params QuickTile[] tiles)
+        {
+            var row = new MenuItem { Header = new IconQuickBar(tiles, heading), Padding = new Avalonia.Thickness(0) };
+            row.Classes.Add("quickBar");
+            menu.Items.Add(row);
+        }
+
+        QuickTile Tile(string iconName, string label, object picked, bool enabled = true, bool highlight = false) =>
+            new(iconName, label, () =>
+            {
+                chosen.TrySetResult(picked);
+                menu.Close();
+            }, enabled, highlight);
+
         if (forBlock)
         {
             if (_viewModel?.GetBlockText(index) is null)
@@ -241,6 +261,15 @@ public partial class MarkdownEditorView : UserControl
                 return;
             }
 
+            // The formats need the selected text to be found once in the Markdown of the block.
+            var canFormat = _viewModel.CanFormatInBlock(index, selection);
+            AddTiles(
+                Loc.T("blockEdit.formatHeading"),
+                Tile("text-bold", Loc.T("blockEdit.bold"), BlockCommand.Bold, canFormat),
+                Tile("text-italic", Loc.T("blockEdit.italic"), BlockCommand.Italic, canFormat),
+                Tile("text-strikethrough", Loc.T("blockEdit.strikethrough"), BlockCommand.Strikethrough, canFormat),
+                Tile("text-clear-formatting", Loc.T("blockEdit.clearFormat"), BlockCommand.ClearFormat, canFormat));
+            menu.Items.Add(new Separator());
             AddItem("edit", Loc.T("blockEdit.menuEdit"), BlockCommand.Edit);
             AddItem("copy", Loc.T("blockEdit.copy"), BlockCommand.Copy);
             AddItem("copy", Loc.T("blockEdit.copySelection"), BlockCommand.CopySelection, !string.IsNullOrEmpty(selection));
@@ -249,15 +278,10 @@ public partial class MarkdownEditorView : UserControl
         else
         {
             // One icon tile for each kind of block (the note to the AI first, in yellow), then Paste.
-            var tiles = new BlockKindQuickBar(MarkdownBlockTemplates.All, kind =>
-            {
-                chosen.TrySetResult(kind);
-                menu.Close();
-            });
-            // A row of its own, never drawn as a chosen entry: the tiles in it are what is chosen.
-            var tileRow = new MenuItem { Header = tiles, Padding = new Avalonia.Thickness(0) };
-            tileRow.Classes.Add("quickBar");
-            menu.Items.Add(tileRow);
+            AddTiles(
+                Loc.T("blockEdit.add"),
+                [.. MarkdownBlockTemplates.All.Select(kind => Tile(
+                    MarkdownBlockTemplates.IconName(kind), Loc.T(MarkdownBlockTemplates.LabelKey(kind)), kind, highlight: kind == MarkdownBlockKind.NoteToAi))]);
             menu.Items.Add(new Separator());
             AddItem("clipboard-paste", Loc.T("blockEdit.paste"), BlockCommand.Paste);
         }
@@ -290,6 +314,23 @@ public partial class MarkdownEditorView : UserControl
             case BlockCommand.Edit:
                 await EditBlockAsync(owner, seen, index);
                 break;
+
+            case BlockCommand.Bold or BlockCommand.Italic or BlockCommand.Strikethrough or BlockCommand.ClearFormat when !string.IsNullOrEmpty(selection):
+            {
+                InlineFormat? format = (BlockCommand)choice switch
+                {
+                    BlockCommand.Bold => InlineFormat.Bold,
+                    BlockCommand.Italic => InlineFormat.Italic,
+                    BlockCommand.Strikethrough => InlineFormat.Strikethrough,
+                    _ => null,
+                };
+                if (!_viewModel.FormatInBlock(seen, index, selection, format))
+                {
+                    await new DialogService(() => owner).ShowInfoAsync(Loc.T("blockEdit.movedTitle"), Loc.T("blockEdit.notFormatted"));
+                }
+
+                break;
+            }
 
             case BlockCommand.Delete:
                 await DeleteBlockAsync(owner, seen, index);

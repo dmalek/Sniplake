@@ -59,6 +59,10 @@ public sealed class IconGlyphConverter : IValueConverter
         ["rename"] = 0xF66A,      // Rename24
         ["copy"] = 0xF32C,        // Copy24
         ["clipboard-paste"] = 0xF2D6, // ClipboardPaste24
+        ["text-bold"] = 0xF7A5,       // TextBold24
+        ["text-italic"] = 0xF7F5,     // TextItalic24
+        ["text-strikethrough"] = 0xED60, // TextStrikethrough24
+        ["text-clear-formatting"] = 0xF7BD, // TextClearFormatting24
         ["export"] = 0xE0CC,      // ArrowExportUp24 (a document as a file)
         ["move"] = 0xF169,        // ArrowMove24
         ["checkmark"] = 0xF295,   // Checkmark24 (Done)

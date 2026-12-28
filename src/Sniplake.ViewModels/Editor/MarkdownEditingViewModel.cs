@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Sniplake.Core.Localization;
 using Sniplake.Core.Markdown;
+using Sniplake.Core.Markdown.Editing;
 
 namespace Sniplake.ViewModels.Editor;
 
@@ -368,6 +369,26 @@ public abstract partial class MarkdownEditingViewModel : ObservableObject
     /// </summary>
     public bool EditBlock(string seen, int index, string markdown) =>
         MarkdownBlockEditor.Locate(seen, index, Text) is { } now && Apply(MarkdownBlockEditor.Replace(Text, now, markdown));
+
+    /// <summary>
+    /// Puts <paramref name="format"/> on the text <paramref name="selection"/> (selected in the preview) in block <paramref name="index"/> of
+    /// <paramref name="seen"/>, or takes it off when it already has it; a null <paramref name="format"/> takes bold, italic and strikethrough
+    /// off. The change is not saved yet. False, and nothing changes, when the block or the selected text cannot be found for certain.
+    /// </summary>
+    public bool FormatInBlock(string seen, int index, string selection, InlineFormat? format)
+    {
+        if (MarkdownBlockEditor.Locate(seen, index, Text) is not { } now || MarkdownBlockEditor.GetText(Text, now) is not { } block)
+        {
+            return false;
+        }
+
+        var changed = format is { } f ? MarkdownInlineFormatting.Toggle(block, selection, f) : MarkdownInlineFormatting.Clear(block, selection);
+        return changed is not null && changed != block && Apply(MarkdownBlockEditor.Replace(Text, now, changed));
+    }
+
+    /// <summary>True when a format can be put on <paramref name="selection"/> in block <paramref name="index"/> (the text is found there exactly once).</summary>
+    public bool CanFormatInBlock(int index, string? selection) =>
+        !string.IsNullOrWhiteSpace(selection) && GetBlockText(index) is { } block && MarkdownInlineFormatting.CanFormat(block, selection);
 
     /// <summary>Deletes block <paramref name="index"/> of <paramref name="seen"/>; the change is not saved yet. False when that block is not there any more.</summary>
     public bool DeleteBlock(string seen, int index) =>
