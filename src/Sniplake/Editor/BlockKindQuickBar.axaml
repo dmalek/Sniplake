@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Sniplake.Editor.BlockKindQuickBar">
+  <!-- The tiles of the "+" menu of the block-editing page, like the status badges of the context menu of a document: one icon for each
+       kind of block, wrapped into rows, and under them the name of the kind under the pointer. One click chooses the kind. -->
+  <UserControl.Styles>
+    <Style Selector="Button.kind">
+      <Setter Property="Width" Value="34" />
+      <Setter Property="Height" Value="34" />
+      <Setter Property="Margin" Value="3" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+    <Style Selector="Button.kind:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <!-- The note to the AI stands out from the other kinds, in the colours of a note in the preview (AiNoteMarkers) -->
+    <Style Selector="Button.kind.note">
+      <Setter Property="Foreground" Value="{DynamicResource NoteTileForeground}" />
+      <Setter Property="Background" Value="{DynamicResource NoteTileBackground}" />
+    </Style>
+    <!-- No border until the pointer is over the tile -->
+    <Style Selector="Button.kind.note /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource NoteTileBackground}" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.kind.note:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource NoteTileBackground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource NoteTileBorder}" />
+    </Style>
+  </UserControl.Styles>
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="NoteTileBackground" Color="#FFF9E0" />
+          <SolidColorBrush x:Key="NoteTileBorder" Color="#E9CF6A" />
+          <SolidColorBrush x:Key="NoteTileForeground" Color="#8A6D00" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="NoteTileBackground" Color="#2C2A1C" />
+          <SolidColorBrush x:Key="NoteTileBorder" Color="#8F7B2E" />
+          <SolidColorBrush x:Key="NoteTileForeground" Color="#E3C766" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+
+  <StackPanel Margin="4,4,4,2" HorizontalAlignment="Center">
+    <WrapPanel x:Name="Tiles" Width="252" />
+    <TextBlock x:Name="Caption" HorizontalAlignment="Center" FontSize="12" Margin="0,4,0,2" MinHeight="16" />
+  </StackPanel>
+</UserControl>

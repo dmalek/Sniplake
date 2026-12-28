@@ -217,7 +217,7 @@ public partial class MarkdownEditorView : UserControl
 
     /// <summary>
     /// The two menus of the block-editing page. The "+" line opens the one for adding after block <paramref name="index"/> (-1: at the
-    /// start): Paste (the clipboard text as new block(s)) and the kinds of blocks. A right click on a block (<paramref name="forBlock"/>)
+    /// start): a row of icon tiles for the kinds of blocks (Note to AI first) and Paste (the clipboard text as new block(s)). A right click on a block (<paramref name="forBlock"/>)
     /// opens the one for that block: Edit, Copy, Copy selected text and Delete.
     /// </summary>
     private async Task ShowBlockMenuAsync(Window owner, string seen, int index, Avalonia.Point? at, string? selection, bool forBlock)
@@ -248,12 +248,18 @@ public partial class MarkdownEditorView : UserControl
         }
         else
         {
-            AddItem("clipboard-paste", Loc.T("blockEdit.paste"), BlockCommand.Paste);
-            menu.Items.Add(new Separator());
-            foreach (var kind in MarkdownBlockTemplates.All)
+            // One icon tile for each kind of block (the note to the AI first, in yellow), then Paste.
+            var tiles = new BlockKindQuickBar(MarkdownBlockTemplates.All, kind =>
             {
-                AddItem(MarkdownBlockTemplates.IconName(kind), Loc.T(MarkdownBlockTemplates.LabelKey(kind)), kind);
-            }
+                chosen.TrySetResult(kind);
+                menu.Close();
+            });
+            // A row of its own, never drawn as a chosen entry: the tiles in it are what is chosen.
+            var tileRow = new MenuItem { Header = tiles, Padding = new Avalonia.Thickness(0) };
+            tileRow.Classes.Add("quickBar");
+            menu.Items.Add(tileRow);
+            menu.Items.Add(new Separator());
+            AddItem("clipboard-paste", Loc.T("blockEdit.paste"), BlockCommand.Paste);
         }
 
         menu.Closed += (_, _) => Dispatcher.UIThread.Post(() => chosen.TrySetResult(null), DispatcherPriority.Background);
