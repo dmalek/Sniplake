@@ -28,7 +28,7 @@ public sealed record ProjectNumberTile(string Label, string Hint, string Value, 
 public sealed record ProjectDocumentRow(string Path, string FolderPath, string Title, string Place, string StatusLabel, string Detail);
 
 /// <summary>A titled list of documents on the project page (changed lately, awaiting a return, forgotten).</summary>
-public sealed record ProjectDocumentGroup(string Title, IReadOnlyList<ProjectDocumentRow> Rows);
+public sealed record ProjectDocumentGroup(string Title, string Icon, IReadOnlyList<ProjectDocumentRow> Rows);
 
 /// <summary>
 /// The page of a project: it takes the place of the list and the editor while the project's own node is chosen in the tree (the
@@ -206,19 +206,19 @@ public sealed partial class ProjectHomePaneViewModel : PaneViewModel
         }
 
         Groups.Clear();
-        AddGroup(Loc.T("main.flagged"), node.Path,
+        AddGroup(Loc.T("main.flagged"), "flag", node.Path,
             project.Where(d => d.Flagged)
                 .OrderBy(d => d.Title, StringComparer.CurrentCultureIgnoreCase)
                 .Select(d => (Document: d, Status: DocumentStatusField.Label(DocumentStatusField.Get(d)),
                     Detail: (d.Updated ?? d.Created)?.ToLocalTime().ToString("d") ?? string.Empty)));
-        AddGroup(Loc.T("overview.awaiting"), node.Path,
+        AddGroup(Loc.T("overview.awaiting"), "arrow-undo", node.Path,
             ProjectOverview.AwaitingReturn(project, now).Take(ListCount)
                 .Select(a => (a.Document, Status: OutLabel(a.Document), Detail: a.DaysOut is { } days ? Loc.F("overview.waiting", days) : string.Empty)));
-        AddGroup(Loc.T("overview.forgotten"), node.Path,
+        AddGroup(Loc.T("overview.forgotten"), "warning", node.Path,
             ProjectOverview.Forgotten(project, now, DocumentStatusField.DefaultStaleDays).Take(ListCount)
                 .Select(d => (Document: d, Status: DocumentStatusField.Label(DocumentStatusField.Get(d)),
                     Detail: DocumentStatusField.StaleDays(d, now, DocumentStatusField.DefaultStaleDays) is { } days ? Loc.F("status.stale", days) : string.Empty)));
-        AddGroup(Loc.T("overview.recent"), node.Path,
+        AddGroup(Loc.T("overview.recent"), "history", node.Path,
             ProjectOverview.RecentlyChanged(project, RecentCount)
                 .Select(d => (Document: d, Status: DocumentStatusField.Label(DocumentStatusField.Get(d)),
                     Detail: (d.Updated ?? d.Created)?.ToLocalTime().ToString("d") ?? string.Empty)));
@@ -227,7 +227,7 @@ public sealed partial class ProjectHomePaneViewModel : PaneViewModel
     private static string OutLabel(Document document) =>
         DocumentStatusField.GetOutFor(document) is { } purpose ? Loc.F("status.out.forFormat", purpose) : DocumentStatusField.Label(DocumentStatus.Out);
 
-    private void AddGroup(string title, string project, IEnumerable<(Document Document, string Status, string Detail)> documents)
+    private void AddGroup(string title, string icon, string project, IEnumerable<(Document Document, string Status, string Detail)> documents)
     {
         var rows = documents
             .Select(x => new ProjectDocumentRow(
@@ -240,7 +240,7 @@ public sealed partial class ProjectHomePaneViewModel : PaneViewModel
             .ToList();
         if (rows.Count > 0)
         {
-            Groups.Add(new ProjectDocumentGroup(title, rows));
+            Groups.Add(new ProjectDocumentGroup(title, icon, rows));
         }
     }
 

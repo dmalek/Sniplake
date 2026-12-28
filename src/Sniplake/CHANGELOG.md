@@ -9,6 +9,8 @@ New entries go under **Unreleased**; on release, rename that heading to the vers
 
 ### Added
 
+- The lists on a project's page (flagged, awaiting a return, forgotten, changed lately) have an **icon** in front of their names.
+- A **Dashboard** button (the first one in the toolbar above the tree) that chooses the **Projects** node and so opens the list of projects page.
 - **Codex** in Tools → **AI tool configuration…** and in the welcome dialog: the connection text is a TOML table (`[mcp_servers.sniplake]`) for `.codex/config.toml`.
 
 ## [0.9.1] - 2026-12-28

@@ -361,6 +361,7 @@
   "main.sidePanelClose": "Close panel",
   "menu.file": "File",
   "tree.collapseAll": "Collapse all",
+  "tree.dashboard": "Dashboard",
   "tree.refresh": "Refresh the tree",
   "menu.newWorkspace": "New workspace…",
   "menu.workspaces": "Workspaces…",

@@ -85,7 +85,11 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="p:ProjectDocumentGroup">
               <StackPanel Spacing="4" Margin="0,0,0,16">
-                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="0,0,0,4" />
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,4">
+                  <TextBlock Classes="icon" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"
+                             Text="{Binding Icon, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
                 <ItemsControl ItemsSource="{Binding Rows}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="p:ProjectDocumentRow">

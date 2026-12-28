@@ -85,6 +85,8 @@ public sealed partial class FolderTreePaneViewModel : PaneViewModel
 
     public string CollapseAllLabel { get; } = Loc.T("tree.collapseAll");
 
+    public string DashboardLabel { get; } = Loc.T("tree.dashboard");
+
     public string NewDocumentLabel => Loc.T("menu.newDocumentItem");
 
     public string NewFolderLabel { get; } = Loc.T("menu.newFolderItem");
@@ -153,6 +155,16 @@ public sealed partial class FolderTreePaneViewModel : PaneViewModel
         if (value is not null)
         {
             _lastPath = value.Key;
+        }
+    }
+
+    /// <summary>Chooses the "Projects" node, whose page is the dashboard.</summary>
+    [RelayCommand]
+    private void ShowDashboard()
+    {
+        if (Roots.FirstOrDefault(node => node.IsProjectsRoot) is { } root)
+        {
+            SelectedNode = root;
         }
     }
 

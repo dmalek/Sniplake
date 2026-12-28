@@ -65,6 +65,9 @@
   <Grid Classes="pane" RowDefinitions="Auto,*">
     <!-- The toolbar above the tree: read the tree again (after the files were changed outside Sniplake) -->
     <StackPanel Grid.Row="0" Orientation="Horizontal" Height="44" Margin="10,0,0,0">
+      <Button Classes="tool" Command="{Binding ShowDashboardCommand}" ToolTip.Tip="{Binding DashboardLabel}" AutomationProperties.Name="{Binding DashboardLabel}">
+        <TextBlock Classes="icon" Text="{Binding Source=board, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
+      </Button>
       <Button Classes="tool" Command="{Binding RefreshCommand}" ToolTip.Tip="{Binding RefreshLabel}" AutomationProperties.Name="{Binding RefreshLabel}">
         <TextBlock Classes="icon" Text="{Binding Source=arrow-sync, Converter={x:Static conv:IconGlyphConverter.Instance}}" />
       </Button>
