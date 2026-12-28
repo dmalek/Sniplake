@@ -193,7 +193,8 @@ public sealed class MarkdownHtmlRenderer
     /// <summary>
     /// Prefix of the messages of the block-editing page: <c>be:e:N</c> (edit piece N), <c>be:d:N</c> (delete it) and <c>be:a:N</c>
     /// (add a piece after piece N; -1 is before the first; it also carries the place of the click: <c>be:a:N:x:y</c>) and <c>be:p:0</c>
-    /// (Ctrl+V: the app writes the clipboard text after the last piece). N is the number of the piece in <see cref="MarkdownBlockSplitter"/>.
+    /// (Ctrl+V: the app writes the clipboard text after the last piece) and <c>be:c:N:x:y:text</c> (a right click on piece N; -1 in an empty
+    /// document; <c>text</c> is the selected text, URI-encoded). N is the number of the piece in <see cref="MarkdownBlockSplitter"/>.
     /// </summary>
     public const string BlockMessagePrefix = "be:";
 
@@ -250,7 +251,11 @@ public sealed class MarkdownHtmlRenderer
             "plus.style.left=Math.max(left-24,sx)+'px';plus.style.width=(right-left+24)+'px';}else{plus.style.display='none';gapAfter=null;}};document.addEventListener('mousemove',mm);" +
             // Ctrl+V (Cmd+V) on the page: the app reads the clipboard and writes it after the last piece ("be:p:0").
             "var kd=function(ev){if((ev.ctrlKey||ev.metaKey)&&!ev.altKey&&!ev.shiftKey&&(ev.key==='v'||ev.key==='V')){ev.preventDefault();post(P+'p:0');}};document.addEventListener('keydown',kd);" +
-            "window.__be={off:function(){document.removeEventListener('mousemove',mm);document.removeEventListener('mouseleave',hide);document.removeEventListener('keydown',kd);hide();bar.remove();plus.remove();" +
+            // A right click on a piece asks for its menu ("be:c:N:x:y:<selected text, URI-encoded>"); in an empty document the menu has only the adding items (N = -1).
+            "var cm=function(ev){ev.preventDefault();var n=document.querySelectorAll('.be').length;if(n){mm(ev);}else{cur='-1';}" +
+            "if(cur===null)return;var s=window.getSelection?String(window.getSelection()):'';" +
+            "post(P+'c:'+cur+':'+Math.round(ev.clientX)+':'+Math.round(ev.clientY)+':'+encodeURIComponent(s));};document.addEventListener('contextmenu',cm);" +
+            "window.__be={off:function(){document.removeEventListener('mousemove',mm);document.removeEventListener('mouseleave',hide);document.removeEventListener('keydown',kd);document.removeEventListener('contextmenu',cm);hide();bar.remove();plus.remove();" +
             "var s=document.getElementById('bestyle');if(s){s.remove();}window.__be=null;}};" +
             "})();";
     }

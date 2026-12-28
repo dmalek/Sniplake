@@ -113,28 +113,20 @@ public partial class MarkdownEditorView : UserControl
         var seen = _viewModel.Text; // the text the block was chosen in; it may change while a dialog is open
         switch (action.Action)
         {
-            case 'e' when _viewModel.GetBlockText(action.Index) is { } text:
-            {
-                var edited = await new BlockEditWindow(Loc.T("blockEdit.editTitle"), text).ShowDialog<string?>(owner);
-                if (edited is not null && edited != text && !_viewModel.EditBlock(seen, action.Index, edited))
-                {
-                    await KeepTextAsync(owner, edited);
-                }
-
+            case 'e':
+                await EditBlockAsync(owner, seen, action.Index);
                 break;
-            }
 
             case 'd':
-                if (await new DialogService(() => owner).ConfirmAsync(Loc.T("blockEdit.deleteTitle"), Loc.T("blockEdit.deleteBody"))
-                    && !_viewModel.DeleteBlock(seen, action.Index))
-                {
-                    await new DialogService(() => owner).ShowInfoAsync(Loc.T("blockEdit.movedTitle"), Loc.T("blockEdit.notDeleted"));
-                }
-
+                await DeleteBlockAsync(owner, seen, action.Index);
                 break;
 
             case 'a':
-                await AddBlockAsync(owner, seen, action.Index, action.At);
+                await ShowBlockMenuAsync(owner, seen, action.Index, action.At, null, forBlock: false);
+                break;
+
+            case 'c':
+                await ShowBlockMenuAsync(owner, seen, action.Index, action.At, action.Selection, forBlock: true);
                 break;
 
             case 'p':
@@ -180,18 +172,88 @@ public partial class MarkdownEditorView : UserControl
         }
     }
 
-    private async Task AddBlockAsync(Window owner, string seen, int afterIndex, Avalonia.Point? at)
+    private async Task EditBlockAsync(Window owner, string seen, int index)
     {
-        var chosen = new TaskCompletionSource<MarkdownBlockKind?>();
-        var menu = new ContextMenu();
-        foreach (var kind in MarkdownBlockTemplates.All)
+        if (_viewModel?.GetBlockText(index) is not { } text)
         {
-            var icon = new TextBlock { FontSize = 14, Text = Sniplake.Converters.IconGlyphConverter.GlyphOf(MarkdownBlockTemplates.IconName(kind)) };
+            return;
+        }
+
+        var edited = await new BlockEditWindow(Loc.T("blockEdit.editTitle"), text).ShowDialog<string?>(owner);
+        if (edited is not null && edited != text && !_viewModel.EditBlock(seen, index, edited))
+        {
+            await KeepTextAsync(owner, edited);
+        }
+    }
+
+    private async Task DeleteBlockAsync(Window owner, string seen, int index)
+    {
+        if (_viewModel is not null
+            && await new DialogService(() => owner).ConfirmAsync(Loc.T("blockEdit.deleteTitle"), Loc.T("blockEdit.deleteBody"))
+            && !_viewModel.DeleteBlock(seen, index))
+        {
+            await new DialogService(() => owner).ShowInfoAsync(Loc.T("blockEdit.movedTitle"), Loc.T("blockEdit.notDeleted"));
+        }
+    }
+
+    private static async Task CopyTextAsync(Window owner, string text)
+    {
+        if (owner.Clipboard is { } clipboard)
+        {
+            var data = new Avalonia.Input.DataTransfer();
+            data.Add(Avalonia.Input.DataTransferItem.CreateText(text));
+            await clipboard.SetDataAsync(data);
+        }
+    }
+
+    private enum BlockCommand
+    {
+        Copy,
+        CopySelection,
+        Edit,
+        Delete,
+        Paste,
+    }
+
+    /// <summary>
+    /// The two menus of the block-editing page. The "+" line opens the one for adding after block <paramref name="index"/> (-1: at the
+    /// start): Paste (the clipboard text as new block(s)) and the kinds of blocks. A right click on a block (<paramref name="forBlock"/>)
+    /// opens the one for that block: Edit, Copy, Copy selected text and Delete.
+    /// </summary>
+    private async Task ShowBlockMenuAsync(Window owner, string seen, int index, Avalonia.Point? at, string? selection, bool forBlock)
+    {
+        var chosen = new TaskCompletionSource<object?>();
+        var menu = new ContextMenu();
+
+        void AddItem(string iconName, string header, object picked, bool enabled = true)
+        {
+            var icon = new TextBlock { FontSize = 14, Text = Sniplake.Converters.IconGlyphConverter.GlyphOf(iconName) };
             icon.Classes.Add("icon");
-            var item = new MenuItem { Header = Loc.T(MarkdownBlockTemplates.LabelKey(kind)), Icon = icon };
-            var picked = kind;
+            var item = new MenuItem { Header = header, Icon = icon, IsEnabled = enabled };
             item.Click += (_, _) => chosen.TrySetResult(picked);
             menu.Items.Add(item);
+        }
+
+        if (forBlock)
+        {
+            if (_viewModel?.GetBlockText(index) is null)
+            {
+                return;
+            }
+
+            AddItem("edit", Loc.T("blockEdit.menuEdit"), BlockCommand.Edit);
+            AddItem("copy", Loc.T("blockEdit.copy"), BlockCommand.Copy);
+            AddItem("copy", Loc.T("blockEdit.copySelection"), BlockCommand.CopySelection, !string.IsNullOrEmpty(selection));
+            AddItem("delete", Loc.T("blockEdit.menuDelete"), BlockCommand.Delete);
+        }
+        else
+        {
+            AddItem("clipboard-paste", Loc.T("blockEdit.paste"), BlockCommand.Paste);
+            menu.Items.Add(new Separator());
+            foreach (var kind in MarkdownBlockTemplates.All)
+            {
+                AddItem(MarkdownBlockTemplates.IconName(kind), Loc.T(MarkdownBlockTemplates.LabelKey(kind)), kind);
+            }
         }
 
         menu.Closed += (_, _) => Dispatcher.UIThread.Post(() => chosen.TrySetResult(null), DispatcherPriority.Background);
@@ -209,10 +271,43 @@ public partial class MarkdownEditorView : UserControl
             return;
         }
 
-        var text = await new BlockEditWindow(Loc.T("blockEdit.newTitle"), MarkdownBlockTemplates.For(choice)).ShowDialog<string?>(owner);
-        if (!string.IsNullOrWhiteSpace(text) && !_viewModel.InsertBlock(seen, afterIndex, text))
+        switch (choice)
         {
-            await KeepTextAsync(owner, text);
+            case BlockCommand.Copy when _viewModel.GetBlockText(index) is { } blockText:
+                await CopyTextAsync(owner, blockText);
+                break;
+
+            case BlockCommand.CopySelection when !string.IsNullOrEmpty(selection):
+                await CopyTextAsync(owner, selection);
+                break;
+
+            case BlockCommand.Edit:
+                await EditBlockAsync(owner, seen, index);
+                break;
+
+            case BlockCommand.Delete:
+                await DeleteBlockAsync(owner, seen, index);
+                break;
+
+            case BlockCommand.Paste:
+                if (owner.Clipboard is { } clipboard && await ClipboardMarkdown.ReadAsync(clipboard) is { } pasted
+                    && !string.IsNullOrWhiteSpace(pasted) && !_viewModel.InsertBlock(seen, index, pasted))
+                {
+                    await KeepTextAsync(owner, pasted);
+                }
+
+                break;
+
+            case MarkdownBlockKind kind:
+            {
+                var text = await new BlockEditWindow(Loc.T("blockEdit.newTitle"), MarkdownBlockTemplates.For(kind)).ShowDialog<string?>(owner);
+                if (!string.IsNullOrWhiteSpace(text) && !_viewModel.InsertBlock(seen, index, text))
+                {
+                    await KeepTextAsync(owner, text);
+                }
+
+                break;
+            }
         }
     }
 

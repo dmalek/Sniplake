@@ -119,13 +119,14 @@ public sealed class MarkdownPreview : UserControl
             {
                 // "be:<e|d|a>:<piece number>" from the block-editing page.
                 var parts = message[MarkdownHtmlRenderer.BlockMessagePrefix.Length..].Split(':');
-                if (parts.Length is 2 or 4 && parts[0] is "e" or "d" or "a" or "p" && int.TryParse(parts[1], out var index))
+                if (parts.Length is 2 or 4 or 5 && parts[0] is "e" or "d" or "a" or "p" or "c" && int.TryParse(parts[1], out var index))
                 {
-                    var at = parts.Length == 4
+                    var selection = parts.Length == 5 ? Uri.UnescapeDataString(parts[4]) : null;
+                    var at = parts.Length >= 4
                         && double.TryParse(parts[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var x)
                         && double.TryParse(parts[3], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var y)
                             ? new Point(x, y) : (Point?)null;
-                    BlockActionRequested?.Invoke(this, new BlockActionEventArgs(parts[0][0], index, at));
+                    BlockActionRequested?.Invoke(this, new BlockActionEventArgs(parts[0][0], index, at, selection));
                 }
             }
         };
@@ -413,5 +414,5 @@ public sealed class MarkdownPreview : UserControl
     }
 }
 
-/// <summary>What an icon of the block-editing page asked for: <c>e</c> edit, <c>d</c> delete or <c>a</c> add after the piece with this number (-1: before the first); <c>At</c> is where the page was clicked (in the control's own coordinates), when it said so.</summary>
-public sealed record BlockActionEventArgs(char Action, int Index, Point? At = null);
+/// <summary>What an icon of the block-editing page asked for: <c>e</c> edit, <c>d</c> delete or <c>a</c> add after the piece with this number (-1: before the first) or <c>c</c> the menu of the piece (right click); <c>At</c> is where the page was clicked (in the control's own coordinates), when it said so; <c>Selection</c> is the text selected on the page at a right click.</summary>
+public sealed record BlockActionEventArgs(char Action, int Index, Point? At = null, string? Selection = null);
