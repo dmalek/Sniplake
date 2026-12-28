@@ -72,6 +72,7 @@ public sealed partial class WelcomeViewModel : ObservableObject
             new WelcomeChoice<McpClient>(McpClient.ClaudeDesktop, () => Loc.T("aiConfig.claudeDesktop")),
             new WelcomeChoice<McpClient>(McpClient.ClaudeCode, () => Loc.T("aiConfig.claudeCode")),
             new WelcomeChoice<McpClient>(McpClient.VsCode, () => Loc.T("aiConfig.vsCode")),
+            new WelcomeChoice<McpClient>(McpClient.Codex, () => Loc.T("aiConfig.codex")),
         ];
         _refreshers.Add(() => Clients.ToList().ForEach(c => c.Refresh()));
 

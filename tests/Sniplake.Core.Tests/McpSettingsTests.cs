@@ -74,6 +74,22 @@ public class McpSettingsTests
     }
 
     [Fact]
+    public void Codex_config_is_a_toml_table_with_a_literal_command_string()
+    {
+        var text = McpClientConfig.Build(McpClient.Codex, @"D:\x\sniplake-mcp.exe");
+
+        Assert.Equal("[mcp_servers.sniplake]" + Environment.NewLine + @"command = 'D:\x\sniplake-mcp.exe'", text);
+    }
+
+    [Fact]
+    public void Codex_config_escapes_a_path_with_an_apostrophe()
+    {
+        var text = McpClientConfig.Build(McpClient.Codex, @"C:\Sniplake's\sniplake-mcp.exe");
+
+        Assert.EndsWith("command = \"C:\\\\Sniplake's\\\\sniplake-mcp.exe\"", text);
+    }
+
+    [Fact]
     public void Paths_with_special_characters_are_escaped_and_stay_readable()
     {
         var path = @"C:\Korisnici\Đuro Šimić\Sniplake's\sniplake-mcp.exe";
@@ -87,6 +103,7 @@ public class McpSettingsTests
     [InlineData(McpClient.ClaudeDesktop, "claude_desktop_config.json")]
     [InlineData(McpClient.ClaudeCode, ".mcp.json")]
     [InlineData(McpClient.VsCode, ".vscode/mcp.json")]
+    [InlineData(McpClient.Codex, ".codex/config.toml")]
     public void Each_client_has_its_target_file(McpClient client, string file) =>
         Assert.Equal(file, McpClientConfig.TargetFile(client));
 }

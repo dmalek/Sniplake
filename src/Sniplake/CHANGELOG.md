@@ -9,6 +9,12 @@ New entries go under **Unreleased**; on release, rename that heading to the vers
 
 ### Added
 
+- **Codex** in Tools → **AI tool configuration…** and in the welcome dialog: the connection text is a TOML table (`[mcp_servers.sniplake]`) for `.codex/config.toml`.
+
+## [0.9.1] - 2026-12-28
+
+### Added
+
 - **Formatting the selection when editing by blocks**: after selecting text in the preview, the right-click menu of the block starts with a row of icon tiles: **Bold**, **Italic**, **Strikethrough** and **Clear formatting**. Choosing a format the text already has takes it off again. The selected text is looked up in the Markdown of its block; when it is not found there exactly once (a word that occurs twice, text across links or other formatting) the tiles are dimmed.
 - The **"+" menu** of editing by blocks now shows the kinds of blocks as a **row of icon tiles** (the yellow **Note to AI** first), like the status badges of a document's menu, with the name of the kind under the pointer below the tiles, and **Paste** below.
 - **Right-click menu when editing by blocks**: a right click on a block opens a menu for that block with **Edit**, **Copy** (the block's Markdown), **Copy selected text** (the text selected on the page) and **Delete**. The "+" menu stays the one for adding new content and got a new **Paste** item that writes the clipboard text as new block(s) at that place.

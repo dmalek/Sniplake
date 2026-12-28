@@ -42,6 +42,29 @@
 <section class="page-body">
   <div class="wrap">
     <section class="changelog-release">
+      <h2>0.9.1<span class="changelog-date">2026-12-28</span></h2>
+      <h3>Added</h3>
+      <ul>
+        <li>Editing by blocks: bold, italic, strikethrough and clear formatting for the selected text, a right-click menu for each block, and a Paste item in the add menu (now a row of icon tiles).</li>
+        <li>Notes to and from the AI (<code>[!TOAI]</code>, <code>[!FROMAI]</code>) shown as soft yellow notes; MCP instructions explain how an agent handles them.</li>
+        <li>Automatic saving of documents, a welcome dialog on the first start with an optional example project, and a Clean up AI leftovers tool.</li>
+        <li>HTML import and pasting HTML (a web page, Word, an AI chat) as Markdown.</li>
+        <li>A list of projects and a page for each project with flagged, awaiting-return, forgotten and recently changed documents.</li>
+      </ul>
+      <h3>Changed</h3>
+      <ul>
+        <li>New defaults: documents open in Edit blocks (inline) mode and the list starts with the Open and finished filter.</li>
+        <li>MCP: <code>create_document</code> and <code>import_document</code> can save into the top level of a project.</li>
+        <li>The AI tag is now always <code>AI</code>; the AI integration section of Settings is gone.</li>
+      </ul>
+      <h3>Fixed</h3>
+      <ul>
+        <li>Block editing no longer overwrites the wrong block when the document changes meanwhile.</li>
+        <li>Show in file manager and Open in external app work for documents of linked projects.</li>
+        <li>Changes made outside Sniplake show up on their own.</li>
+      </ul>
+    </section>
+    <section class="changelog-release">
       <h2>0.9.0<span class="changelog-date">2026-12-23</span></h2>
       <h3>Added</h3>
       <ul>

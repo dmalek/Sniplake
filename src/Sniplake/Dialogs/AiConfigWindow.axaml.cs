@@ -7,7 +7,7 @@ using Sniplake.Core.Settings;
 
 namespace Sniplake.Dialogs;
 
-/// <summary>Tools: the connection text for an AI tool (Claude Desktop, Claude Code, VS Code) on the left the tool, on the right the text to copy.</summary>
+/// <summary>Tools: the connection text for an AI tool (Claude Desktop, Claude Code, VS Code, Codex) on the left the tool, on the right the text to copy.</summary>
 public partial class AiConfigWindow : Window
 {
     private sealed record ToolEntry(McpClient Client, string Name)
@@ -31,6 +31,7 @@ public partial class AiConfigWindow : Window
             new ToolEntry(McpClient.ClaudeDesktop, Loc.T("aiConfig.claudeDesktop")),
             new ToolEntry(McpClient.ClaudeCode, Loc.T("aiConfig.claudeCode")),
             new ToolEntry(McpClient.VsCode, Loc.T("aiConfig.vsCode")),
+            new ToolEntry(McpClient.Codex, Loc.T("aiConfig.codex")),
         };
         list.SelectedIndex = 0;
     }

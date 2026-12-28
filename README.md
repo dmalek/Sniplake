@@ -4,7 +4,7 @@
 
 Sniplake is a free desktop workspace for Windows, Linux and macOS for organizing and refining AI-assisted documents. When AI work outgrows a single chat, analyses, ideas and drafts pile up. Sniplake is where they come in, get sorted and narrowed down, and leave as the few documents you actually need. AI creates fast; you decide what lasts.
 
-It is for people building bigger things with AI: software, specs, research. Website and download: [sniplake.com](https://sniplake.com). Current version: 0.9.0 (see [CHANGELOG.md](src/Sniplake/CHANGELOG.md)).
+It is for people building bigger things with AI: software, specs, research. Website and download: [sniplake.com](https://sniplake.com). Current version: 0.9.1 (see [CHANGELOG.md](src/Sniplake/CHANGELOG.md)).
 
 ## The idea: many in, few out
 

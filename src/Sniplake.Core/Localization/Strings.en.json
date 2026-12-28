@@ -389,6 +389,7 @@
   "aiConfig.claudeDesktop": "Claude Desktop",
   "aiConfig.claudeCode": "Claude Code",
   "aiConfig.vsCode": "VS Code",
+  "aiConfig.codex": "Codex",
   "menu.help": "Help",
   "menu.about": "About…",
   "main.sidePanelSoon": "This panel is not available yet.",
