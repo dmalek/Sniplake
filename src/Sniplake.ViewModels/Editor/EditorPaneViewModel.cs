@@ -16,6 +16,7 @@ public sealed class EditorPaneViewModel : PaneViewModel
         : base(MainLayout.Editor, Loc.T("layout.editor"), order: 3, width: null, minWidth: 240)
     {
         _documents = documents;
+        _workspace = workspace;
         Editor = new DocumentEditorViewModel(workspace, dialogs);
 
         _documents.PropertyChanged += (_, e) =>
@@ -25,8 +26,9 @@ public sealed class EditorPaneViewModel : PaneViewModel
                 if (_documents.SelectedItem is { IsBin: true } deleted)
                 {
                     _selectionVersion++;
-                    // A deleted document is not opened: the editor only says what it is and how to get it back.
-                    _ = Editor.ShowMessageAsync(Loc.F("bin.previewBanner", deleted.Title, deleted.Preview, deleted.UpdatedText));
+                    // A deleted document is not opened for editing: the area says what it is and how to get it back, and shows its text
+                    // in the same read-only viewer as a version from the history.
+                    _ = ShowDeletedAsync(deleted, _selectionVersion);
                 }
                 else
                 {
@@ -36,7 +38,19 @@ public sealed class EditorPaneViewModel : PaneViewModel
         };
     }
 
+    private readonly WorkspaceContext _workspace;
     private int _selectionVersion;
+
+    private async Task ShowDeletedAsync(DocumentItem deleted, int version)
+    {
+        var content = deleted.Bin is { } bin && _workspace.Current is { } session ? await session.Bin.ReadContentAsync(bin) : null;
+        if (version != _selectionVersion)
+        {
+            return; // the selection moved on while the text was being read
+        }
+
+        await Editor.ShowMessageAsync(Loc.F("bin.previewBanner", deleted.Title, deleted.Preview, deleted.UpdatedText), content ?? string.Empty);
+    }
 
     /// <summary>
     /// An empty selection is acted on only if it lasts: refreshing the list after a save replaces the row of the open document, so the

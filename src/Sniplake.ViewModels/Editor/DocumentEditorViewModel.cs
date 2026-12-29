@@ -141,6 +141,8 @@ public sealed partial class DocumentEditorViewModel : MarkdownEditingViewModel, 
         OnPropertyChanged(nameof(ShowOutRow));
         OnPropertyChanged(nameof(StatusText));
         OnPropertyChanged(nameof(ShowsProblem));
+        OnPropertyChanged(nameof(ShowsDeleted));
+        OnPropertyChanged(nameof(ShowsEmptyMessage));
         _ = RefreshAuthorshipAsync(); // the text, the mode or the document changed: the authors are worked out again while they are shown
     }
 
@@ -735,8 +737,11 @@ public sealed partial class DocumentEditorViewModel : MarkdownEditingViewModel, 
 
     public Task OpenAsync(DocumentItem? item) => OpenPathAsync(item?.Path);
 
-    /// <summary>Closes the open document (saving it first) and shows a message in its place, e.g. about a deleted document.</summary>
-    public async Task ShowMessageAsync(string message)
+    /// <summary>
+    /// Closes the open document (saving it first) and shows a message in its place, e.g. about a deleted document. With
+    /// <paramref name="readOnlyMarkdown"/> the text is shown rendered and read only below the message (a deleted document).
+    /// </summary>
+    public async Task ShowMessageAsync(string message, string readOnlyMarkdown = "")
     {
         var version = ++_version;
         if (IsDirty && !await TrySaveAsync())
@@ -747,8 +752,20 @@ public sealed partial class DocumentEditorViewModel : MarkdownEditingViewModel, 
         if (version == _version)
         {
             Close(message);
+            DeletedMarkdown = readOnlyMarkdown;
         }
     }
+
+    /// <summary>The text of a deleted document, rendered read only in place of the editor; empty otherwise.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsDeleted), nameof(ShowsEmptyMessage))]
+    private string _deletedMarkdown = string.Empty;
+
+    /// <summary>A deleted document is shown in the viewer instead of the editor.</summary>
+    public bool ShowsDeleted => !HasDocument && DeletedMarkdown.Length > 0;
+
+    /// <summary>The message stands alone in the middle of the area: no document is open and no deleted one is shown.</summary>
+    public bool ShowsEmptyMessage => !HasDocument && !ShowsDeleted;
 
     /// <summary>Opens the document with this path (relative to the projects folder); null closes the open one.</summary>
     public Task OpenPathAsync(string? path) => OpenPathAsync(path, reload: false);
@@ -944,6 +961,7 @@ public sealed partial class DocumentEditorViewModel : MarkdownEditingViewModel, 
         PeekMarkdown = string.Empty;
         LoadedText = string.Empty;
         Text = string.Empty;
+        DeletedMarkdown = string.Empty;
         Message = message;
     }
 }

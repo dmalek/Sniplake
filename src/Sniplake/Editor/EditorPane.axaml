@@ -190,7 +190,17 @@
     <local:MarkdownEditorView x:Name="Surface" Grid.Row="3" />
 
     <!-- Nothing open -->
-    <TextBlock Grid.Row="3" Text="{Binding Message}" IsVisible="{Binding !HasDocument}"
+    <TextBlock Grid.Row="3" Text="{Binding Message}" IsVisible="{Binding ShowsEmptyMessage}"
                HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="16" Classes="secondary" />
+
+    <!-- A deleted document: its text in the read-only viewer (the same one as for a version from the history) under the banner -->
+    <!-- (the preview has its own IsVisible: it draws its page only when that property changes) -->
+    <Grid Grid.Row="3" RowDefinitions="Auto,*">
+      <Border Margin="12,8,12,4" Padding="8,6" CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource DangerTintBrush}"
+              IsVisible="{Binding ShowsDeleted}">
+        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+      </Border>
+      <prev:MarkdownPreview Grid.Row="1" Markdown="{Binding DeletedMarkdown}" IsVisible="{Binding ShowsDeleted}" />
+    </Grid>
   </Grid>
 </UserControl>

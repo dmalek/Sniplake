@@ -9,6 +9,7 @@ New entries go under **Unreleased**; on release, rename that heading to the vers
 
 ### Added
 
+- A **deleted document** chosen in the recycle bin list is now shown in the central area rendered and read only (the same viewer as a version from the history), under the banner that says what it is and how to restore it.
 - **Keyboard in editing by blocks**: the **Up** and **Down** arrows move the selection from block to block (the page scrolls to it, and the blue "+" line of adding shows right after the selected block), **Enter** opens the edit dialog of the selected block and **Insert** opens a dialog with empty content whose text is written as a new block after the selected one (after the last block when none is selected). After a dialog is closed the selection returns to the block it was on, so the keys can be used again at once.
 - The lists on a project's page (flagged, awaiting a return, forgotten, changed lately) have an **icon** in front of their names.
 - A **Dashboard** button (the first one in the toolbar above the tree) that chooses the **Projects** node and so opens the list of projects page.
