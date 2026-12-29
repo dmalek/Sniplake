@@ -119,7 +119,7 @@ public sealed class MarkdownPreview : UserControl
             {
                 // "be:<e|d|a>:<piece number>" from the block-editing page.
                 var parts = message[MarkdownHtmlRenderer.BlockMessagePrefix.Length..].Split(':');
-                if (parts.Length is 2 or 4 or 5 && parts[0] is "e" or "d" or "a" or "p" or "c" && int.TryParse(parts[1], out var index))
+                if (parts.Length is 2 or 4 or 5 && parts[0] is "e" or "d" or "a" or "p" or "c" or "n" && int.TryParse(parts[1], out var index))
                 {
                     var selection = parts.Length == 5 ? Uri.UnescapeDataString(parts[4]) : null;
                     var at = parts.Length >= 4
@@ -353,7 +353,7 @@ public sealed class MarkdownPreview : UserControl
           var y=window.scrollY,frag=document.createDocumentFragment();
           while(buf.firstChild){frag.appendChild(buf.firstChild);}
           buf.remove();c.replaceChildren(frag);window.scrollTo(0,y);
-          var b=document.getElementById('bebar');if(b){b.style.display='none';}
+          var b=document.getElementById('bebar');if(b){b.style.display='none';}if(window.__be&&window.__be.reselect){window.__be.reselect();}
         }
         if(todo.length){var p=mermaid.run?mermaid.run({nodes:todo}):Promise.resolve(mermaid.init(undefined,todo));p.then(swap,swap);}else{swap();}
         __EXTRA__
@@ -375,6 +375,22 @@ public sealed class MarkdownPreview : UserControl
         catch (Exception ex) when (ex is InvalidOperationException or NotSupportedException or System.Runtime.InteropServices.COMException)
         {
             return false;
+        }
+    }
+
+    /// <summary>Gives the page the keyboard focus and chooses the block with this number again (after a dialog was closed); the arrow keys go on from it.</summary>
+    public async void SelectBlock(int index)
+    {
+        Focus();
+        await Task.Delay(150); // the window that owned the dialog is activated a moment after the dialog closes; the focus is given after that
+        WebViewKeyboardFocus.Give(_browser);
+        try
+        {
+            await _browser.InvokeScript("window.__be&&window.__be.select(" + index.ToString(System.Globalization.CultureInfo.InvariantCulture) + ");");
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or NotSupportedException or System.Runtime.InteropServices.COMException)
+        {
+            // The selection is only a convenience.
         }
     }
 

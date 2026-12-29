@@ -192,7 +192,8 @@ public sealed class MarkdownHtmlRenderer
 
     /// <summary>
     /// Prefix of the messages of the block-editing page: <c>be:e:N</c> (edit piece N), <c>be:d:N</c> (delete it) and <c>be:a:N</c>
-    /// (add a piece after piece N; -1 is before the first; it also carries the place of the click: <c>be:a:N:x:y</c>) and <c>be:p:0</c>
+    /// (add a piece after piece N; -1 is before the first; it also carries the place of the click: <c>be:a:N:x:y</c>) and <c>be:n:N</c>
+    /// (Insert key: a new empty piece after piece N) and <c>be:p:0</c>
     /// (Ctrl+V: the app writes the clipboard text after the last piece) and <c>be:c:N:x:y:text</c> (a right click on piece N; -1 in an empty
     /// document; <c>text</c> is the selected text, URI-encoded). N is the number of the piece in <see cref="MarkdownBlockSplitter"/>.
     /// </summary>
@@ -250,12 +251,32 @@ public sealed class MarkdownHtmlRenderer
             "var left=els.length?Math.min.apply(null,rects.map(function(r){return r.left;}))+sx:sx+8;var right=els.length?Math.max.apply(null,rects.map(function(r){return r.right;}))+sx:sx+400;" +
             "plus.style.left=Math.max(left-24,sx)+'px';plus.style.width=(right-left+24)+'px';}else{plus.style.display='none';gapAfter=null;}};document.addEventListener('mousemove',mm);" +
             // Ctrl+V (Cmd+V) on the page: the app reads the clipboard and writes it after the last piece ("be:p:0").
-            "var kd=function(ev){if((ev.ctrlKey||ev.metaKey)&&!ev.altKey&&!ev.shiftKey&&(ev.key==='v'||ev.key==='V')){ev.preventDefault();post(P+'p:0');}};document.addEventListener('keydown',kd);" +
+            // pick(e2): the piece becomes the chosen one: the page scrolls to it, the icons and the blue line of the "+" (where Insert writes) go to it.
+            "var pick=function(e2){var els=Array.prototype.slice.call(document.querySelectorAll('.be'));var r2=e2.getBoundingClientRect();cur=e2.dataset.i;" +
+            "if(r2.top<0||r2.bottom>window.innerHeight){e2.scrollIntoView({block:'nearest'});r2=e2.getBoundingClientRect();}" +
+            "bar.style.display='flex';bar.style.top=(r2.top+window.scrollY)+'px';bar.style.left=Math.max(r2.right+window.scrollX-bar.offsetWidth,window.scrollX)+'px';" +
+            "if(hot!==e2){if(hot)hot.classList.remove('behot');e2.classList.add('behot');hot=e2;}" +
+            "var rs=els.map(function(e){return e.getBoundingClientRect();});gapAfter=cur;plus.style.display='block';plus.style.top=(r2.bottom+window.scrollY-10)+'px';" +
+            "var lf=Math.min.apply(null,rs.map(function(r){return r.left;}))+window.scrollX,rt=Math.max.apply(null,rs.map(function(r){return r.right;}))+window.scrollX;" +
+            "plus.style.left=Math.max(lf-24,window.scrollX)+'px';plus.style.width=(rt-lf+24)+'px';};" +
+            // select(i): the piece with this number (the nearest one when it is gone) is chosen again, e.g. after a dialog was closed or the text was replaced.
+            "var sel=function(i){var els=Array.prototype.slice.call(document.querySelectorAll('.be'));if(!els.length||i===null||i===undefined){return false;}" +
+            "var f=null;for(var k=0;k<els.length;k++){if(els[k].dataset.i===String(i)){f=els[k];break;}}if(!f){f=els[Math.max(0,Math.min(els.length-1,parseInt(i,10)||0))];}pick(f);return true;};" +
+            // Up/Down move the selection from piece to piece (the one under the pointer when nothing was chosen yet), Enter edits the chosen piece
+            // ("be:e:N"), Insert asks for a new empty piece after it ("be:n:N"; -1 in an empty document).
+            "var kd=function(ev){if((ev.ctrlKey||ev.metaKey)&&!ev.altKey&&!ev.shiftKey&&(ev.key==='v'||ev.key==='V')){ev.preventDefault();post(P+'p:0');return;}" +
+            "if(ev.ctrlKey||ev.metaKey||ev.altKey||ev.shiftKey)return;var els=Array.prototype.slice.call(document.querySelectorAll('.be'));" +
+            "if(ev.key==='Insert'){ev.preventDefault();post(P+'n:'+(cur!==null?cur:(els.length?els[els.length-1].dataset.i:'-1')));return;}" +
+            "if(!els.length)return;var at=-1;for(var k=0;k<els.length;k++){if(els[k].dataset.i===cur){at=k;break;}}" +
+            "if(ev.key==='Enter'){if(at>=0){ev.preventDefault();post(P+'e:'+cur);}return;}" +
+            "if(ev.key!=='ArrowDown'&&ev.key!=='ArrowUp')return;ev.preventDefault();" +
+            "var to=at<0?(ev.key==='ArrowDown'?0:els.length-1):Math.max(0,Math.min(els.length-1,at+(ev.key==='ArrowDown'?1:-1)));" +
+            "pick(els[to]);};document.addEventListener('keydown',kd);" +
             // A right click on a piece asks for its menu ("be:c:N:x:y:<selected text, URI-encoded>"); in an empty document the menu has only the adding items (N = -1).
             "var cm=function(ev){ev.preventDefault();var n=document.querySelectorAll('.be').length;if(n){mm(ev);}else{cur='-1';}" +
             "if(cur===null)return;var s=window.getSelection?String(window.getSelection()):'';" +
             "post(P+'c:'+cur+':'+Math.round(ev.clientX)+':'+Math.round(ev.clientY)+':'+encodeURIComponent(s));};document.addEventListener('contextmenu',cm);" +
-            "window.__be={off:function(){document.removeEventListener('mousemove',mm);document.removeEventListener('mouseleave',hide);document.removeEventListener('keydown',kd);document.removeEventListener('contextmenu',cm);hide();bar.remove();plus.remove();" +
+            "window.__be={select:function(i){return sel(i);},reselect:function(){if(!sel(cur)){bar.style.display='none';}},off:function(){document.removeEventListener('mousemove',mm);document.removeEventListener('mouseleave',hide);document.removeEventListener('keydown',kd);document.removeEventListener('contextmenu',cm);hide();bar.remove();plus.remove();" +
             "var s=document.getElementById('bestyle');if(s){s.remove();}window.__be=null;}};" +
             "})();";
     }

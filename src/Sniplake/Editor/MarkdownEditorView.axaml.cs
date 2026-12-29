@@ -36,7 +36,14 @@ public partial class MarkdownEditorView : UserControl
             }
         };
         FullPreview.BlockClicked += (_, versionId) => _viewModel?.RequestVersion(versionId);
-        FullPreview.BlockActionRequested += (_, e) => _ = HandleBlockActionAsync(e);
+        FullPreview.BlockActionRequested += async (_, e) =>
+        {
+            await HandleBlockActionAsync(e);
+            if (e.Action != 'p' && e.Index >= 0)
+            {
+                FullPreview.SelectBlock(e.Index); // the selection (and the keyboard focus) returns to where it was
+            }
+        };
         Editor.TextArea.Caret.PositionChanged += (_, _) => UpdatePeek();
         Editor.TextArea.SelectionChanged += (_, _) => UpdatePeek();
         KeyDown += (_, e) => HandleKey(e);
@@ -129,6 +136,18 @@ public partial class MarkdownEditorView : UserControl
             case 'c':
                 await ShowBlockMenuAsync(owner, seen, action.Index, action.At, action.Selection, forBlock: true);
                 break;
+
+            case 'n':
+            {
+                // The Insert key: an empty dialog; what is written goes after the block.
+                var text = await new BlockEditWindow(Loc.T("blockEdit.newTitle"), string.Empty).ShowDialog<string?>(owner);
+                if (!string.IsNullOrWhiteSpace(text) && !_viewModel.InsertBlock(seen, action.Index, text))
+                {
+                    await KeepTextAsync(owner, text);
+                }
+
+                break;
+            }
 
             case 'p':
                 // Ctrl+V on the page, without choosing a place: the clipboard text goes after the last block.
