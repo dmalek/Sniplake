@@ -86,6 +86,14 @@ public sealed class ActionFileService
         return document.RelativePath!;
     }
 
+    /// <summary>Writes a built-in action (see <see cref="DefaultActions"/>) to <c>actions/</c> as a new file and returns its path.</summary>
+    public async Task<string> AddDefaultAsync(DefaultAction action, CancellationToken cancellationToken = default)
+    {
+        var document = new Document { Title = action.Title, Content = action.Instructions + "\n" };
+        await _repository.SaveAsync(document, cancellationToken: cancellationToken);
+        return document.RelativePath!;
+    }
+
     /// <summary>Gives an action a new title; the file is renamed to match. Returns the new path.</summary>
     public async Task<string> RenameAsync(string relativePath, string newTitle, CancellationToken cancellationToken = default)
     {

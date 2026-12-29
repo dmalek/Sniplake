@@ -1,6 +1,7 @@
 ﻿using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Sniplake.Core.Actions;
 using Sniplake.Core.Localization;
 using Sniplake.Core.Storage;
 using Sniplake.ViewModels.Dialogs;
@@ -60,6 +61,8 @@ public sealed partial class ActionsPaneViewModel : PaneViewModel
 
     public string TitleLabel { get; } = Loc.T("actions.menu");
     public string NewLabel { get; } = Loc.T("actions.new");
+    public string AddDefaultLabel { get; } = Loc.T("actions.addDefault");
+    public string AddDefaultNoneLabel { get; } = Loc.T("actions.addDefaultNone");
     public string RenameLabel { get; } = Loc.T("common.rename");
     public string DeleteLabel { get; } = Loc.T("common.delete");
     public string SaveLabel { get; } = Loc.T("common.save");
@@ -231,6 +234,34 @@ public sealed partial class ActionsPaneViewModel : PaneViewModel
         }
 
         await LoadAsync(await session.Actions.CreateAsync(name));
+    });
+
+    /// <summary>
+    /// The built-in actions (in the UI language) that are not in the actions folder now, i.e. those the person may add again;
+    /// an action counts as present when one with the same title is there.
+    /// </summary>
+    public async Task<IReadOnlyList<DefaultAction>> MissingDefaultsAsync()
+    {
+        if (_workspace.Current is not { } session)
+        {
+            return [];
+        }
+
+        var present = (await session.Actions.ListAsync()).Actions
+            .Select(a => a.Title)
+            .ToHashSet(StringComparer.CurrentCultureIgnoreCase);
+        return DefaultActions.All().Where(a => !present.Contains(a.Title)).ToList();
+    }
+
+    /// <summary>Writes a built-in action to the actions folder and chooses it.</summary>
+    public Task AddDefaultAsync(DefaultAction action) => RunAsync(async session =>
+    {
+        if (!await CanLeaveAsync())
+        {
+            return;
+        }
+
+        await LoadAsync(await session.Actions.AddDefaultAsync(action));
     });
 
     [RelayCommand]

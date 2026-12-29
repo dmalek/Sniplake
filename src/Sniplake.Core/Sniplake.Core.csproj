@@ -15,6 +15,8 @@
     <EmbeddedResource Include="Onboarding\SampleProject\en\*.md" LogicalName="Sniplake.Core.Onboarding.SampleProject.en.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Onboarding\SampleProject\hr\*.md" LogicalName="Sniplake.Core.Onboarding.SampleProject.hr.%(Filename)%(Extension)" />
     <!-- Built-in default actions (first line "# Title", then the prompt), one folder per UI language. -->
+    <EmbeddedResource Include="Actions\DefaultActions\en\*.md" LogicalName="Sniplake.Core.Actions.DefaultActions.en.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Actions\DefaultActions\hr\*.md" LogicalName="Sniplake.Core.Actions.DefaultActions.hr.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

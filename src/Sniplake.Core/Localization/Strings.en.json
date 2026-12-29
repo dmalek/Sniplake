@@ -987,6 +987,8 @@
   "actions.prompt.one": "Apply the action {0} to the document {1} (project {2}). Read the action with the Sniplake tool get_action and follow its instructions.",
   "actions.prompt.many": "Apply the action {0} to the documents {1} (project {2}). Read the action with the Sniplake tool get_action and follow its instructions.",
   "actions.new": "New action",
+  "actions.addDefault": "Add a built-in action again",
+  "actions.addDefaultNone": "All built-in actions are already here",
   "actions.rename": "Rename action",
   "actions.newName": "New title of the action (the file is renamed too):",
   "actions.deleteTitle": "Delete action",

@@ -1,4 +1,4 @@
-using Sniplake.Core.Actions;
+﻿using Sniplake.Core.Actions;
 using Sniplake.Core.Models;
 using Sniplake.Core.Storage;
 
@@ -131,5 +131,41 @@ public class ActionTests
 
         Assert.Equal(["Top"], root.Actions.Select(a => a.Title));
         Assert.Equal("Check the facts.", root.Folders[0].Actions[0].Instructions);
+    }
+
+    [Theory]
+    [InlineData("en")]
+    [InlineData("hr")]
+    public void Every_language_has_the_same_built_in_actions_with_a_title_and_a_prompt(string language)
+    {
+        var english = DefaultActions.All("en");
+        var actions = DefaultActions.All(language);
+
+        Assert.NotEmpty(english);
+        Assert.Equal(english.Select(a => a.Key).Order(), actions.Select(a => a.Key).Order());
+        Assert.All(actions, a =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(a.Title));
+            Assert.False(string.IsNullOrWhiteSpace(a.Instructions));
+        });
+    }
+
+    [Fact]
+    public async Task A_built_in_action_is_written_to_the_actions_folder_and_read_as_an_action()
+    {
+        using var temp = new TempDirectory();
+        await new RootFolderService().EnsureStructureAsync(temp.Path);
+        var paths = new RootFolderPaths();
+        paths.Set(temp.Path);
+        var serializer = new DocumentSerializer();
+        Assert.Empty(Directory.GetFiles(paths.Actions, "*.md", SearchOption.AllDirectories)); // nothing is created on its own
+        var action = DefaultActions.All("en").First();
+
+        var path = await new ActionFileService(paths, serializer).AddDefaultAsync(action);
+
+        Assert.True(File.Exists(Path.Combine(paths.Actions, path)));
+        var item = Assert.Single((await ActionCatalog.LoadAsync(paths, serializer)).Actions);
+        Assert.Equal(action.Title, item.Title);
+        Assert.Equal(action.Instructions, item.Instructions);
     }
 }

@@ -15,8 +15,13 @@
     <!-- The templates -->
     <Grid Grid.Column="0" RowDefinitions="Auto,Auto,*,Auto" Margin="12">
       <TextBlock Grid.Row="0" Text="{Binding TitleLabel}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
-      <Button Grid.Row="1" Content="{Binding NewLabel}" Command="{Binding NewCommand}" HorizontalAlignment="Stretch"
-              HorizontalContentAlignment="Center" Margin="0,0,0,8" />
+      <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+        <Button Grid.Column="0" Content="{Binding NewLabel}" Command="{Binding NewCommand}" HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center" />
+        <!-- The built-in actions that are not in the folder now: choosing one writes it there again -->
+        <Button Grid.Column="1" Margin="4,0,0,0" Content="&#9662;" ToolTip.Tip="{Binding AddDefaultLabel}"
+                AutomationProperties.Name="{Binding AddDefaultLabel}" Click="OnDefaultsClick" />
+      </Grid>
       <ListBox Grid.Row="2" Background="{DynamicResource PageBrush}" CornerRadius="{DynamicResource ControlCornerRadius}" ItemsSource="{Binding Actions}" SelectedItem="{Binding Selected, Mode=TwoWay}"
                AutomationProperties.Name="{Binding TitleLabel}">
         <ListBox.ItemTemplate>

@@ -1,4 +1,4 @@
-# Changelog
+﻿# Changelog
 
 All notable changes to Sniplake (`src/Sniplake`, plus Core, ViewModels, MCP and docs) are recorded in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/); versions follow `0.x.y`.
@@ -9,6 +9,7 @@ New entries go under **Unreleased**; on release, rename that heading to the vers
 
 ### Added
 
+- **Built-in actions** (Process AI notes, Summarize, Proofread, Decisions and open questions, Find gaps and contradictions, Action plan), in English and Croatian, stored in `Sniplake.Core` like the templates. They are **not** created on their own: on the Actions page a new **drop-down button next to New action** lists the built-in ones that are missing from the `actions/` folder (in the UI language), and choosing one writes it there as an ordinary action that can be edited or deleted again.
 - A **deleted document** chosen in the recycle bin list is now shown in the central area rendered and read only (the same viewer as a version from the history), under the banner that says what it is and how to restore it.
 - **Keyboard in editing by blocks**: the **Up** and **Down** arrows move the selection from block to block (the page scrolls to it, and the blue "+" line of adding shows right after the selected block), **Enter** opens the edit dialog of the selected block and **Insert** opens a dialog with empty content whose text is written as a new block after the selected one (after the last block when none is selected). After a dialog is closed the selection returns to the block it was on, so the keys can be used again at once.
 - The lists on a project's page (flagged, awaiting a return, forgotten, changed lately) have an **icon** in front of their names.

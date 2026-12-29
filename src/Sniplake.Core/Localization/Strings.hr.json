@@ -987,6 +987,8 @@
   "actions.prompt.one": "Primijeni akciju {0} na dokument {1} (projekt {2}). Akciju pročitaj Sniplake alatom get_action i slijedi njezine upute.",
   "actions.prompt.many": "Primijeni akciju {0} na dokumente {1} (projekt {2}). Akciju pročitaj Sniplake alatom get_action i slijedi njezine upute.",
   "actions.new": "Nova akcija",
+  "actions.addDefault": "Ponovno dodaj ugrađenu akciju",
+  "actions.addDefaultNone": "Sve ugrađene akcije već postoje",
   "actions.rename": "Preimenuj akciju",
   "actions.newName": "Novi naslov akcije (preimenuje se i datoteka):",
   "actions.deleteTitle": "Obriši akciju",
